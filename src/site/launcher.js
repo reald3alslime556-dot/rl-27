@@ -58,6 +58,7 @@ function setCssFullscreen(active) {
 async function enterFullscreen() {
   try {
     await requestNativeFullscreen();
+    if (onTouchDevice()) lockLandscape();
   } catch {
     setCssFullscreen(true);
     return;
@@ -67,7 +68,34 @@ async function enterFullscreen() {
 
 function leaveFullscreen() {
   if (nativeFullscreenElement()) exitNativeFullscreen();
-  else setCssFullscreen(false);
+  setCssFullscreen(false);
+}
+
+// RL 27: on a phone or tablet the link opens straight into the game, filling
+// the screen and sideways (keepGameLegible turns it when the phone is upright).
+// The first tap also hides the browser's bars and locks landscape where the
+// browser allows it (Android). The X still leads to the page underneath.
+function onTouchDevice() {
+  return matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0;
+}
+
+function lockLandscape() {
+  try {
+    screen.orientation?.lock?.("landscape")?.catch(() => {});
+  } catch {
+    // Not every browser has it.
+  }
+}
+
+function openAsGame() {
+  setCssFullscreen(true);
+  const firstTap = () => {
+    if (!stage.classList.contains("is-fullscreen") || nativeFullscreenElement()) return;
+    requestNativeFullscreen().then(lockLandscape).catch(() => {});
+  };
+  const listen = () => gameFrame.contentWindow.addEventListener("pointerup", firstTap, { once: true });
+  gameFrame.addEventListener("load", listen);
+  listen();
 }
 
 function onNativeFullscreenChange() {
@@ -143,4 +171,6 @@ showInstallTipOnIos();
 if (launchedAsInstalledApp()) {
   document.documentElement.classList.add("is-app");
   setCssFullscreen(true);
+} else if (onTouchDevice()) {
+  openAsGame();
 }

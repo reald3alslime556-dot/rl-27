@@ -1,4 +1,4 @@
-const CACHE_NAME = 'retro-bowl-offline-v14';
+const CACHE_NAME = 'retro-bowl-offline-v15';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -7,7 +7,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   // Files are served from the cache first, so raise the number in CACHE_NAME
   // with every release or returning players keep the old version.
-  event.waitUntil(Promise.all(['retro-bowl-offline-v1', 'retro-bowl-offline-v2', 'retro-bowl-offline-v3', 'retro-bowl-offline-v4', 'retro-bowl-offline-v5', 'retro-bowl-offline-v6', 'retro-bowl-offline-v7', 'retro-bowl-offline-v8', 'retro-bowl-offline-v9', 'retro-bowl-offline-v10', 'retro-bowl-offline-v11', 'retro-bowl-offline-v12', 'retro-bowl-offline-v13'].map((old) => caches.delete(old))).then(() => clients.claim()));
+  event.waitUntil(Promise.all(['retro-bowl-offline-v1', 'retro-bowl-offline-v2', 'retro-bowl-offline-v3', 'retro-bowl-offline-v4', 'retro-bowl-offline-v5', 'retro-bowl-offline-v6', 'retro-bowl-offline-v7', 'retro-bowl-offline-v8', 'retro-bowl-offline-v9', 'retro-bowl-offline-v10', 'retro-bowl-offline-v11', 'retro-bowl-offline-v12', 'retro-bowl-offline-v13', 'retro-bowl-offline-v14'].map((old) => caches.delete(old))).then(() => clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
