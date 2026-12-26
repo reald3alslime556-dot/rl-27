@@ -264,6 +264,7 @@
     enabled: enabled,
     choose: choose,
     side: side,           // 'college' | 'nfl': where you coach now
+    nflSetup: nflSetup,   // the NFL job being set up, before the save exists
     nflClub: nflClub,     // your NFL club id (0-31) or null
     // How this dynasty started in Coach mode ({side, role: ''|'OC'|'DC'}),
     // or null for a dynasty not started here.

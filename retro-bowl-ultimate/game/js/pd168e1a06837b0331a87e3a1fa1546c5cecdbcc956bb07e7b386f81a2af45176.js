@@ -335,7 +335,7 @@
     }
     function top(title,back,hideStars=false){
       const b=make('roomtitle',232,8);
-      b.gmltext=title;b.gmlshow_stars=!hideStars;
+      b.gmltext=title;b.gmlshow_stars=!hideStars;b.rbLeagueTitle=!hideStars;
       if(back)icon('BACK',8,232,back);
     }
     function frame(title,x,y,w,h){
@@ -400,7 +400,7 @@
       const [skill,strength,speed,stamina]=person.pos?
         root.RBC27FranchiseCore.abilities(person,stars):[stars,stars,stars,stars];
       b.gmlpmap=map({position,rb_depth_pos:person.pos||'',face_set:0,face_x:b.gmlface_x,face_y:b.gmlface_y,skin:b.gmlskin,
-        lname:person.last||person.name.split(' ').at(-1),age:person.age??40,attitude:morale,condition:100,
+        rb_first:person.pos?person.first||String(person.name||'').split(' ')[0]:'',lname:person.last||person.name.split(' ').at(-1),age:person.age??40,attitude:morale,condition:100,
         teamid:0,resting:0,outtrade_pick:0,flash_time:-10000,salary:person.salary??0,
         rating:stars,skill,strength,speed,stamina});
       const cards=active.cards??=list();

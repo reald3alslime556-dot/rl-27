@@ -246,7 +246,7 @@
   };
   function difficulty(n){
     const m=R.master();
-    return (m&&root.gml_Script_s_get_difficulty_str?.(m,m,n)||['','Freshman','Varsity','All-American','Heisman'][n]).toUpperCase();
+    return ['','ROOKIE','PRO','ALL-PRO','MVP'][n]||String(m&&root.gml_Script_s_get_difficulty_str?.(m,m,n)||'').toUpperCase();
   }
   function build({btn,label,frame,top,input,make,action,icon,badge,matchline,card,face,sprite,list,map,prematch,nativeProfile,nativeStats,nativeEdit,nativeFaces,widget,nativeResults,nativeRoster,fanMeter,leagueRosters,nativePlayoffs}){
     const home=()=>go('hub');

@@ -84,7 +84,7 @@
     'half.tied':        ['All square at the half.'],
 
     // ---- records
-    'record': ['New school record! {P}, {N} yards!', 'One for the record book!'],
+    'record': ['New record! {P}, {N} yards!', 'One for the record book!'],
 
     // ---- final whistle (T = the winner)
     'final.title.winner': ['{P} wins the title for {T}!', '{P}! Championship winner!'],

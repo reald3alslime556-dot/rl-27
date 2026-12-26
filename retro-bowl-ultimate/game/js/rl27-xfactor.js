@@ -29,7 +29,7 @@
   function starOf(map) {
     if (map == null || map === -4 || !root.ds_exists(map, 1)) return null;
     var hs = root.RBC27HighSchools, school = hs && hs.active() && !(hs.proSelection && hs.proSelection());
-    var name = school ? '' : (get(map, 'fname') || '') + ' ' + (get(map, 'lname') || ''); // a high schooler can only share a star's name
+    var name = school ? '' : (get(map, 'fname') || get(map, 'rb_first') || '') + ' ' + (get(map, 'lname') || ''); // a high schooler can only share a star's name
     return K.star(name, get(map, 'rb_depth_pos') || ROLES[num(get(map, 'position'))], [get(map, 'speed'), get(map, 'strength'), get(map, 'skill'), get(map, 'stamina')].map(num));
   }
   var game = null;
@@ -238,11 +238,13 @@
     var e = starOf(p.gmlpmap);
     if (e) root.draw_sprite_ext(p, badge(), icon(flat(e)), p.x + CARD[0], p.y + CARD[1], 1, 1, 0, 16777215, 1);
   });
-  var CARD = api.CARD = [54, 70];
+  var CARD = api.CARD = [10, 32];
   wrap('obj_playerprofile_rm', 'DrawGUI', function (p, other) {
     var e = starOf(p.gmlpmap);
     if (!e) return;
-    var gem = root.RBC27RecruitGems && get(p.gmlpmap, 'rb_recruit_gem'), y = gem ? 139 : 133;
+    var gem = root.RBC27RecruitGems && get(p.gmlpmap, 'rb_recruit_gem'), rooms = root.RBC27FranchiseRooms, hs = root.RBC27HighSchools;
+    // NFL pages list more under the name, and are empty at the bottom.
+    var y = rooms && rooms.active() || hs && hs.proSelection && hs.proSelection() ? 188 : gem ? 139 : 133;
     root.draw_sprite_ext(p, badge(), icon(flat(e)), 45, y, 1, 1, 0, 16777215, 1);
     root.draw_set_font(root.global.gmlfnt_small_flex); root.draw_set_halign(0); root.draw_set_valign(1); root.draw_set_alpha(1);
     root.draw_set_color(e.tier === 'x' ? 0xff9ad8 : 0xffd27a);

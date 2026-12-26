@@ -273,6 +273,19 @@
     }
   }
 
+  // NFL games: the league shield where the stock field has its own marks.
+  async function paintLeagueMarks(ctx) {
+    const logo = await customLogo('nfl');
+    for (const row of OVERLAY_FIELD_ROWS) for (const [x0, y0] of STOCK_MARKS) {
+      const x = x0 + FIELD_TILE_X, y = y0 + row;
+      ctx.drawImage(ctx.canvas, x - 15, row + (y0 < 118 ? 66 : 140), 30, 26, x - 15, y - 13, 30, 26);
+      if (!logo) continue;
+      ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(logo, x - 15, y - 15, 30, 30);
+      ctx.restore();
+    }
+  }
+
   async function paintTeamTile(base, file) {
     const preview = new Image();
     await loadFieldImage(preview, imageUrl(file));
@@ -1436,6 +1449,8 @@
         // Bowl-style geometry, preserving the existing surrounding atlas art.
         art.decorate(ctx,crest ? {...team,mascot:club.mascot || team.mascot,crest} : team,{left:LEFT_ENDZONE,right:RIGHT_ENDZONE,
           firstRow:FIRST_FIELD_ROW,bowlRow:CHAMPIONSHIP_FIELD_ROW,rows:OVERLAY_FIELD_ROWS});
+        if (club) await paintLeagueMarks(ctx);
+        if (request !== latestRequest) return;
         uploadAtlas(composed, weatherLayers);
         activeKey = key;
         console.info('[Field] Generated high school field for '+team.name);

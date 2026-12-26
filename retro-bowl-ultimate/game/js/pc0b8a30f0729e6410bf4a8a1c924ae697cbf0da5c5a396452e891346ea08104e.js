@@ -413,7 +413,7 @@
   function settingsView(){
     var z=readOption('op_zoom'),dir=Number(readOption('op_drivedir')),m=C.master(),n=careerDifficulty();
     var difficulty=['','EASY','MEDIUM','HARD','HEISMAN'][n];
-    try{difficulty=String(root.gml_Script_s_get_difficulty_str(m,m,n)).toUpperCase();}catch(_){}
+    try{difficulty=String(root.gml_Script_s_get_difficulty_str(m,m,n)).toUpperCase();if(root.RL27Pro)difficulty=root.RL27Pro.difficulty(difficulty);}catch(_){}
     var rows=[
       ['CAM ZOOM',(z===true||z===1||z==='true'||z==='1')?'ON':'OFF','zoom'],
       ['DRIVE DIRECTION',dir===-1?'LEFT':dir===0?'BOTH':'RIGHT','direction'],
