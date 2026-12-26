@@ -81,6 +81,7 @@
     });
     if (chosen) K.decide(d, ranks(h, st).rows, chosen, S.signingDay(st, k), rnd).forEach(function (r) { d.news.unshift([r.name + ' commits to join you!', 1, 'A PLAYER JOINED YOU!']); });
     K.outreach(d, st, me, seen, {committed: chosen ? chosen.uid : null, weeks: num(k && k.crSrWeeks, 10)}, rnd);
+    (report.rl27news || []).slice().reverse().forEach(function (n) { d.news.unshift(n); });
     d.big = seen.some(function (w) { return w.kind === 'big'; });
   }
   // Changing schools costs you the players who were coming with you.
@@ -153,7 +154,7 @@
       out += H.button(ui.cell(T(b[0], 8, 4, 136, 16, 9, '#fff') + T(b[1], 8, 21, 136, 13, 7, b[3] ? '#fff' : muted) + (b[3] ? B(132, 5, 15, 12, '#e0485e') + T(b[3], 132, 5, 15, 12, 7, '#fff', 'center') : '')),
         l, y, 153, 39, nav(b[2]), b[3] ? 'rbc-ui-pick' : 'j-tab', true, {'aria-label': b[0]});
     });
-    return {extra: out};
+    return {extra: out, footer: root.RL27Season ? H.button('TEAM RANKINGS', 156, 237, 154, 28, nav('hsTeams'), 'j-tab') + H.button('STATE PLAYOFFS', 316, 237, 154, 28, nav('hsBracket'), 'j-tab') : ''};
   });
 
   // ---- RANKINGS -----------------------------------------------------------------------------------------

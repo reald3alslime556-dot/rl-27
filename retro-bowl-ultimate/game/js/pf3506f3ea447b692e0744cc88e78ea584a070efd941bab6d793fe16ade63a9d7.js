@@ -122,10 +122,10 @@
       d.journal.filter(e=>e.read===false && e!==a.incoming).forEach(e => feed.push({title:e.title||'UPDATE',text:e.text,fresh:true,
         icon:e.photo?'cup':'info',person:Object.values(d.people).find(p=>p.name===e.title),go:nav('messages'),tag:'NEW'}));
       const apps = [
-        [rows[0],'MESSAGES','edit','#3c9a5b',inbox.unread],[rows[1],'SNAPGRAM','fans','#c2477e'],[rows[2],'CONTACTS','profile','#3f6fc2'],
+        [rows[0],'MESSAGES','edit','#3c9a5b',inbox.unread],[rows[1],'SNAPGRAM','fans','#c2477e',root.RL27Fans?.unread(x)],[rows[2],'CONTACTS','profile','#3f6fc2'],
         [rows[3],'CALENDAR','tick','#c24747'],[rows[4],'MOOD','attitude','#2d2a5c',0,ui.face(m.morale)],[rows[5],'COACHES','details','#2c7f83'],
         [rows[6],'DATING','heart','#e06b7f',Number(a.incoming?.read===false)+a.due.filter(v=>v.partner&&!v.read).length],
-        [rows[7],'HOME','home','#d88a35'],[rows[8],'NEWS','info','#666a78'],
+        [rows[7],'HOME','home','#d88a35'],[rows[8],'NEWS','info','#666a78',root.RL27Fans?.press(x)?1:0],
         [rows[9],'PHOTOS','cup','#3e9fb0'],[{go:nav('lifestyle')},'WALLET','store','#7c4fb0'],[{go:nav('nil')},x.pro?'DEALS':'NIL','star_b','#b3952e']
       ];
       // RL 27: friends on other teams (rl27-recruit.js), college only.

@@ -230,7 +230,7 @@
   function simGame(st, rnd) {
     if(st.position){
       var line=simulateLine(st.position,st.ability,rnd);
-      var win=rnd()<clamp(.35+line.g*.035,.15,.85);
+      var win=rnd()<clamp(.35+line.g*.035-num(st.foeGap,0),.12,.88); // foeGap: rl27-season.js
       var us=win?21+Math.floor(rnd()*28):7+Math.floor(rnd()*17);
       var them=win?Math.floor(rnd()*Math.max(7,us-3)):us+3+Math.floor(rnd()*17);
       return Object.assign(line,{win:win,us:us,them:them});

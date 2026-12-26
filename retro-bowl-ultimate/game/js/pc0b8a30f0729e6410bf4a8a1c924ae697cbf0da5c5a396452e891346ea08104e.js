@@ -54,7 +54,8 @@
 
   var screen = null, o = null, st = null, pick = -1, page = 0, view = 'board', report = null, seen = null, note = '', confirmRow=null, confirmReturn='board', transitioning=false;
   function esc(v) { return UI.esc(String(v == null ? '' : v)); }
-  function k() { var knobs=C.knobs(); if(o && o.schedule && o.schedule.length)knobs.crSrWeeks=o.schedule.length; return knobs; }
+  // Playoff games join the schedule as you win (rl27-season.js).
+  function k() { var knobs=C.knobs(); if(o&&Array.isArray(o.h.schedule))o.schedule=o.h.schedule.map(function(t){return t.name;}); if(o && o.schedule && o.schedule.length)knobs.crSrWeeks=o.schedule.length; return knobs; }
   function starsOf(g) { return root.RBC27CareerStart ? root.RBC27CareerStart.stars(g, k()) : Math.max(1, Math.min(5, Math.round(g / 3))); }
   function letter(g) { return root.RBC27CareerStart ? root.RBC27CareerStart.letterGrade(g) : ''; }
 
@@ -292,17 +293,19 @@
     if (report.scout) lines.push('<span class="rbc-ui-gold">' + esc(report.scout) + (/ SCHOOLS$/.test(report.scout)?' WATCHED YOU':' COACH AT GAME')+'</span>');
     return lines;
   }
+  function weekName(){var f=o.h.schedule&&o.h.schedule[st.week];return f&&f.playoff?f.short:'WK '+(st.week+1);}
   function scheduleStrip(sign) {
-    var n = Math.max(1, (o.schedule || []).length), w = 444 / n, h = frame(14, 32, 452, 42, 'SENIOR SEASON');
+    var all = Math.max(1, (o.schedule || []).length), from = Math.max(0, all - 10), n = all - from, w = 444 / n, h = frame(14, 32, 452, 42, from ? 'STATE PLAYOFFS' : 'SENIOR SEASON');
     var played = games();
-    for (var i = 0; i < n; i++) {
-      var x = 18 + i * w, g = played[i], next = !sign && i === st.week;
+    for (var i = from; i < all; i++) {
+      var x = 18 + (i - from) * w, g = played[i], next = !sign && i === st.week;
       var fixture=o.h.schedule&&o.h.schedule[i], label=fixture?(fixture.regionGame?'R':'NC'):'WK ';
       var venue=fixture?(fixture.homeGame?' H':' A'):'';
       var shortName=opponentShort(i+1);
+      var playoff=fixture&&fixture.playoff,tag=playoff?fixture.short:label+(i+1);
       var res = g ? (g.win ? '<span class="rbc-ui-good">W</span> ' : '<span class="rbc-ui-bad">L</span> ') + g.us + '-' + g.them :
         next ? '<span class="rbc-ui-gold">NEXT</span>' : '';
-      h += text(x, 40, w - 4, (next ? '<span class="rbc-ui-gold">' + label + (i + 1) + venue + '</span>' : '<span class="rbc-ui-dim">' + label + (i + 1) + venue + '</span>'), 'sr-s sr-short', 'text-align:center');
+      h += text(x, 40, w - 4, (next || playoff ? '<span class="rbc-ui-gold">' + tag + venue + '</span>' : '<span class="rbc-ui-dim">' + tag + venue + '</span>'), 'sr-s sr-short', 'text-align:center');
       h += text(x, 50, w - 4, esc(shortName), 'sr-s sr-short', 'text-align:center');
       h += text(x, 60, w - 4, res, 'sr-s sr-score', 'text-align:center');
     }
@@ -359,9 +362,9 @@
   }
   function boardView() {
     var kk = k(), sign = S.signingDay(st, kk), h = '';
-    h += UI.header(o.h.school ? esc(o.h.school.name.toUpperCase()) : 'LINCOLN HS', {right: sign ? 'SIGNING DAY' : 'WK ' + (st.week + 1)});
+    h += UI.header(o.h.school ? esc(root.RL27Season ? root.RL27Season.title(o.h.school.name.toUpperCase()) : o.h.school.name.toUpperCase()) : 'LINCOLN HS', {right: sign ? 'SIGNING DAY' : weekName()});
     h += C.fullAllowed()&&root.RBC27Journey?.ids?.().includes('social') ?
-      UI.button(record()+'  PHONE',{attrs:{'data-act':'phone',style:at(5,4,92,22)}}) :
+      UI.button(record()+'  PHONE',{attrs:{'data-act':'phone',style:at(5,4,92,22)}})+(root.RL27Fans?.count(o.h)?'<div style="position:absolute;pointer-events:none;z-index:2;text-align:center;background:#e0485e;color:#fff;font-size:'+gp(7)+';line-height:'+gp(12)+';'+at(90,1,16,12)+'">'+root.RL27Fans.count(o.h)+'</div>':'') :
       '<div class="rbc-ui-panel rbc-ui-pill" style="left:' + gp(8) + '">' + record() + '</div>';
     var full=C.fullAllowed?.()&&root.RBC27Journey?.ui;
     var chosen=S.committed(st);
@@ -410,7 +413,7 @@
     if(sign)h+=UI.button('SIGN &amp; CONTINUE',{cls:!S.canSign(st,kk)?'rbc-ui-off':full?'rbc-ui-pick':'',attrs:{'data-act':'sign',style:at(250,232,222,30)}});
     if (!sign) {
       h += UI.button('SIM', {attrs: {'data-act': 'sim', style: at(250,232,72,30)}});
-      h += UI.button('PLAY WK ' + (st.week + 1) + ' &#9656;', {cls:full?'rbc-ui-pick':'',attrs: {'data-act': 'play', style: at(328,232,144,30)}});
+      h += UI.button('PLAY ' + weekName() + ' &#9656;', {cls:full?'rbc-ui-pick':'',attrs: {'data-act': 'play', style: at(328,232,144,30)}});
     }
     return h;
   }
