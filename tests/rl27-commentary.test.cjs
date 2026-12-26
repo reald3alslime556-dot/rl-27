@@ -1,0 +1,81 @@
+'use strict';
+// Run: node --test tests/*.test.cjs
+const test = require('node:test');
+const assert = require('node:assert');
+const K = require('../retro-bowl-ultimate/game/js/rl27-commentary-core.js');
+
+const first = () => 0;
+const base = {player: 'Smith', team: 'Georgia', other: 'Alabama', score: '24-21', clock: '0:42', game: '', kind: ''};
+const say = (e, fits) => K.announcer(first, fits)(Object.assign({}, base, e));
+
+test('swing reads the score before the play', () => {
+  assert.equal(K.swing(21, 24, 6), 'goahead');
+  assert.equal(K.swing(21, 21, 6), 'goahead');
+  assert.equal(K.swing(18, 24, 6), 'tying');
+  assert.equal(K.swing(0, 24, 6), 'trailing');
+  assert.equal(K.swing(28, 7, 6), 'rout');
+  assert.equal(K.swing(7, 3, 6), '');
+});
+test('fixtures are recognised, biggest stakes first', () => {
+  assert.deepEqual(K.gameKind({cat: 'f', name: 'College Football Playoff National Championship', rivalry: 'IRON BOWL'}),
+    {kind: 'title', name: 'National Championship'});
+  assert.equal(K.gameKind({cat: 'cc', name: 'Pac-12 Conference Championship Game'}).name, 'Pac-12 Championship');
+  assert.equal(K.gameKind({cat: 'po', mid: '1.01'}).kind, 'title');
+  assert.equal(K.gameKind({cat: 'po', mid: '4.02'}).kind, 'playoff');
+  assert.equal(K.gameKind({cat: 'b', name: 'Texas Bowl'}).kind, 'bowl');
+  assert.deepEqual(K.gameKind({rivalry: 'BATTLE OF THE BRAZOS'}), {kind: 'rivalry', name: 'Battle of the Brazos'});
+  assert.equal(K.gameKind({}).kind, '');
+});
+test('created player, title game, late go-ahead score', () => {
+  const e = {type: 'td', mine: true, late: true, swing: 'goahead', kind: 'title', player: 'Jay Cole'};
+  assert.equal(K.keys(e)[0], 'td.mine.goahead.late');
+  const line = say(e);
+  assert.match(line, /Jay Cole/); assert.match(line, /0:42/);
+});
+test('a late winner is credited at the final whistle', () => {
+  assert.match(say({type: 'final', winner: true, margin: 3}), /Smith wins it for Georgia, 24-21/);
+  assert.match(say({type: 'final', winner: true, margin: 3, kind: 'title'}), /Smith wins the title/);
+  assert.match(say({type: 'final', margin: 3}), /^Final: Georgia, 24-21/);
+});
+test('lines needing a missing name are skipped, never shown with a gap', () => {
+  for (const type of ['td', 'int', 'fumble', 'sack', 'final', 'fg'])
+    for (const kind of ['', 'title', 'bowl', 'rivalry', 'semi', 'playoff'])
+      for (const late of [false, true])
+        for (const swing of ['', 'goahead', 'tying', 'trailing', 'rout']) {
+          const line = say({type, kind, late, swing, close: true, player: '', margin: 3, winner: late});
+          assert.ok(line, type); assert.doesNotMatch(line, /[{}]|undefined|null/);
+        }
+});
+test('ordinary moments are left to the game', () => {
+  assert.equal(say({type: 'open'}), '');
+  assert.equal(say({type: 'miss'}), '');
+  assert.equal(say({type: 'drive', margin: 3, close: true}), '');
+});
+test('lines do not repeat until the list runs out', () => {
+  const a = K.announcer(first), e = Object.assign({}, base, {type: 'td'});
+  assert.equal(new Set([a(e), a(e), a(e)]).size, 3);
+  assert.ok(a(e));
+});
+test('lines too wide for the screen are not used', () => {
+  assert.ok(say({type: 'td'}, t => t.length < 20).length < 20);
+});
+
+const fs = require('node:fs'), path = require('node:path');
+globalThis.document = undefined;
+require('../retro-bowl-ultimate/game/js/rl27-voice.js');
+const V = globalThis.RL27Voice;
+const DIR = path.join(__dirname, '../retro-bowl-ultimate/game/html5game/sound/rl27');
+
+test('every clip in the lists is on disk, and every file is used', () => {
+  const named = new Set([V.CALLS, V.ANALYST].flatMap(t => Object.values(t).flat()));
+  const disk = fs.readdirSync(DIR).map(f => f.replace('.mp3', ''));
+  assert.deepEqual([...named].sort(), disk.sort());
+});
+test('the voice matches the moment', () => {
+  assert.equal(V.pick({type: 'td', mine: true, late: true, swing: 'goahead'}, V.CALLS), 'td-mine-late');
+  assert.equal(V.pick({type: 'final', kind: 'title', margin: 3}, V.CALLS), 'final-title');
+  assert.equal(V.pick({type: 'open'}, V.CALLS), 'open');
+  assert.match(V.pick({type: 'int'}, V.CALLS), /^int/);
+  assert.equal(V.pick({type: 'drive', margin: 3}, V.CALLS), '');
+  assert.equal(V.pick({type: 'half', margin: 3}, V.ANALYST), '');
+});

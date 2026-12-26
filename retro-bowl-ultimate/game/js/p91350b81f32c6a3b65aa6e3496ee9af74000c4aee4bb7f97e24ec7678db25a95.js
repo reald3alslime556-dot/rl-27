@@ -92,7 +92,8 @@
     }
     limit.curve = curve;
     input.connect(limit);
-    limit.connect(ctx.destination);
+    // The booth's shared fader dips the show while an announcer talks.
+    limit.connect(root.RL27Voice ? root.RL27Voice.bus(ctx) : ctx.destination);
     buses.set(ctx, input);
     return input;
   }

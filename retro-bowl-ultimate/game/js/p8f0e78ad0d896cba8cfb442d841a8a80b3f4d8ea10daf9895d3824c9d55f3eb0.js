@@ -59,7 +59,8 @@
     lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8;
     lim.attack.value = 0.005; lim.release.value = 0.2;
     out.connect(lim);
-    lim.connect(ctx.destination);
+    // The booth's shared fader dips the crowd while an announcer talks.
+    lim.connect(root.RL27Voice ? root.RL27Voice.bus(ctx) : ctx.destination);
     return ctx;
   }
 
