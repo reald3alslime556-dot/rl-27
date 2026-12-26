@@ -2,7 +2,9 @@
 
 every level of football in one mod. its a fork of the original Retro Bowl Ultimate by TFM, continued by Jaxson Bunch.
 
-**Play it here: https://rbmod.tech**
+**Play RL 27 here: https://reald3alslime556-dot.github.io/rl-27/**
+
+RL 27 is built on Retro Bowl Ultimate. Play the original at https://rbmod.tech
 
 Join the Discord: https://discord.gg/yh7SQ77Snf
 

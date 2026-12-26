@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rbmod.tech/sitemap.xml
+Sitemap: https://reald3alslime556-dot.github.io/rl-27/sitemap.xml
