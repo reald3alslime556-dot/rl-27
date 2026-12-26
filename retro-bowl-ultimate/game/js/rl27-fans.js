@@ -210,5 +210,11 @@
     if (done.length < q.list.length) { q.total.rep -= 2; apply(x.s, {rep: -2}, master(x)); } // walked out
     q.list = []; story(w, q.headline, c);
   }
-  root.RL27Fans = {unread: unread, press: press, wall: wall, game: game, count: function (h) { return h && h.journey ? unread({s: h}) : 0; }};
+  // News that is not about a game (rl27-transfer.js).
+  function add(s, posts) {
+    var w = wall(s), d = social(s);
+    posts.slice().reverse().forEach(function (p) { w.posts.unshift(Object.assign({id: ++w.n, w: w.c ? w.c.week : 0, t: num(w.turn, 0), likes: Math.round(30 + num(d.fans, 100) * (0.05 + rnd() * 0.1))}, p)); });
+    w.posts = w.posts.slice(0, K.MAX);
+  }
+  root.RL27Fans = {add: add, unread: unread, press: press, wall: wall, game: game, count: function (h) { return h && h.journey ? unread({s: h}) : 0; }};
 })(typeof window !== 'undefined' ? window : globalThis);

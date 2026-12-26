@@ -288,7 +288,7 @@
   // Transfer portal: open after a season when the coach has soured on you,
   // you were benched a lot, or you've outgrown the school.
   function portalReason(s, k, ctx) {
-    if (s.transfers >= k.crTransferMax || num(ctx.eligibility, 0) <= 1) return null;
+    if (s.transfers >= k.crTransferMax || num(ctx.eligibility, 0) < 1) return null;
     if (ctx.force) return 'newcoach';
     if (num(ctx.coach, 50) <= k.crTransferTrust) return 'coach';
     var last = s.seasons[s.seasons.length - 1];

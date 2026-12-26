@@ -70,8 +70,8 @@
     s.closedYear = year;
     C.save(s, m);
     var v = W.vars(m, s, {yds: season.yds, td: season.td});
-    var text = 'YEAR ' + year + ' IN REVIEW\n\n' + season.g + ' games, ' + season.w + ' wins. ' + season.yds + ' passing yds, ' +
-      season.td + ' TD, ' + season.int + ' INT' + (season.benched ? ', ' + season.benched + ' games on the bench' : '') + '.\n' +
+    var text = 'YEAR ' + year + ' IN REVIEW\n\n' + season.g + ' games, ' + season.w + ' wins. ' + season.yds + ((s.position || 'QB') === 'QB' ? ' passing yds, ' : ' yds, ') +
+      season.td + ' TD' + ((s.position || 'QB') === 'QB' || season.int ? ', ' + season.int + ' INT' : '') + (season.benched ? ', ' + season.benched + ' games on the bench' : '') + '.\n' +
       'GPA ' + s.gpa.toFixed(1) + '   CLOUT ' + Math.round(s.clout) + '   NIL $' + s.money + '\n\n' + E.line('seasonEnd', v);
     message(m, text);
   }
@@ -125,6 +125,9 @@
   function portal(m) {
     var s = C.state(m), p = C.qb(m), k = C.knobs();
     if (s.portalYear === Number(m.gmlyear)) return next();
+    // RL 27: you entered during the season, so the window opens with your list.
+    var list = root.RL27Transfer && root.RL27Transfer.rows(s);
+    if (list && remaining(m, p) >= 1 && s.transfers < k.crTransferMax) { s.portalYear = Number(m.gmlyear); C.save(s, m); return openPortal(m, p, list); }
     var reason = L.portalReason(s, k, {coach: m.gmlrelationship_boss, eligibility: remaining(m, p), teamStars: teamStars(m, m.gmlmyteam),
       force: s.portalForce === Number(m.gmlyear)});
     if (!reason) return next();
@@ -154,16 +157,21 @@
     var roster = C.exists(t) && typeof root.rb_dynasty_from_team === 'function' ? root.rb_dynasty_from_team(t) : null;
     return root.RBC27CareerSenior.depthAt(roster, pos);
   }
-  function openPortal(m, p, offers) {
-    var stars = root.RBC27CareerOffers.programStars(m);
-    var pos = C.state(m)?.position || 'QB';
-    var schools = offers.slice(0, 7).map(function (uid) { // seven rows fit the board
+  function describe(m, uids) {
+    var stars = root.RBC27CareerOffers.programStars(m), pos = C.state(m)?.position || 'QB';
+    return uids.map(function (uid) {
       var t = root.gml_Script_s_get_team_by_id(m, m, uid);
       return {uid: uid, name: String(C.get(t, 'name') || '?').toUpperCase(), stars: stars[uid] || 2.5, depth: positionDepth(m, uid, pos)};
     });
-    if (!root.RBC27CareerPortal) return next();
-    var mine = skills(p) / 2;
-    root.RBC27CareerPortal.open({m: m, schools: schools, worth: worth(m, p), mine: mine,
+  }
+  // offers: school ids, or rows already worked during the season (rl27-transfer.js).
+  // done(moved): opened from the page, not from the offseason chain.
+  function openPortal(m, p, offers, done) {
+    var pos = C.state(m)?.position || 'QB', rows = offers.length && typeof offers[0] === 'object' ? offers.slice(0, 7) : null;
+    var schools = describe(m, (rows ? rows.map(function (r) { return r.uid; }) : offers).slice(0, 7)); // seven rows fit the board
+    if (!root.RBC27CareerPortal) return done ? done(false) : next();
+    var mine = skills(p) / 2, s0 = C.state(m);
+    root.RBC27CareerPortal.open({m: m, schools: schools, rows: rows, worth: worth(m, p), mine: mine,
       commit: function (row) {
         transfer(m, row.uid);
         var s = C.state(m);
@@ -177,18 +185,25 @@
         if (row.nil > 0) s.deals.push({brand: row.name + ' COLLECTIVE', pay: row.nil, weeks: 12, energy: 0});
         C.save(s, m);
         W.news(m, 'You commit to ' + row.name + ' as a ' + row.spot.toLowerCase() + '. Their collective pays $' + row.nil + ' a week.');
-        finish(m);
-        root.room_goto(root.YYASSET_REF(0x03000000 + ROOM_HOME));
+        // The rest of the offseason (lifts, spring game, camp) is at the new school.
+        s.movedYear = Number(m.gmlyear); C.save(s, m);
+        try { root.gml_Script_s_savegame(m, m); } catch (e) { C.warn('transfer save', e); }
+        if (done) return done(true);
+        next();
       },
       withdraw: function () {
         W.applyNative(m, {coach: -8});
+        if (s0.journey) delete s0.journey.portal27;
+        if (done) return done(false);
         message(m, 'The window closes. You withdraw from the portal and walk back into the facility like nothing happened. Everyone saw.');
       }});
   }
   function worth(m, p) {
     var s = C.state(m), last = s.seasons[s.seasons.length - 1];
+    if (!last || !last.g) last = s.season;
     return Math.min(5, Math.max(0.5, skills(p) / 2 + (last && last.g ? last.rating / last.g / 4 : 0)));
   }
+  function rowsFor(m, p, uids) { return root.RBC27CareerTransfer.board({worth: worth(m, p), mine: skills(p) / 2, schools: describe(m, uids)}, C.knobs()); }
   // Offers at your level: schools near what your play is worth.
   function portalOffers(m, p) {
     var w = worth(m, p);
@@ -198,6 +213,12 @@
       if (uid === Number(m.gmlmyteam_id)) return;
       if (Math.random() < (gap > 1 ? 0 : gap > 0 ? 0.2 : gap > -1.5 ? 0.5 : 0.1)) out.push({uid: uid, s: stars[key]});
     });
+    // Somebody always calls: the closest schools to your level fill a short list.
+    if (out.length < 4) Object.keys(stars).map(function (key) { return {uid: Number(key), s: stars[key], gap: Math.abs(stars[key] - w + 0.5) + Math.random() * 0.3}; })
+      .sort(function (a, b) { return a.gap - b.gap; }).some(function (r) {
+        if (r.uid !== Number(m.gmlmyteam_id) && !out.some(function (q) { return q.uid === r.uid; })) out.push(r);
+        return out.length >= 5;
+      });
     out.sort(function (a, b) { return b.s - a.s; });
     return out.slice(0, 8).map(function (r) { return r.uid; });
   }
@@ -215,6 +236,12 @@
     m.gmlmyconference = Number(C.get(team, 'conference'));
     m.gmlmydivision = Number(C.get(team, 'division'));
     if (typeof root.rb_dynasty_seed_human_new_job === 'function') root.rb_dynasty_seed_human_new_job(m);
+    // Your fixture list is built once a season: without this you would play your old school's games.
+    try {
+      var fresh = root.gml_Script_s_create_my_fixture_list(m, m), stale = m.gmlfixturelist;
+      m.gmlfixturelist = fresh;
+      if (stale != null && stale !== fresh && root.ds_exists(stale, 2)) root.ds_list_destroy(stale);
+    } catch (e) { C.warn('transfer fixtures', e); }
     root.ds_list_insert(m.gmlroster, 0, p);
     C.set(p, 'teamid', uid);
     C.set(p, 'attitude', 50);
@@ -228,6 +255,7 @@
     C.save(s, m);
     try { root.gml_Script_s_refresh_strings(m, m); root.gml_Script_s_update_ui_colours(m, m); } catch (_) {}
     W.news(m, E.line('transferred', W.vars(m, s)) + ' (from ' + old + ')');
+    try { if (root.RL27Transfer) root.RL27Transfer.arrived(m, old); } catch (e) { C.warn('transfer talk', e); }
   }
   // The head coach signs the class: the player doesn't recruit.
   function roleOf(p) { return String(C.get(p, 'rb_depth_pos') || C.get(p, 'position')); }
@@ -340,7 +368,8 @@
               if (root.RBC27CareerCoach) root.RBC27CareerCoach.step(mm, next); else next();
             }, portal, function (mm) {
               // RL 27: the friends you recruited all season decide.
-              if (root.RL27Recruit) root.RL27Recruit.step(mm, next, message); else next();
+              // Not after you left: they were coming to play with you there.
+              if (root.RL27Recruit && C.state(mm).movedYear !== Number(mm.gmlyear)) root.RL27Recruit.step(mm, next, message); else next();
             }, function (mm) {
               if(!root.RBC27Journey?.offseason?.(mm,next))next();
             }, function (mm) {
@@ -363,6 +392,12 @@
     };
   });
   root.RBC27CareerOffseason = {owner: OWNER, running: function () { return !!chain; }, transfer: transfer, portalOffers: portalOffers, positionDepth: positionDepth,
+    // For the TRANSFER PORTAL page (rl27-transfer.js).
+    remaining: function (m) { var p = C.player(m); return C.exists(p) ? remaining(m, p) : 0; }, worth: function (m) { return worth(m, C.player(m)); },
+    board: function (m) { var p = C.player(m); return rowsFor(m, p, portalOffers(m, p).slice(0, 7)); },
+    row: function (m, uid) { return rowsFor(m, C.player(m), [uid])[0] || null; },
+    schools: function (m) { var stars = root.RBC27CareerOffers.programStars(m); return Object.keys(stars).map(Number).filter(function (uid) { return uid !== Number(m.gmlmyteam_id); }).map(function (uid) { var t = root.gml_Script_s_get_team_by_id(m, m, uid); return {uid: uid, name: String(C.exists(t) && C.get(t, 'name') || '').toUpperCase(), stars: stars[uid]}; }).filter(function (r) { return r.name; }); },
+    openWindow: function (m, rows, done) { openPortal(m, C.player(m), rows, done); },
     // Console/testing: run the offseason chain now.
     run: function () { var m = C.master(); if (!m) return false; var s = C.state(m); s.offYear = 0; s.closedYear = 0; C.save(s, m); root.gml_Script_s_check_draft(m, m); return true; }};
 })(typeof window !== 'undefined' ? window : globalThis);

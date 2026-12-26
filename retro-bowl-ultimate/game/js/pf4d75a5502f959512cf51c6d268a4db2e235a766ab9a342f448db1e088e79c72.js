@@ -88,7 +88,7 @@
     crGoalMiss: 2,          // coach meter lost for missing it
     crRomanceWeek: 3,       // earliest week of year 1 someone shows interest
     // Transfers
-    crTransferMax: 2,       // transfers allowed in a career
+    crTransferMax: 3,       // transfers allowed in a career
     crTransferTrust: 35,    // coach meter at or below this at season end opens the portal
     // Senior-year recruitment (career-senior.js rules, career-recruit.js pages)
     crSrWeeks: 10,          // new real high school seasons; saved schedule length is authoritative

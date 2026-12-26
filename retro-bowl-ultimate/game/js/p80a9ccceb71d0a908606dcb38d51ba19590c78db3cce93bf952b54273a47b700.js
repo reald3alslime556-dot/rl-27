@@ -120,7 +120,8 @@
   }
   function open(opts) {
     o = opts; pick = -1; note = ''; confirmWithdraw = confirmation = false;
-    p = T.start({worth: opts.worth, mine: opts.mine, schools: opts.schools}, C.knobs());
+    // Rows you worked all season keep their interest and NIL (rl27-transfer.js).
+    p = opts.rows ? {week: 1, rows: opts.rows.map(function (r) { return Object.assign({}, r, {visited: 0}); }), visit: 0, dropped: []} : T.start({worth: opts.worth, mine: opts.mine, schools: opts.schools}, C.knobs());
     build();
     screen.style.setProperty('--rbc-ui-fill', screenColour() || '#0b3069');
     draw();

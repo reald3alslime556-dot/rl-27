@@ -182,6 +182,7 @@
       primary=['VIEW DEPTH CHART','depth'];
       links=[['COACHES','Talk to your staff','coaches'],['PROMISES','See what the team committed to','promises']];
       if(!x.pro)links.push(['SCOUTING','Check your draft stock','scouting']);
+      if(root.RL27Transfer?.live(x))links.push(['TRANSFER PORTAL',root.RL27Transfer.rows(x.s)?'Your name is in':root.RL27Transfer.status(x)==='open'?'The window is open':'Look at other schools','transfer']);
     }
     const club=team(x);
     out+=box(10,73,206,158,'var(--j-ink,#211930)')+
@@ -457,7 +458,7 @@
       btn('SIM STAGE',()=>nextPhase(x,true),238,180,102,32,'j-tab')+
       btn('CONTINUE',()=>nextPhase(x,false),346,180,124,32,'j-primary')+
       t('NEXT   '+(stageNames[i+1]||'SEASON OPENER'),240,214,229,19,8,muted);
-    return {title:'OFFSEASON',extra:out};
+    return {title:'OFFSEASON',extra:out,footer:root.RL27Transfer?.live(x)?btn('TRANSFER PORTAL','transfer',340,237,130,28,'j-tab'):''};
   });
   H.week('career.season',x=>{
     if(x.j.retired)return;
