@@ -8,8 +8,8 @@
  *   - Between plays the compiled s_update_commentary picks a stock sentence
  *     (controller comm_txt). When something worth saying happened, that text
  *     is replaced. gameplay/cpu-brain owns the script, so this is a layer.
- *   - On live plays the game shows no commentary, so a caption is drawn along
- *     the top sideline (s_draw_commentary).
+ *   - On live plays nothing is written on the field: the recorded booth
+ *     (rl27-voice.js) speaks instead. The caption code stays, switched off.
  *
  * Owns (RBC27.hook): s_draw_commentary, s_check_record (the record book is
  * updated silently by the stock game; this reports live yardage records).
@@ -30,7 +30,7 @@
     'ui_LongFG', 'ui_LongKickReturn', 'ui_LongPassAir'];
 
   R.feature({id: ID, area: 'gameday', name: 'RL 27 commentary', default: true, online: 'off'});
-  var api = root.RL27Commentary = {enabled: true, last: '', log: []};
+  var api = root.RL27Commentary = {enabled: true, captions: false, last: '', log: []};
 
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d; }
   function exists(map) { try { return map != null && map !== -4 && !!root.ds_exists(map, 1); } catch (_) { return false; } }
@@ -143,7 +143,9 @@
     if (root.RL27Voice && !s.c.gmlskip_half) root.RL27Voice.say(e);
     return text;
   }
-  function caption(text, ms) { if (text) s.caption = {text: text, until: Date.now() + (ms || CAPTION_MS)}; }
+  // Off: the booth says it, and words over the field get in the way of the play.
+  // RL27Commentary.captions = true in the console brings the written line back.
+  function caption(text, ms) { if (text && api.captions) s.caption = {text: text, until: Date.now() + (ms || CAPTION_MS)}; }
   // An X-Factor just got hot (rl27-xfactor.js).
   api.star = function (star, p) {
     var c = R.controller();

@@ -443,7 +443,9 @@
   const promise=()=>({title:'SIGNING DAY'});
   function review(x){
     const p=x.j.offer;
-    if(!p||p.reviewed||x.j.phase!=null||x.pro||Number(x.m.gmlweek)<2)return;
+    if(!p||p.reviewed||x.j.phase!=null||x.pro||Number(x.m.gmlweek)<(p.pledge==='GUARANTEED STARTER'?5:2))return;
+    // They kept their word for a month; the job is yours to keep now.
+    if(p.pledge==='GUARANTEED STARTER'){p.reviewed='KEPT';return;}
     const r=rotation(x);
     if(!r.plan.available)return;
     const kept=p.pledge==='IMMEDIATE ROTATION'?r.plan.starter||r.plan.rank===r.plan.slots+1:
@@ -656,7 +658,7 @@
       t(p.pledge,185,37,190,19,10,gold)+t(p.reviewed||'PENDING',375,37,94,19,9,p.reviewed==='BROKEN'?red:mint,'right')+
       t('First start estimate   '+p.eta,185,64,282,16)+t('NIL $'+p.nil+' / wk'+(p.tenure?'   Coach year '+p.tenure:''),185,84,282,16)+
       t(p.veteran?'Top '+p.position+'   '+p.veteran+'   '+p.ovr+' OVR':'No returning starter',185,104,282,16)+
-      t(transfer?'Role projected at portal signing.':'Reviewed after your first eligible week.',185,130,282,17,8,muted)+
+      t(transfer?'Role projected at portal signing.':p.pledge==='GUARANTEED STARTER'?'You start through week 4, no matter what.':'Reviewed after your first eligible week.',185,130,282,17,8,muted)+
       t(transfer?'Practice and team performance':'A broken promise costs trust and',185,150,282,16,8,muted)+t(transfer?'determine your playing time.':'raises transfer interest.',185,167,282,16,8,muted)+
       t('TRANSFER INTEREST   '+(x.j.transferInterest||0),185,192,282,16,8,gold)+bar(185,214,279,6,x.j.transferInterest||0);
     return out;

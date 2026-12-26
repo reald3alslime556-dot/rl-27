@@ -259,15 +259,17 @@
     }else st.stars = starsOf(seasonGrade(st));
     var push = (game.g + (game.win ? 2 : 0) - 9) * k.crSrPerGrade;
     var pool = st.rows.filter(function (r) { return !r.offer || rnd() < 0.5; });
-    var scout = pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
+    // Who is in the stands is known before kickoff (rl27-hs.js); otherwise one school drops in.
+    var seen = st.watch && st.watch.week === st.week ? st.rows.filter(function (r) { return st.watch.uids.indexOf(r.uid) >= 0; }) :
+      pool.length ? [pool[Math.floor(rnd() * pool.length)]] : [];
     st.rows.forEach(function (r) {
       var d = push + (st.stars - before) * 8 + (rnd() * 6 - 3);
-      if (r === scout) d += push;
+      if (seen.indexOf(r) >= 0) d += push;
       r.interest = Math.round(clamp(r.interest + d, 0, 100));
     });
     var discovered = discover(st,rnd);
     var fresh = offers(st, k), walk = walkOns(st, k);
-    return {game: game, scout: scout ? scout.name : '', discovered: discovered, fresh: fresh.concat(walk), walkOn: walk.length > 0, starsWas: before, stars: st.stars};
+    return {game: game, scout: seen.length > 1 ? seen.length + ' SCHOOLS' : seen.length ? seen[0].name : '', discovered: discovered, fresh: fresh.concat(walk), walkOn: walk.length > 0, starsWas: before, stars: st.stars};
   }
   function signingDay(st, k) { return st.week >= k.crSrWeeks; }
   // A verbal commitment is stored separately from signing. It does not
@@ -297,7 +299,8 @@
 
   // ---- Official visits ------------------------------------------------------
   // The pitch, each 1-5 stars: playing time (you vs their best QB), NIL, prestige, coach stability.
-  function nil(row, st, k) { return Math.round(k.crSrNil * row.stars * (0.5 + st.stars / 5) / 50) * 50; }
+  // row.nilUp (0-1) is what big games in front of a school, its camp and talking money have added (rl27-hs.js).
+  function nil(row, st, k) { return Math.round(k.crSrNil * row.stars * (0.5 + st.stars / 5) * (1 + clamp(num(row.nilUp, 0), 0, 1)) / 50) * 50; }
   // Freeze the school's offer at signing. Its roster and your grade may
   // still change before opening day, so projected starts are estimates.
   function projection(row,st,k) {
@@ -311,6 +314,9 @@
     var eta=!rank?'TBD':rank<=slots?'YEAR 1':cls==='SR'||rank===slots+1?'YEAR 2':'YEAR 3+';
     var pledge=row.walkOn?'OPEN TRYOUT':role==='STARTER'?'STARTING CHANCE':
       role==='ROTATION'?'IMMEDIATE ROTATION':'POSITION BATTLE';
+    // A coach's own promise about your role (rl27-hs.js): 1 the rotation, 2 the job.
+    if(!row.walkOn&&row.promise>=2)pledge='GUARANTEED STARTER';
+    else if(!row.walkOn&&row.promise&&role!=='STARTER')pledge='IMMEDIATE ROTATION';
     return {uid:row.uid,position:pos,rank:rank,fit:fit,role:role,eta:eta,pledge:pledge,
       veteran:depth?.name||'',className:cls,ovr:depth?.stars?Math.min(99,Math.round(depth.stars*20)):0,
       tenure:row.tenure,nil:row.walkOn?0:nil(row,st,k)};
@@ -348,7 +354,7 @@
   }
 
   var api = {WANTS: WANTS, start: start, week: week, simGame: simGame, seasonGrade: seasonGrade, signingDay: signingDay, walkOns: walkOns,
-    projection:projection, pitch: pitch, match: match, visit: visit, nil: nil, discover:discover, localChance:localChance, committed:committed, commit:commit, canSign:canSign,
+    projection:projection, pitch: pitch, match: match, visit: visit, nil: nil, discover:discover, offers:offers, rowFor:rowFor, localChance:localChance, committed:committed, commit:commit, canSign:canSign,
     positions:POSITIONS.slice(),positionId:function(p){return POS_ID[position(p)];},depthAt:depthAt,isDefense:isDefense,statLine:statLine,performance:performance,develop:develop,simulateLine:simulateLine,lineText:lineText,totals:totals};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root && !root.RBC27CareerSenior) root.RBC27CareerSenior = api;

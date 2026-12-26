@@ -111,11 +111,14 @@
     if (depth.parts && battle?.key === key && depth.best) {
       rank = battle.won ? Math.min(rank,slots) : Math.max(rank,slots+1);
     }
-    var starter = available && rank <= slots;
+    // A guaranteed start, given in high school, holds for your first month.
+    var month = /^(?:week:)?\d+:(\d+)$/.exec(String(key || ''));
+    var given = s.journey?.offer?.pledge === 'GUARANTEED STARTER' && !s.journey.offer.reviewed && !!month && Number(month[1]) <= 4;
+    var starter = available && (rank <= slots || given);
     var practice = s.action?.key === key && ['drill','scrimmage'].includes(s.action.id);
     var reps = starter || !available || rank > slots + 1 ? 0 :
       practice && s.action.correct ? k.crPracticeGameReps : k.crBackupGameReps;
-    var reason = '';
+    var reason = given && rank > slots ? 'GUARANTEED START' : '';
     if (depth.parts && available && !starter) {
       var promised = s.journey?.offer?.pledge === 'IMMEDIATE ROTATION' && !s.journey.offer.reviewed;
       var earned = practice && s.action.correct;

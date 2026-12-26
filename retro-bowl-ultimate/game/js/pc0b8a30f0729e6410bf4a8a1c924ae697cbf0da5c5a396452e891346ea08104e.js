@@ -131,8 +131,8 @@
   function selected() { return st && st.rows[pick] || null; }
   function act(name, el) {
     if(transitioning)return;
-    if(view==='board'&&C.fullAllowed()&&(name==='phone'||name==='openSettings')){
-      var H=root.RBC27Journey, id=name==='phone'?'social':'settings';
+    if(view==='board'&&C.fullAllowed()&&(name==='phone'||name==='openSettings'||name==='hsHub')){
+      var H=root.RBC27Journey, id=name==='phone'?'social':name==='hsHub'?'hsHub':'settings';
       if(H?.ids?.().includes(id)&&H.create(o.m,o.h,function(){if(o&&st)draw();},id))return;
     }
     if(view==='settings'){
@@ -192,6 +192,7 @@
     if(transitioning||!S.canSign(st,k())||S.committed(st)!==row)return;
     transitioning=true;view='signing';draw();
     try {
+      if(root.RL27Hs&&C.fullAllowed?.())root.RL27Hs.seal(o.h,st);
       o.commit(row.uid,{offer:C.fullAllowed?.()?S.projection(row,st,k()):null,stars:st.stars,grade:S.seasonGrade(st),nil:row.walkOn?0:S.nil(row,st,k()),name:row.name,record:record()});
     } catch(e){
       transitioning=false;o.h.stage='senior';o.h.pressed=false;view='board';note='COULD NOT SIGN. TRY AGAIN.';draw();C.warn('signing',e);
@@ -288,7 +289,7 @@
     if (report.walkOn) lines.push('<span class="rbc-ui-gold">NO OFFERS. WALK-ON SPOTS: ' + esc(report.fresh.join(', ')) + '</span>');
     else if (report.fresh.length) lines.push('<span class="rbc-ui-good">+' + report.fresh.length + (report.fresh.length === 1 ? ' OFFER: ' : ' OFFERS: ') + esc(report.fresh.join(', ')) + '</span>');
     if (report.stars !== report.starsWas) lines.push('<span class="' + (report.stars > report.starsWas ? 'rbc-ui-good' : 'rbc-ui-bad') + '">NOW A ' + report.stars + '-STAR</span>');
-    if (report.scout) lines.push('<span class="rbc-ui-gold">' + esc(report.scout) + ' COACH AT GAME</span>');
+    if (report.scout) lines.push('<span class="rbc-ui-gold">' + esc(report.scout) + (/ SCHOOLS$/.test(report.scout)?' WATCHED YOU':' COACH AT GAME')+'</span>');
     return lines;
   }
   function scheduleStrip(sign) {
@@ -317,11 +318,12 @@
     if(!st.rows.length)h+=t('Play to get noticed by schools.',17,135,316,19,9,muted,'center');
     st.rows.slice(page*6,page*6+6).forEach((r,i)=>{
       const y=97+i*21,index=page*6+i,sel=index===pick,p=S.projection(r,st,kk);
+      const here=root.RL27Hs&&root.RL27Hs.watching(st,r.uid);
       const tag=r===chosen?'COMMIT':r.walkOn?'WALK-ON':r.offer?'OFFER':r.stars-st.stars>kk.crSrReach?'DREAM':'WATCH';
       h+='<div class="sr-row" data-act="row" data-i="'+index+'" style="'+at(11,y,332,20)+';background:'+
         (sel?'#225046':i%2?ink:'#372a50')+'"></div>'+
-        logo(r.uid,14,y+1,18)+t(r.name,36,y,95,20,8,sel?gold:'#fff')+
-        t(tag,135,y,63,15,8,r===chosen?gold:r.offer?mint:muted)+bar(135,y+15,55,3,r.interest,100,r.offer?mint:gold)+
+        logo(r.uid,14,y+1,18)+t(r.name,36,y,here?78:95,20,8,sel?gold:'#fff')+
+        (here?b(116,y+4,17,11,'#c47f1b')+t('HERE',116,y+4,17,11,6,'#fff','center'):'')+t(tag,135,y,63,15,8,r===chosen?gold:r.offer?mint:muted)+bar(135,y+15,55,3,r.interest,100,r.offer?mint:gold)+
         t(p.position+(p.rank||'?'),204,y,49,20,8,p.role==='STARTER'?mint:'#fff')+t(p.fit,260,y,29,20)+
         t('$'+p.nil,291,y,49,20,8,gold,'right');
     });
@@ -333,6 +335,8 @@
         t(p.pledge,355,143,111,14,8,gold,'center')+
         t('INTEREST '+row.interest,355,160,111,13,8,muted,'center')+
         t(row.visited?'VISITED':'VISITS LEFT '+st.visitsLeft,355,175,111,13,8,muted,'center');
+    }else if(root.RL27Hs){
+      h+=root.RL27Hs.panel(o.h,st,report&&st.week?weekLines():null,text,pages>1);
     }else if(report&&st.week){
       h+=t(st.stars+' STAR   '+st.position,356,84,109,15,8,gold,'center');
       weekLines().slice(0,4).forEach((line,i)=>{

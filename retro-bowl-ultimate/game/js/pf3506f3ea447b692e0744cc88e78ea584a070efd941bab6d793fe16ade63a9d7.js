@@ -129,6 +129,7 @@
         [rows[9],'PHOTOS','cup','#3e9fb0'],[{go:nav('lifestyle')},'WALLET','store','#7c4fb0'],[{go:nav('nil')},x.pro?'DEALS':'NIL','star_b','#b3952e']
       ];
       // RL 27: friends on other teams (rl27-recruit.js), college only.
+      if (x.setup && root.RL27Hs) apps[9]=[{go:nav('hsHub')},'RECRUITING','cup','#a8472f',root.RL27Hs.unread(x)];
       if (!x.setup && !x.pro && root.RL27Recruit) apps.push([{go:nav('recruits')},'RECRUIT','helmet','#a8472f',root.RL27Recruit.unread(x)]);
       if(!x.setup){
         let out=ui.phone(8,34,306,197,week,d.fans.toLocaleString('en-US')+' FOLLOWERS');
