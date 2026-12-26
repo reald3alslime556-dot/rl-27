@@ -130,8 +130,11 @@
     if (who) { count = (s.tally.get(who.map) || 0) + 1; s.tally.set(who.map, count); }
     s.scorer = {side: side, who: who, late: late(s.c) || num(s.c.gmlquarter, 1) > 4};
     // number is the yardage for a long score, else how many he has.
-    return event('td', side, who, {swing: K.swing(before[side], before[1 - side], 6), count: count,
+    var e = event('td', side, who, {swing: K.swing(before[side], before[1 - side], 6), count: count,
       yards: yards, number: count > 1 ? count : yards >= 40 ? yards : ''});
+    // The graphics (rl27-touchdown.js). A live score posts after the celebration.
+    if (root.RL27Touchdown && !s.c.gmlskip_half) root.RL27Touchdown.play(Object.assign({pending: points(s.c)[side] === before[side] ? 6 : 0}, e));
+    return e;
   }
   function speak(e) {
     var text = s.say(e);

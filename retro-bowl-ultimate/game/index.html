@@ -52,6 +52,7 @@
     
     <!-- Home screen: Coach Mode / Exhibition / Head 2 Head, shown at launch. -->
     <script src="js/p9f66610cae812eb58c6a2ffda78a0a3134ddf1d4b8b92fdb29a7f13b21829457.js" defer onload="window.URL.revokeObjectURL(this.src)" onerror="window.URL.revokeObjectURL(this.src)"></script>
+<script src="js/rl27-title.js"></script>
 <script src="js/menu.js"></script>
 <script src="host.js"></script>
     <meta name="apple-mobile-web-app-title" content="RB ULTIMATE" />
@@ -96,7 +97,7 @@
     <meta http-equiv="pragma" content="no-cache" />
 
     <!-- Set the title bar of the page -->
-    <title>Retro Bowl Ultimate</title>
+    <title>RL 27</title>
 <meta name="description" content="NFL, college, and high school football all in one mod. Play with your favorite teams and experience football at every level.">
 <link rel="canonical" href="https://rbmod.tech/">
 
@@ -201,13 +202,10 @@
 
 
 <body>
-    <div id="rbu-boot" role="img" aria-label="Taz Network presents Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM">
+    <div id="rbu-boot" role="img" aria-label="RL 27. Built on Retro Bowl Ultimate by Jaxson Bunch. Original mod by TFM">
         <div class="rbu-card">
-            <img src="taz-network.png" alt="" width="132" height="132">
-            <h2>TAZ NETWORK</h2>
-            <p class="rbu-sub">PRESENTS</p>
-            <h1>RETRO BOWL ULTIMATE</h1>
-            <p class="rbu-by">BY JAXSON BUNCH</p>
+            <img src="icons/rl27-logo.svg" alt="">
+            <p class="rbu-by">BUILT ON RETRO BOWL ULTIMATE BY JAXSON BUNCH</p>
             <p class="rbu-by">ORIGINAL MOD BY TFM</p>
         </div>
         <div class="rbu-bar"><i></i></div>
@@ -215,18 +213,18 @@
     </div>
     <style>
         @font-face{font-family:RBUBoot;src:url(beta/PixelOperator8-Bold.woff2) format("woff2");font-display:block}
-        #rbu-boot{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;background:#3b2850;color:#fff;font-family:RBUBoot,monospace;text-align:center;transition:opacity .45s ease}
+        #rbu-boot{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;background:radial-gradient(ellipse at 50% 35%,#1a2752,#04060f 70%);color:#fff;font-family:RBUBoot,monospace;text-align:center;transition:opacity .45s ease}
         #rbu-boot.rbu-out{opacity:0;pointer-events:none}
         #rbu-boot .rbu-card{display:flex;flex-direction:column;align-items:center;gap:1.6vmin;visibility:hidden}
         #rbu-boot.rbu-ready .rbu-card{visibility:visible;animation:rbu-in .6s ease both}
-        #rbu-boot img{width:22vmin;height:22vmin;object-fit:cover;border-radius:3.2vmin;margin-bottom:1.4vmin}
+        #rbu-boot img{width:78vmin;height:auto;margin-bottom:2vmin}
         #rbu-boot h2{margin:0;font-size:5vmin;letter-spacing:.12em;font-weight:400}
         #rbu-boot h1{margin:1vmin 0 0;font-size:7.4vmin;letter-spacing:.08em;font-weight:400}
         #rbu-boot p{margin:0;letter-spacing:.14em}
         #rbu-boot .rbu-sub{font-size:2.6vmin;color:#b59b5f}
-        #rbu-boot .rbu-by{font-size:2.8vmin;color:#b59b5f}
+        #rbu-boot .rbu-by{font-size:2.3vmin;color:#ffbf6b}
         #rbu-boot .rbu-bar{width:34vmin;height:2.2vmin;border:.4vmin solid #fff;border-radius:1vmin;padding:.4vmin;box-sizing:border-box}
-        #rbu-boot .rbu-bar i{display:block;height:100%;background:#b59b5f;border-radius:.5vmin;transform-origin:left;transform:scaleX(.04);transition:transform .4s linear}
+        #rbu-boot .rbu-bar i{display:block;height:100%;background:linear-gradient(90deg,#e0440e,#ffb02e);border-radius:.5vmin;transform-origin:left;transform:scaleX(.04);transition:transform .4s linear}
         /* transform runs off the main thread, so it keeps moving while the engine starts */
         #rbu-boot .rbu-bar i.rbu-starting{transition:transform 9s cubic-bezier(.15,.6,.4,1)}
         #rbu-boot button{font:inherit;font-size:2.8vmin;color:#fff;background:none;border:.4vmin solid #fff;border-radius:1vmin;padding:1.6vmin 3vmin;cursor:pointer}
@@ -880,9 +878,10 @@ if(mobile){
     <!-- RL 27 recruiting: rules, then the career phone app and the offseason step. -->
     <script type="text/javascript" src="js/rl27-recruit-core.js"></script>
     <script type="text/javascript" src="js/rl27-recruit.js"></script>
-    <!-- RL 27 commentary: lines and rules, the recorded voices, then the match adapter. Keep last: it layers on cpu-brain. -->
+    <!-- RL 27 commentary: lines and rules, the recorded voices, the touchdown show, then the match adapter. Keep last: it layers on cpu-brain. -->
     <script type="text/javascript" src="js/rl27-commentary-core.js"></script>
     <script type="text/javascript" src="js/rl27-voice.js"></script>
+    <script type="text/javascript" src="js/rl27-touchdown.js"></script>
     <script type="text/javascript" src="js/rl27-commentary.js"></script>
 	
 

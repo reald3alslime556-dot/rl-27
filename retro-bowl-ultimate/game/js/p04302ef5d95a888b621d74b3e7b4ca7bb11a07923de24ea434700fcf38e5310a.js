@@ -3851,6 +3851,7 @@
     return state.forcedScorebug || '(live game selection)';
   }
 
+  const showLogos = new Map(); // logos for look() when no scoreboard loaded them
   window.RBCScorebug = {
     build: SCOREBUG_BUILD,
     get debug() { return state.debug; },
@@ -3862,6 +3863,24 @@
     forceScorebug(value) { return setForcedScorebug(value); },
     clearForce() { return setForcedScorebug(''); },
     prepareOnlineMatch,
+    // RL 27 touchdown show: which scoreboard is up, where it sits, and each
+    // side's name, colour and logo. SIMPLE has no canvas, so rect is null.
+    look() {
+      const teams = instance(0x00000069)?.gmlteam;
+      if (!Array.isArray(teams) || !teams[0] || !teams[1]) return null;
+      startAssetsFor('simple'); // the shared team list and fonts only
+      const shown = state.element.style.display === 'block' && state.current;
+      return {
+        style: shown ? str(state.current.scorebug).toLowerCase() : 'simple',
+        rect: shown ? state.element.getBoundingClientRect() : null,
+        teams: [0, 1].map(side => {
+          const info = teamInfo(teams[side], side ? 'Home' : 'Away'), file = logoCandidates(info)[0];
+          if (file && !state.logos[side]) loadTeamLogo(file).then(img => { showLogos.set(file, img); }).catch(() => {});
+          return {name: info.name, mascot: info.teamtext, color: info.color, secondary: info.secondary || info.record?.color2 || '',
+            logo: state.logos[side] || showLogos.get(file) || null};
+        })
+      };
+    },
     inspect() {
       return {
         build: SCOREBUG_BUILD,
