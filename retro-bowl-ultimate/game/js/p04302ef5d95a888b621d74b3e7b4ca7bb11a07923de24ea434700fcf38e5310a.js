@@ -1388,7 +1388,7 @@
         info.code ||= str(mapGet(teams[i],'tla')).toUpperCase().slice(0,3);
       });
     }
-    const scores = c.gmlteam_score;
+    const scores = scoreWithOwed(c);
     const quarter = numeric(c.gmlquarter, 1);
     const overtime = Boolean(c.gmlcollege_overtime) || quarter > 4;
     const timedOvertime = pro && !!c.rbNflOvertime;
@@ -3851,6 +3851,17 @@
     return state.forcedScorebug || '(live game selection)';
   }
 
+  // The game adds a touchdown's points only after the instant replay. Once the
+  // touchdown show has announced them, the scoreboard shows them too. Display only.
+  let owedPoints = null;
+  function scoreWithOwed(c) {
+    const real = c.gmlteam_score, o = owedPoints;
+    if (!o) return real;
+    const phase = Number(c.gmlstate);
+    if (o.c !== c || !real || Number(real[o.side]) >= o.score || phase === 1) { owedPoints = null; return real; }
+    return [0, 1].map(i => i === o.side ? o.score : real[i]);
+  }
+
   const showLogos = new Map(); // logos for look() when no scoreboard loaded them
   window.RBCScorebug = {
     build: SCOREBUG_BUILD,
@@ -3863,6 +3874,7 @@
     forceScorebug(value) { return setForcedScorebug(value); },
     clearForce() { return setForcedScorebug(''); },
     prepareOnlineMatch,
+    owe(c, side, score) { owedPoints = {c, side, score}; },
     // RL 27 touchdown show: which scoreboard is up, where it sits, and each
     // side's name, colour and logo. SIMPLE has no canvas, so rect is null.
     look() {
@@ -3876,7 +3888,7 @@
         teams: [0, 1].map(side => {
           const info = teamInfo(teams[side], side ? 'Home' : 'Away'), file = logoCandidates(info)[0];
           if (file && !state.logos[side]) loadTeamLogo(file).then(img => { showLogos.set(file, img); }).catch(() => {});
-          return {name: info.name, mascot: info.teamtext, color: info.color, secondary: info.secondary || info.record?.color2 || '',
+          return {name: info.name, code: info.code || str(mapGet(teams[side], 'tla')).toUpperCase(), mascot: info.teamtext, color: info.color, secondary: info.secondary || info.record?.color2 || '',
             logo: state.logos[side] || showLogos.get(file) || null};
         })
       };

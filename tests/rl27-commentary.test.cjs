@@ -91,3 +91,13 @@ test('incomplete passes: the down and the clock pick the call', () => {
   assert.equal(say({type: 'inc', down: 1, margin: 0}), '');       // no words for a routine miss
   assert.match(say({type: 'inc', down: 4, margin: 0}), /Georgia ball/);
 });
+test('jersey numbers suit the position and never change', () => {
+  globalThis.RBC27 = {};
+  require('../retro-bowl-ultimate/game/js/rl27-touchdown.js');
+  const n = globalThis.RL27Touchdown.numberFor;
+  for (let i = 0; i < 500; i++) {
+    const qb = n('Player ' + i, 'QB'), wr = n('Player ' + i, 'WR'), ol = n('Player ' + i, 'OL');
+    assert.ok(qb >= 1 && qb <= 19); assert.ok(wr >= 1 && wr <= 19 || wr >= 80 && wr <= 89); assert.ok(ol >= 50 && ol <= 79);
+    assert.equal(qb, n('Player ' + i, 'QB'));
+  }
+});

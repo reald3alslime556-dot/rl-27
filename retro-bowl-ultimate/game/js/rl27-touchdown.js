@@ -1,9 +1,12 @@
 /*
- * RL 27 touchdown show: broadcast-style graphics that burst out of the
- * scoreboard, in the scoring team's colors, then fold back into it.
+ * RL 27 touchdown show: the scoreboard folds away and a broadcast graphic in
+ * the scoring team's colors takes its place: TOUCHDOWN, then the scorer's
+ * picture, number and name, with the score of the game on it the whole time.
+ * Then it folds shut and the scoreboard opens again.
  *
  * rl27-commentary.js calls RL27Touchdown.play(event) for every touchdown, live
- * or simulated. This file only draws, on its own canvas under the scoreboard.
+ * or simulated. This file only draws, on its own canvas. The
+ * scoreboard is only squeezed out of sight and always comes back (finish()).
  * It never changes the score, the clock or the length of a play, and leaves
  * early when you tap on, the extra point comes up or the replay starts.
  *
@@ -30,8 +33,11 @@
     neon:  {slant: 0.26, open: 'sweep', type: 'rise', edge: null, stripes: 2},
     gold:  {slant: 0.3,  open: 'split', type: 'slam', edge: '#e9c46a', stripes: 3}
   };
-  var OUT = 420, WIPE = 1000;
-  var api = root.RL27Touchdown = {enabled: true, play: play, stop: function () { if (show) leave(); }, get active() { return !!show; }, LOOKS: LOOKS, FAMILY: FAMILY};
+  var OUT = 420, WIPE = 1000, TURN = 1350; // TURN: TOUCHDOWN gives way to the scorer
+  // Jersey numbers players at each spot usually wear.
+  var NUMBERS = {QB: [1, 19], RB: [1, 34], WR: [1, 19, 80, 89], TE: [80, 89, 40, 49], OL: [50, 79], DL: [90, 99, 50, 59], OLB: [40, 59], MLB: [40, 59], LB: [40, 59],
+    DB: [1, 39], S: [1, 39], K: [30, 49, 90, 99], P: [30, 49, 90, 99]};
+  var api = root.RL27Touchdown = {numberFor: numberFor, enabled: true, play: play, stop: function () { if (show) leave(); }, get active() { return !!show; }, LOOKS: LOOKS, FAMILY: FAMILY};
   var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = null, g = null, show = null;
 
@@ -90,6 +96,44 @@
     g.beginPath(); g.moveTo(x + s, y); g.lineTo(x + w + s, y); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.closePath();
   }
 
+  // ---- The man himself -----------------------------------------------------------
+  // The game keeps no jersey numbers except your created player's own. Everyone
+  // else gets one that suits his position, worked out from his name so it
+  // is the same every time he scores, in every mode.
+  function numberFor(id, pos) {
+    var n = 2166136261, i, set = NUMBERS[pos] || [1, 99], total = 0;
+    id = String(id); for (i = 0; i < id.length; i++) n = Math.imul(n ^ id.charCodeAt(i), 16777619) >>> 0;
+    for (i = 0; i < set.length; i += 2) total += set[i + 1] - set[i] + 1;
+    n %= total;
+    for (i = 0; i < set.length; i += 2) { var size = set[i + 1] - set[i] + 1; if (n < size) return set[i] + n; n -= size; }
+    return set[0];
+  }
+  function scorerOf(e, team) {
+    var map = e.map, C = root.RBC27Career, get = function (k) { try { return root.ds_map_find_value(map, k); } catch (_) { return null; } };
+    var man = {first: '', last: String(e.player || ''), number: e.number27 == null ? null : e.number27, pos: '', face: null};
+    try { if (map == null || !root.ds_exists(map, 1)) return man.last ? man : null; } catch (_) { return null; }
+    man.first = String(get('fname') || ''); man.last = String(get('lname') || man.last); man.pos = String(get('rb_depth_pos') || '');
+    var state = null;
+    try { if (e.mine) state = C.playerSeason(C.master()) ? C.state(C.master()) : root.global.rbCareerHS || null; } catch (_) {}
+    var own = state && state.journey && state.journey.build && state.journey.build.number;
+    man.number = own != null ? own : numberFor(man.first + ' ' + man.last, man.pos);
+    man.face = portrait(map, state, team, man.pos);
+    return man;
+  }
+  // The career editor's own portrait painter, in this team's colors.
+  function portrait(map, state, team, pos) {
+    var look = root.RBC27CareerLook;
+    if (!look || !look.render) return null;
+    var c = doc.getElementById('rl27-face') || doc.createElement('canvas');
+    c.id = 'rl27-face'; c.width = 32; c.height = 36; c.style.display = 'none';
+    if (!c.isConnected) doc.body.appendChild(c);
+    try {
+      look.render({p: map, m: null, pos: pos, s: state || {position: pos || 'WR', journey: {build: {}}},
+        teamColors: {primary: team.color, helmet: team.secondary || '#ffffff'}}, null, c);
+      return c;
+    } catch (err) { console.warn('[RL27] portrait', err); return null; }
+  }
+
   // ---- Starting and stopping --------------------------------------------------------
   function play(e) {
     e = e || {};
@@ -101,14 +145,21 @@
     var side = e.side === 1 ? 1 : 0, big = e.big != null ? !!e.big :
       !!(e.mine || e.yards >= 40 || e.kind === 'title' || e.late && (e.swing === 'goahead' || e.swing === 'tying'));
     var ball = root.RBDefense && root.RBDefense.ball && root.RBDefense.ball();
-    show = {c: c, start: root.performance.now(), end: 0, side: side, big: big && !calm, look: LOOKS[FAMILY[look.style] || 'slab'], team: look.teams[side], other: look.teams[1 - side],
+    if (show) finish();
+    show = {c: c, start: root.performance.now(), end: 0, side: side, big: big && !calm, look: LOOKS[FAMILY[look.style] || 'slab'], team: look.teams[side], teams: look.teams, dock: dockAt(look),
+      man: scorerOf(e, look.teams[side]),
       pal: palette(look.teams[side]), live: !!(ball && Number(ball.gmlstate) === 6), play: c.gmlplaystart_time, replay: false,
-      name: String(e.player || ''), lines: details(e), score: [Number(c.gmlteam_score[side]) || 0, Number(c.gmlteam_score[1 - side]) || 0], bits: []};
-    if (Number(e.pending)) show.score[0] += Number(e.pending); // live scores post after the celebration
+      lines: details(e), score: [Number(c.gmlteam_score[0]) || 0, Number(c.gmlteam_score[1]) || 0], when: clockText(c), bits: []};
+    if (Number(e.pending)) show.score[side] += Number(e.pending); // live scores post after the celebration
+    if (show.live && Number(e.pending) && bug.owe) bug.owe(c, side, show.score[side]); // so the scoreboard agrees meanwhile
     if (show.big) confetti();
     quiet();
     root.requestAnimationFrame(frame);
     return true;
+  }
+  function clockText(c) {
+    var q = Number(c.gmlquarter) || 1, s = Math.max(0, Math.floor(Number(c.gmlseconds) || 0));
+    return c.gmlcollege_overtime || q > 4 ? 'OT' : ['1ST', '2ND', '3RD', '4TH'][q - 1] + '  ' + Math.max(0, Math.floor(Number(c.gmlminutes) || 0)) + ':' + ('0' + s).slice(-2);
   }
   function details(e) {
     var out = [];
@@ -152,32 +203,44 @@
   function frame(now) {
     var s = show;
     if (!s) return;
-    var why = moved(s), t = now - s.start, box = why === 'gone' ? null : fit(), last = s.big ? 4600 : 3900;
+    var why = moved(s), t = now - s.start, box = why === 'gone' ? null : fit(), last = s.big ? 5000 : 4300;
     if (!box) { finish(); return; }
     if (!s.end && (why || t > last)) s.end = now;
     var gone = s.end ? span(now, s.end, OUT) : 0;
+    squeeze(s, t - (s.big ? 420 : 0), gone);
     if (gone >= 1) { finish(); return; }
     quiet();
     g.clearRect(0, 0, W, H);
-    try { paint(s, t, gone, box); } catch (err) { console.warn('[RL27] touchdown show', err); finish(); return; }
+    try { paint(s, t, gone); } catch (err) { console.warn('[RL27] touchdown show', err); finish(); return; }
     root.requestAnimationFrame(frame);
   }
-  function finish() { show = null; if (canvas) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); } }
+  // The scoreboard folds flat to make room, and opens again at the end.
+  function squeeze(s, t, gone) {
+    var bug = doc.getElementById('rbc-scorebug');
+    if (!bug) return;
+    var k = gone ? out(span(gone, 0.45, 0.55)) : 1 - smooth(span(t, 0, 170));
+    bug.style.transformOrigin = '50% 70%';
+    bug.style.transform = k >= 1 ? '' : 'scaleY(' + k.toFixed(3) + ')';
+    bug.style.opacity = k >= 1 ? '' : k <= 0.02 ? '0' : '1';
+  }
+  function finish() {
+    var bug = doc.getElementById('rbc-scorebug');
+    if (bug) { bug.style.transform = ''; bug.style.opacity = ''; }
+    show = null; if (canvas) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); }
+  }
 
   // ---- The show ---------------------------------------------------------------------
-  // Where the scoreboard is, in our own 480-wide space.
-  function dock(box) {
-    var bug = null, air = 0;
-    // FOX leaves clear room above its bar for the tilted logos.
-    try { var l = root.RBCScorebug.look(); bug = l.rect; if (l.style === 'fox') air = 0.36; } catch (_) {}
-    var k = W / box.width;
-    if (!bug || !bug.width) return {x: W / 2, y: H - 27, w: 170};
-    return {x: clamp((bug.left + bug.width / 2 - box.left) * k, 120, W - 120), y: clamp((bug.top + bug.height * air - box.top) * k, 90, H - 14), w: bug.width * k};
+  // The scoreboard's middle and size in our own 480-wide space, read once: the
+  // board is folded away while the show runs.
+  function dockAt(look) {
+    var bug = look.rect, box = doc.getElementById('canvas').getBoundingClientRect(), k = W / box.width;
+    if (!bug || !bug.width) return {x: W / 2, y: H - 14};
+    return {x: clamp((bug.left + bug.width / 2 - box.left) * k, 150, W - 150), y: clamp((bug.top + bug.height * 0.7 - box.top) * k, 90, H - 10)};
   }
-  function paint(s, t, gone, box) {
-    var d = dock(box), base = s.big ? 620 : 0;
+  function paint(s, t, gone) {
+    var base = s.big ? 480 : 0;
     if (s.bits.length) paper(s, t, 1 - gone);
-    banner(s, t - base, inn(gone), d);
+    banner(s, t - base, gone);
     if (s.big && !gone) wipe(s, t);
   }
 
@@ -215,57 +278,80 @@
   }
   function initials(name) { var parts = String(name).split(/\s+/); return (parts.length > 1 ? parts.map(function (w) { return w[0]; }).join('') : String(name).slice(0, 3)).slice(0, 4).toUpperCase(); }
 
-  // The plate above the scoreboard.
-  function banner(s, t, fold, d) {
+  // The graphic that stands where the scoreboard was.
+  //   [ picture | number | FIRST / LAST / details | away 0 / home 0 / clock ]
+  function banner(s, t, gone) {
     if (t <= 0) return;
-    var L = s.look, p = s.pal, open = out(span(t, 60, 520)) * (1 - fold), h = 40, w = Math.min(372, W - 24) * open, x = d.x - w / 2, y = d.y - 5 - h * (1 - fold * 0.4);
-    if (w < 3) return;
-    var lean = h * L.slant, neon = !L.edge, swap = span(t, 1500, 360); // TOUCHDOWN turns over to the scorer
-    // Light spills up out of the scoreboard as it opens.
-    var burst = span(t, 0, 420);
-    if (burst < 1 && !fold) {
+    var L = s.look, p = s.pal, d = s.dock, fold = smooth(span(gone, 0, 0.6)), open = out(span(t, 90, 480)), tall = out(span(t, 60, 300)) * (1 - fold);
+    var full = 62, h = full * tall, w = Math.min(424, W - 40) * (0.55 + 0.45 * open), rest = H - 5 - full / 2, cy = d.y + (rest - d.y) * tall, x = W / 2 - w / 2 - full * L.slant / 2, y = cy - h / 2;
+    if (h < 1) return;
+    var neon = !L.edge, ink = L.edge || css(p.lit), swap = s.man ? smooth(span(t, TURN, 380)) : smooth(span(t, TURN, 380)), scoreW = 116, lean = h * L.slant;
+    // Light spills out as the board gives way.
+    var burst = span(t, 0, 460);
+    if (burst < 1 && !gone) {
       g.save(); g.globalCompositeOperation = 'lighter';
-      var glow = g.createRadialGradient(d.x, d.y + 4, 2, d.x, d.y + 4, 60 + 150 * burst);
+      var glow = g.createRadialGradient(W / 2, cy, 2, W / 2, cy, 80 + 190 * burst);
       glow.addColorStop(0, css(p.lit, 0.75 * (1 - burst))); glow.addColorStop(1, css(p.base, 0));
       g.fillStyle = glow; g.fillRect(0, 0, W, H); g.restore();
     }
+    // His picture stands in a window taller than the plate, so he rises over it.
+    var pic = s.man && s.man.face ? out(span(t, TURN + 190, 460)) * (1 - span(gone, 0, 0.35)) : 0, picW = 66;
+    if (pic > 0) {
+      var top = y - 18 * pic, wh = y + h - top;
+      g.save();
+      blade(x + 6, top, picW, wh, L.slant);
+      g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6; var bg = g.createLinearGradient(0, top, 0, y + h);
+      bg.addColorStop(0, css(p.lit)); bg.addColorStop(1, css(p.dark)); g.fillStyle = bg; g.fill(); g.restore();
+      g.fillStyle = ink; blade(x + 6 + wh * L.slant * (1 - 1.6 / wh), top, picW, 1.6, L.slant); g.fill();
+    }
     // Trailing stripes on both ends, each a beat behind the last.
     for (var i = L.stripes; i > 0; i--) {
-      var far = out(span(t, 120 + i * 80, 460)) * (1 - fold) * (6 + i * 9);
+      var far = out(span(t, 160 + i * 80, 460)) * (1 - fold) * (3 + i * 5.5);
       g.fillStyle = css(i % 2 ? p.accent : p.lit, 0.95);
-      blade(x - far - 5, y + 4, 5, h - 8, L.slant); g.fill();
-      blade(x + w + far, y + 4, 5, h - 8, L.slant); g.fill();
+      blade(x - far - 3, y + 5 * tall, 3.4, Math.max(0.5, h - 10 * tall), L.slant); g.fill();
+      blade(x + w + far, y + 5 * tall, 3.4, Math.max(0.5, h - 10 * tall), L.slant); g.fill();
     }
     g.save();
-    g.shadowColor = neon ? css(p.lit, 0.9) : 'rgba(0,0,0,.55)'; g.shadowBlur = neon ? 9 : 7; g.shadowOffsetY = neon ? 0 : 3;
+    g.shadowColor = neon ? css(p.lit, 0.9) : 'rgba(0,0,0,.55)'; g.shadowBlur = neon ? 9 : 7; g.shadowOffsetY = neon ? 0 : 2;
     blade(x, y, w, h, L.slant);
     var fill = g.createLinearGradient(0, y, 0, y + h);
-    if (L.open === 'grow') { fill.addColorStop(0, css(p.lit, 0.93)); fill.addColorStop(0.48, css(p.base, 0.9)); fill.addColorStop(0.52, css(p.dark, 0.9)); fill.addColorStop(1, css(p.base, 0.93)); }
-    else if (neon) { fill.addColorStop(0, 'rgba(7,9,20,.97)'); fill.addColorStop(1, css(mix(p.dark, [7, 9, 20], 0.4), 0.97)); }
+    if (L.open === 'grow') { fill.addColorStop(0, css(p.lit)); fill.addColorStop(0.48, css(p.base)); fill.addColorStop(0.52, css(p.dark)); fill.addColorStop(1, css(p.base)); }
+    else if (neon) { fill.addColorStop(0, 'rgb(7,9,20)'); fill.addColorStop(1, css(mix(p.dark, [7, 9, 20], 0.4))); }
     else { fill.addColorStop(0, css(p.lit)); fill.addColorStop(0.16, css(p.base)); fill.addColorStop(1, css(p.dark)); }
     g.fillStyle = fill; g.fill(); g.restore();
     g.save(); blade(x, y, w, h, L.slant); g.clip();
     opening(L, p, t, x, y, w, h);
-    // Logo on the left, sliding in behind its own colored tab.
-    var tab = out(span(t, 420, 420)), tw = 62;
-    g.fillStyle = css(neon ? p.base : p.dark, 0.9); blade(x - 4 + (tab - 1) * tw, y, tw, h, L.slant); g.fill();
-    g.fillStyle = css(p.accent); blade(x - 4 + (tab - 1) * tw + tw, y, 3, h, L.slant); g.fill();
-    emblem(s.team, x + 30 + lean * 0.4 + (tab - 1) * tw, y + h / 2, 34 * pop(clamp(tab, 0, 1)), tab);
-    var left = x + tw + lean * 0.5 + 8, right = x + w - 10, mid = (left + right) / 2;
-    if (swap < 1) letters(L, t, mid, y + h / 2 - smooth(swap) * h, right - left, 1 - swap);
-    if (swap > 0) scorer(s, t, left, right, y + (1 - smooth(swap)) * h, h, neon);
+    // Everything inside is laid out at full height and squeezed with the plate.
+    g.save(); g.translate(0, cy); g.scale(1, Math.max(0.001, tall)); g.translate(0, -full / 2);
+    var fl = full * L.slant, edge = x + w - scoreW;
+    if (swap < 1) {
+      // The logo is gone before the picture comes up in the same place.
+      var bye = smooth(span(t, TURN - 60, 220));
+      emblem(s.team, x + 40 + fl * 0.5 - bye * 30, full / 2, 46 * pop(span(t, 330, 380)), Math.min(1, span(t, 330, 160)) * (1 - bye));
+      letters(L, t, (x + 72 + fl * 0.5 + edge) / 2, full / 2 - swap * full, edge - x - 78 - fl * 0.5, 1 - swap);
+    }
+    if (swap > 0) scorer(s, t, x, edge, (1 - swap) * full, full, picW, fl, neon);
+    scoreboard(s, t, edge, scoreW, full, fl, neon);
+    g.restore();
     // One pass of light across the metal.
-    var shine = span(t, 980, 520);
+    var shine = span(t, 900, 480);
     if (shine > 0 && shine < 1) {
-      var sx = x - 40 + (w + 80) * smooth(shine), sg = g.createLinearGradient(sx - 26, 0, sx + 26, 0);
-      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,.5)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      var sx = x - 40 + (w + 80) * smooth(shine), sg = g.createLinearGradient(sx - 30, 0, sx + 30, 0);
+      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,.42)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = sg; g.fillRect(sx - 40, y, 80, h);
     }
     g.restore();
     // Edges last, so nothing inside covers them.
-    g.fillStyle = L.edge || css(p.lit);
-    blade(x + h * L.slant * (1 - 1.6 / h), y, w, 1.6, L.slant); g.fill();
-    g.fillStyle = css(p.accent); blade(x, y + h - 2.4, w, 2.4, L.slant); g.fill();
+    g.fillStyle = ink; blade(x + h * L.slant * (1 - 1.6 / Math.max(1.6, h)), y, w, Math.min(h, 1.6), L.slant); g.fill();
+    g.fillStyle = css(p.accent); blade(x, y + h - Math.min(h, 2.6), w, Math.min(h, 2.6), L.slant); g.fill();
+    if (pic > 0) {
+      // Drawn over the plate's edge and clipped to his window.
+      var size = 84, ty = y + h - 2.6 * tall;
+      g.save(); blade(x + 6, y - 18 * pic, picW, h + 18 * pic - 2.6, L.slant); g.clip();
+      g.imageSmoothingEnabled = false; g.globalAlpha = Math.min(1, pic * 1.6);
+      g.drawImage(s.man.face, x + 6 + picW / 2 + (h * 0.85) * L.slant - size * 32 / 36 / 2, ty - size * 0.98 * pic, size * 32 / 36, size);
+      g.restore();
+    }
   }
   // How the plate's face arrives, by family.
   function opening(L, p, t, x, y, w, h) {
@@ -298,18 +384,47 @@
     }
     g.restore();
   }
-  function scorer(s, t, left, right, y, h, neon) {
-    var p = s.pal, card = 74, wide = right - left - card - 8, name = (s.name || s.team.name).toUpperCase(), px = fitText(name, 18, wide);
-    word(name, left, y + h * 0.36, px, '#fff');
-    var sub = s.lines.join('  /  '), sp = fitText(sub, 9, wide), show = out(span(t, 1700, 380));
-    g.save(); g.globalAlpha = show; word(sub, left + (1 - show) * 18, y + h * 0.74, sp, css(light(p.base) > 150 && !neon ? [255, 255, 255] : mix(p.accent, [255, 255, 255], light(p.accent) < 110 ? 0.75 : 0.1))); g.restore();
-    // The new score counts up on the right.
-    var k = span(t, 1850, 700), from = Math.max(0, s.score[0] - 6), now = Math.round(from + (s.score[0] - from) * out(k)), cx = right - card / 2;
-    g.fillStyle = 'rgba(4,6,15,.55)'; g.fillRect(right - card, y + 5, card, h - 10);
-    word(String(now), cx - 17, y + h / 2 + 0.5, 20 + Math.sin(k * Math.PI) * 4, '#fff', 'center');
-    word('-', cx, y + h / 2, 12, 'rgba(255,255,255,.6)', 'center');
-    word(String(s.score[1]), cx + 18, y + h / 2 + 0.5, 15, 'rgba(255,255,255,.72)', 'center');
+  // Number, name and what he did.
+  function scorer(s, t, x, edge, top, h, picW, fl, neon) {
+    var p = s.pal, m = s.man, left = x + (m && m.face ? picW + 8 : 10) + fl * 0.5, bright = css(light(p.accent) < 110 ? mix(p.accent, [255, 255, 255], 0.75) : p.accent);
+    if (!m) { // a simulated drive: the game doesn't say who scored
+      emblem(s.team, left + 26, top + h / 2, 48, 1);
+      left += 60;
+    } else if (m.number != null) {
+      var n = String(m.number), npx = fitText(n, 40, 50), pull = out(span(t, TURN + 80, 380));
+      g.save(); g.globalAlpha *= pull;
+      word(n, left + 27 - (1 - pull) * 30, top + h / 2 + 1, npx, bright, 'center');
+      g.restore();
+      left += 60;
+      g.fillStyle = css([255, 255, 255], 0.35); g.fillRect(left - 5, top + 13, 1.2, h - 26);
+    }
+    var wide = edge - left - 8 + fl * 0.2, big = (m ? m.last : s.team.name).toUpperCase(), small = (m ? m.first : 'TOUCHDOWN').toUpperCase();
+    var a = out(span(t, TURN + 130, 380)), b = out(span(t, TURN + 230, 380));
+    var px = fitText(big, 23, wide);
+    word(small, left, top + 14, fitText(small, 10, wide), css([255, 255, 255], 0.85));
+    g.save(); g.globalAlpha *= a; word(big, left + (1 - a) * 16, top + 31, px, '#fff'); g.restore();
+    var sub = (m && m.pos ? [m.pos] : []).concat(s.lines).join('  /  ');
+    g.save(); g.globalAlpha *= b; word(sub, left + (1 - b) * 16, top + 49, fitText(sub, 9, wide), bright); g.restore();
   }
+  // Both teams and the score, up from the first second to the last.
+  function scoreboard(s, t, x, w, h, fl, neon) {
+    var k = out(span(t, 260, 420)), slide = (1 - k) * (w + 30), left = x + slide;
+    g.fillStyle = 'rgba(4,6,15,.88)'; blade(left, 0, w + 40, h, s.look.slant); g.fill();
+    g.fillStyle = css(s.pal.accent); blade(left, 0, 2.4, h, s.look.slant); g.fill();
+    for (var i = 0; i < 2; i++) {
+      var y = 14 + i * 20, mine = i === s.side, inset = left + fl * (1 - (y / h)) + 9, right = left + w - 7 + fl * (1 - y / h) * 0.55;
+      if (mine) { g.fillStyle = css(s.pal.base, 0.95); g.fillRect(inset - 4, y - 9.5, right - inset + 6, 19); }
+      // A team with no logo gives its space to the name.
+      var logo = s.teams[i].logo, pad = logo && (logo.naturalWidth || logo.width) ? 20 : 2;
+      if (pad > 2) emblem(s.teams[i], inset + 8, y, 16, 1);
+      var name = shortName(s.teams[i], right - inset - 32 - pad);
+      word(name, inset + pad, y + 0.5, fitText(name, 9, right - inset - 30 - pad), mine ? '#fff' : 'rgba(255,255,255,.72)');
+      var roll = mine ? out(span(t, 700, 620)) : 1, from = Math.max(0, s.score[i] - 6), now = mine ? Math.round(from + (s.score[i] - from) * roll) : s.score[i];
+      word(String(now), right, y + 0.5, 17 + (mine ? Math.sin(span(t, 700, 620) * Math.PI) * 4 : 0), mine ? '#fff' : 'rgba(255,255,255,.8)', 'right');
+    }
+    word(s.when, left + w / 2 + fl * 0.1 + 3, h - 9.5, 7.5, 'rgba(255,255,255,.75)', 'center');
+  }
+  function shortName(team, wide) { var name = String(team.name).toUpperCase(); g.font = font(9); return g.measureText(name).width > wide * 1.3 ? team.code || initials(name) : name; }
   function paper(s, t, alpha) {
     g.save();
     s.bits.forEach(function (b) {
@@ -324,4 +439,4 @@
     });
     g.restore();
   }
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== 'undefined' ? window : globalThis);

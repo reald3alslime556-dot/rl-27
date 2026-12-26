@@ -133,7 +133,7 @@
     var e = event('td', side, who, {swing: K.swing(before[side], before[1 - side], 6), count: count,
       yards: yards, number: count > 1 ? count : yards >= 40 ? yards : ''});
     // The graphics (rl27-touchdown.js). A live score posts after the celebration.
-    if (root.RL27Touchdown && !s.c.gmlskip_half) root.RL27Touchdown.play(Object.assign({pending: points(s.c)[side] === before[side] ? 6 : 0}, e));
+    if (root.RL27Touchdown && !s.c.gmlskip_half) root.RL27Touchdown.play(Object.assign({pending: points(s.c)[side] === before[side] ? 6 : 0, map: who && who.map}, e));
     return e;
   }
   function speak(e) {
