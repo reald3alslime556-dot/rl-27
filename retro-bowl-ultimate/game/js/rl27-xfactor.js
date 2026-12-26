@@ -76,6 +76,8 @@
     if (p.gmloffense && (back || zone(e) && (e.kind === 'QBrun' || e.kind === 'TE')))
       p.gmlstiff_arm = Math.max(num(p.gmlstiff_arm), Math.min(3, num(p.gmlstiff_arm) + (back ? power('arms', e) : 1)));
     if (back && zone(e)) p.rl27Dives = 1;
+    // Defenders who close: a little more burst, up to their own top speed.
+    if (!p.gmloffense && (e.kind === 'EDGE' || e.kind === 'LOCK' || e.kind === 'THUMP') && num(p.gmlmy_accel) > 0) p.gmlmy_accel *= power('close', e);
     if (k !== 1 && num(p.gmlmy_accel) > 0) { p.gmlmy_accel *= k; if (num(p.rbOffenseSpeedCap) > 0) p.rbOffenseSpeedCap *= k; }
   });
   on('tackle.canStiffArmDive', function (_, ctx) { if (ctx.player && ctx.player.rl27Dives > 0 && zone(man(ctx.player))) return true; });
@@ -94,6 +96,7 @@
     if (!e) return;
     if (p.gmloffense) return e.kind === 'TE' || e.kind === 'WR' && zone(e) ? reach + power('reach', e) : undefined;
     if (e.kind === 'CB' || e.kind === 'S' && zone(e)) return reach + power('hawk', e);
+    if (e.kind === 'LOCK') return reach + power('lock', e);
   });
   on('catch.canSaveBobble', function (_, ctx) {
     var p = ctx.player, e = man(p), qb = game && game.qb;
@@ -106,7 +109,7 @@
   on('catch.breakup', function (_, ctx) {
     var e = man(ctx.player);
     if (!e || ctx.player.gmloffense) return;
-    if (e.kind === 'CB') show(ctx.player, e);
+    if (e.kind === 'CB' || e.kind === 'LOCK') show(ctx.player, e);
     tell(e, 'breakup', ctx.player); tell(e, 'defplay', ctx.player);
   });
   on('blocking.resistance', function (value, ctx) { var e = is(ctx.player, 'wall'); if (e) return value * (1 + power('hold', e)); });
@@ -116,11 +119,13 @@
     var e = man(p), carrier = b.gmlholder == t.id;
     if (!e) return;
     if (e.kind === 'DL' && !carrier && (num(t.gmlposition) === 5 || num(t.gmlposition) === 3)) return value * (1 + power('shed', e));
+    if (e.kind === 'EDGE' && !carrier && (num(t.gmlposition) === 5 || num(t.gmlposition) === 3)) return value * (1 + power('rush', e));
+    if (carrier && (e.kind === 'HIT' || e.kind === 'THUMP')) return value * (1 + power('tackle', e) * 0.6);
     if (carrier && (e.kind === 'LB' || e.kind === 'S')) return value * (1 + power('tackle', e));
   });
   on('run.interceptShare', function (share, ctx) {
     var e = man(ctx.player);
-    if (e && (e.kind === 'S' || e.kind === 'LB' && zone(e))) return share + power('angle', e);
+    if (e && (e.kind === 'S' || e.kind === 'THUMP' || e.kind === 'LOCK' || (e.kind === 'LB' || e.kind === 'HIT') && zone(e))) return share + power('angle', e);
   });
   on('pass.flightPace', function (pace, ctx) {
     var e = man(ctx.qb);
@@ -144,6 +149,10 @@
     if (!e || e.kind !== 'P' || ctx.line >= 49) return;
     return Math.min(ctx.line + ctx.range + power('punt', e), Math.max(ctx.line + 1, 38));
   });
+
+  // ---- Big hits (rl27-hits.js) --------------------------------------------------
+  api.hitter = function (p) { var e = p && !p.gmloffense && man(p); return e && (e.kind === 'HIT' || e.kind === 'THUMP') ? power('hit', e) : 0; };
+  api.hit = function (p) { var e = man(p); if (e && !p.gmloffense) { show(p, e); tell(e, 'bighit', p); } };
 
   // ---- Reading the play -------------------------------------------------------------
   function tell(e, what, p) {
@@ -192,7 +201,7 @@
     if (!de) return;
     if (st === 11 || gain <= 2) tell(de, 'stop', d);
     tell(de, 'tackle', d); tell(de, 'defplay', d);
-    if (de.kind === 'LB' || de.kind === 'S') show(d, de);
+    if (de.kind !== 'CB' && de.kind !== 'LOCK' && (de.kind !== 'DL' && de.kind !== 'EDGE' || st === 11 || gain <= 2)) show(d, de);
   }
   R.modifiers('match.step').add(ID, function (_, c) { try { step(c); } catch (e) { console.warn('[RL27] x-factor', e); } });
 

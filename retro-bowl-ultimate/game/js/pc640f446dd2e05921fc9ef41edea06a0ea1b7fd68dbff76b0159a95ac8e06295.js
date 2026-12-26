@@ -444,7 +444,7 @@
       ui.text(nameOf(x,'fname')+' '+nameOf(x,'lname'),16,150,152,20,11,'#fff','center')+
       ui.text('#'+b.number+'  '+x.pos+'   '+sizeText(b),16,171,152,14,8,ui.muted,'center')+
       ui.text(p.archetype,16,187,152,13,8,ui.gold,'center')+
-      H.button('EDIT PLAYER',17,201,150,29,go('builder'),'j-quiet');
+      (root.RL27Stars&&x.p!=null?H.button('EDIT',17,201,56,29,go('builder'),'j-quiet')+H.button('STAR ABILITY',76,201,91,29,go('starAbility'),'j-quiet'):H.button('EDIT PLAYER',17,201,150,29,go('builder'),'j-quiet'));
     out+=ui.box(184,35,286,42,'var(--j-ink,#211930)');
     [['OVERALL',p.grade],['POTENTIAL',p.potential],['AVAILABLE',points(x)+' DP']].forEach(function(pair,i){
       var l=184+95*i;

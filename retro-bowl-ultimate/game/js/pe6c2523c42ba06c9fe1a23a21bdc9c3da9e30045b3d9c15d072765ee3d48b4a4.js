@@ -594,6 +594,7 @@
   }
 
   function drawPlayer(inst, other) {
+    if (inst && inst.rl27Bare) return; // knocked off: rl27-hits.js
     var overlay = resolveOverlay(inst, other);
     if (!overlay) return;
 
@@ -686,6 +687,7 @@
       releasedTextureRefs: releasedTextureRefs, spriteCreateErrors: spriteCreateErrors,
       neighborFrames: neighborFrameCache.size,
       uniformLookupHits: uniformLookupHits, uniformLookupMisses: uniformLookupMisses}; },
+    head: locateOriginalHelmet, // where the helmet is in a sprite frame (rl27-hits.js)
     lookup: function (uid, slot) { return (mappings.get(Number(uid)) || {})[String(slot)] || ''; },
     // Useful for debugging before/after changing helmet.csv on disk.
     reload: function () {

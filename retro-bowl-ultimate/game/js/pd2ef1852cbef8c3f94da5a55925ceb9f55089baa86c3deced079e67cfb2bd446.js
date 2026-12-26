@@ -215,6 +215,7 @@
     return true;
   }
 
+  var bigHits=null;
   // From gameplay-balance-2026.js.
   RBC27.hook('s_check_tackling', OWNER, function (previous) {
     return function (p,other) {
@@ -243,6 +244,7 @@
         {x:carrierBefore.hspeed, y:carrierBefore.vspeed} : null;
       var runMotion = carrierBefore ? {x:carrierBefore.hspeed, y:carrierBefore.vspeed} : null;
       var arms = showGem ? Number(p && p.gmlstiff_arm) || 0 : 0;
+      var bigHit=bigHits?bigHits(p):null; // rl27-hits.js: called before, and what it returns after
       var result=previous.apply(this,arguments);
       if(watch&&Number(root.ds_map_find_value(map,'stat_tackles'))>old) {
         var actualCarrier=holderId!=null&&holderId!==-4&&holderId!==0&&
@@ -272,9 +274,10 @@
       var blocked = opponent && Number(opponent.gmlanim) === 4 && Number(opponentAnim) !== 4 && id(opponent) != holderId;
       if (showGem && (tackled || blocked))
         RBC27.modifiers('tackle.result').apply(false, {player:p, cont:cont, tackled:tackled, blocked:blocked});
+      if(bigHit)bigHit();
       return result;
     };
   });
 
-  root.RBC27Tackling = {owner: OWNER, shrugChance: shrugChance, rated: TACKLE};
+  root.RBC27Tackling = {owner: OWNER, onContact: function (fn) { bigHits = fn; }, shrugChance: shrugChance, rated: TACKLE};
 })(typeof window !== 'undefined' ? window : globalThis);

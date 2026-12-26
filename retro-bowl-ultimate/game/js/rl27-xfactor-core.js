@@ -10,6 +10,9 @@
  * TO ADD OR MOVE A PLAYER: edit STARS. Names are matched without case, dots
  * or Jr/Sr/II, together with the position group, so a player keeps his status
  * when he transfers or goes pro. Anyone else can still earn it: see earned().
+ * DEFENSE: each position group has two kinds of star, chosen by his bars: an
+ * EDGE rusher or an inside BLOCK SHEDDER, a HEAVY HITTER or a SURE TACKLER,
+ * a LOCKDOWN corner or a BALL HAWK, a THUMPER or a LAST LINE safety.
  * NFL list: the 2026 season's stars. College: the 2026 All-America teams and Heisman field.
  */
 (function (root) {
@@ -66,16 +69,20 @@
     TE:      {id: 'reach',  name: 'BIG TARGET',   text: 'Wider catch radius', zone: 'MISMATCH', zoneText: 'Catches everything and breaks a tackle', does: 'catch', need: 2, lose: ['fumble']},
     OL:      {id: 'wall',   name: 'IRON WALL',    text: 'Holds blocks longer', zone: 'ROAD GRADER', zoneText: 'Nobody gets past him', does: 'teamgain10', need: 3, lose: ['sacked']},
     DL:      {id: 'shed',   name: 'BLOCK SHEDDER', text: 'Beats blocks sooner', zone: 'WRECKING BALL', zoneText: 'Throws blockers aside', does: 'stop', need: 2, lose: ['tdallowed']},
+    EDGE:    {id: 'edge',   name: 'SPEED RUSH',   text: 'Around the tackle in a hurry', zone: 'SACK ARTIST', zoneText: 'Nobody can block him one on one', does: 'stop', need: 2, lose: ['tdallowed']},
     LB:      {id: 'hammer', name: 'SURE TACKLER', text: 'Runners go down on contact', zone: 'HEAT SEEKER', zoneText: 'Closes on the ball and finishes', does: 'tackle', need: 3, lose: ['tdallowed']},
+    HIT:     {id: 'heavy',  name: 'HEAVY HITTER', text: 'Big hits, loose balls, lost helmets', zone: 'BONE CRUSHER', zoneText: 'Every tackle can end the drive', does: 'tackle', need: 3, lose: ['tdallowed']},
+    LOCK:    {id: 'lock',   name: 'LOCKDOWN',     text: 'Runs step for step with receivers', zone: 'ISLAND', zoneText: 'His side of the field is closed', does: 'defplay', need: 2, lose: ['tdallowed']},
     CB:      {id: 'hawk',   name: 'BALL HAWK',    text: 'Gets a hand on more passes', zone: 'NO FLY ZONE', zoneText: 'Throw at him and pay for it', does: 'breakup', need: 1, lose: ['tdallowed']},
     S:       {id: 'last',   name: 'LAST LINE',    text: 'Better angles, surer tackles', zone: 'ENFORCER', zoneText: 'Covers half the field', does: 'defplay', need: 2, lose: ['tdallowed']},
+    THUMP:   {id: 'thump',  name: 'THUMPER',      text: 'Comes downhill and hits like a truck', zone: 'NO MERCY', zoneText: 'Separates the runner from the ball', does: 'bighit', need: 1, lose: ['tdallowed']},
     K:       {id: 'ice',    name: 'ICE WATER',    text: 'The kick meter slows down', zone: '', does: '', need: 0, lose: []},
     P:       {id: 'pin',    name: 'COFFIN CORNER', text: 'Punts die near the goal line', zone: '', does: '', need: 0, lose: []}
   };
   // The size of each effect: [superstar, X-Factor, X-Factor in the zone].
   var POWER = {pace: [0.05, 0.08, 0.15], escape: [0.10, 0.15, 0.20], arms: [1, 1, 2], release: [0.04, 0.07, 0.11], legs: [1, 1.02, 1.05],
     reach: [1, 2, 3.5], hold: [0.08, 0.13, 0.22], shed: [0.07, 0.12, 0.2], tackle: [0.06, 0.1, 0.18], angle: [0.12, 0.2, 0.34],
-    hawk: [1, 1.6, 2.6], sweep: [0.72, 0.62, 0.62], punt: [5, 8, 8]};
+    hawk: [1, 1.6, 2.6], rush: [0.1, 0.16, 0.26], lock: [0.7, 1.2, 2], close: [1.02, 1.035, 1.06], hit: [0.05, 0.09, 0.16], sweep: [0.72, 0.62, 0.62], punt: [5, 8, 8]};
 
   function plain(name) {
     return String(name || '').toLowerCase().replace(/[.'’\-]/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv|v|lv|lll|ll)$/, '');
@@ -105,13 +112,19 @@
     if (a && NAMESAKES[key] && bars && bars[0] + bars[1] + bars[2] + bars[3] < NAMESAKES[key]) a = '';
     return a === 'x' || b === 'x' ? 'x' : a || b;
   }
-  function kind(pos, speed) {
+  // bars: [speed, strength, skill, stamina], or just his speed.
+  function kind(pos, bars) {
+    var b = Array.isArray(bars) ? bars : [bars, 0, 0, 0], speed = b[0], power = b[1], skill = b[2];
     if (pos === 'QB') return speed >= 9 ? 'QBrun' : 'QB';
+    if (pos === 'DL') return speed >= 7 ? 'EDGE' : 'DL';
+    if (pos === 'OLB' || pos === 'MLB') return power - skill >= 3 ? 'HIT' : 'LB';
+    if (pos === 'DB' || pos === 'CB') return speed >= 10 || speed >= 9 && skill >= 8 ? 'LOCK' : 'CB';
+    if (pos === 'S') return power - skill >= 3 ? 'THUMP' : 'S';
     return {OLB: 'LB', MLB: 'LB', DB: 'CB'}[pos] || (ABILITIES[pos] ? pos : '');
   }
   // {tier:'x'|'s', ability} or null.
   function star(name, pos, bars) {
-    var t = tier(name, pos, bars), k = t && kind(pos, bars ? bars[0] : 0);
+    var t = tier(name, pos, bars), k = t && kind(pos, bars || 0);
     if (!k) return null;
     var a = ABILITIES[k];
     // No zone to earn at kicker and punter, so those are superstars at most.

@@ -930,7 +930,7 @@
       var peers = C.lineup(state, club).filter(function (q) { return q.pos === p.pos; });
       return {club: club, fits: C.fits(roster.concat(p), C.ceiling(state, club)),
         gap: peers.length ? p.ovr - Math.min.apply(null, peers.map(function (q) { return q.ovr; })) : 99};
-    }).filter(function (offer) { return offer.fits; }).sort(function (a, b) { return b.gap - a.gap || a.club - b.club; }).slice(0, 3);
+    }).filter(function (offer) { var cut = state.rbPlayerCareer?.cut; return offer.fits && !(cut && cut.year === state.year && cut.club === offer.club); }).sort(function (a, b) { return b.gap - a.gap || a.club - b.club; }).slice(0, 3);
   }
   function careerSign(m, club) {
     var info = careerStatus(m);
@@ -983,6 +983,56 @@
       state = prior;
       throw error;
     }
+  }
+  // RL 27: your own player asks out (rl27-trade.js). The deals, the cap and the
+  // other club's yes all come from pro-trades-core.js.
+  function careerDeals(m, clubs) {
+    var info = careerStatus(m), X = root.RBC27ProTradesCore;
+    if (!info || !info.player || info.club < 0 || info.finished || state.phase !== 'season' || !X) return [];
+    var TR = X.bind(C), out = [], was = state.user;
+    state.user = info.club;
+    try {
+      clubs.forEach(function (club) {
+        if (club === info.club) return;
+        var d = null; try { d = TR.offer(state, info.player.id, club, Math.random); } catch (_) {}
+        if (!d) return;
+        var peers = C.lineup(state, club).filter(function (q) { return q.pos === info.player.pos; }), me = careerPlayer(info.entry.ref).player;
+        out.push({club: club, gap: peers.length ? me.ovr - Math.min.apply(null, peers.map(function (q) { return q.ovr; })) : 99,
+          get: d.get.map(function (id) { var q = state.teams[club].find(function (p) { return p.id === id; }); return q ? q.pos + ' ' + q.name + ' ' + q.ovr : ''; }).filter(Boolean),
+          picks: d.getPicks.map(function (k) { return (k.year === state.year ? '' : 'NEXT YEAR ') + 'ROUND ' + k.round; })});
+      });
+    } finally { state.user = was; }
+    return out;
+  }
+  function careerMove(m, change) {
+    var info = careerStatus(m);
+    if (!info || !info.player || info.club < 0 || info.finished || state.phase !== 'season') return false;
+    var prior = state;
+    try {
+      state = JSON.parse(JSON.stringify(state));
+      state.user = info.club;
+      try { change(info); } finally { state.user = C.SPECTATOR; }
+      delete state.rbPlayerCareer.order; // the old club's depth chart
+      if (!careerPlayer(info.entry.ref)) throw Error('Career player missing after the move');
+      C.validate(state);
+      if (!writeDynasty()) throw Error('Could not save the move');
+      return true;
+    } catch (error) { state = prior; throw error; }
+  }
+  function careerTrade(m, club) {
+    return careerMove(m, function (info) {
+      var TR = root.RBC27ProTradesCore.bind(C), d = TR.offer(state, info.player.id, club, Math.random);
+      if (!d) throw Error('That deal is gone');
+      TR.apply(state, d);
+    });
+  }
+  function careerRelease(m) {
+    return careerMove(m, function (info) {
+      var found = careerPlayer(info.entry.ref), roster = state.teams[found.club];
+      roster.splice(roster.indexOf(found.player), 1); C.fill(state, roster);
+      state.market.push(C.freeAgent(state, found.player));
+      state.rbPlayerCareer.cut = {club: found.club, year: state.year}; // they do not sign you right back
+    });
   }
   // Keep the player through the CPU contract market, which normally drops
   // unsigned players outside its shortlist. Never overwrite another starter.
@@ -2164,6 +2214,6 @@
     franchise: openFranchise, you: function () { return state && state.rbYou || null; }, pickClub: pickClub,
     headlines: function () { return collegeHeadlines(RBC27.master()); },
     carouselMoves: carouselMoves,
-    careerDraft: careerDraft, careerStatus: careerStatus, careerWeek: careerWeek, careerSign: careerSign, careerRenew:careerRenew, careerPractice:careerPractice,
+    careerDraft: careerDraft, careerStatus: careerStatus, careerWeek: careerWeek, careerSign: careerSign, careerRenew:careerRenew, careerPractice:careerPractice, careerDeals: careerDeals, careerTrade: careerTrade, careerRelease: careerRelease,
     offseason: function (candidates) { var m = RBC27.master(); return dynasty(m) && state ? offseason(m, num(m.gmlyear, 1), candidates || []) : null; }};
 })(typeof window !== 'undefined' ? window : null);
