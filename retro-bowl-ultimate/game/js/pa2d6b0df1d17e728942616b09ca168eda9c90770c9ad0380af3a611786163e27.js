@@ -552,11 +552,28 @@
     return tile;
   }
   const proFieldKey=v=>'pro|'+v.away.uid+'|'+v.home.uid+'|'+v.neutral+'|'+(v.midfield || '');
+  // Club art: a nickname file (bears.png, any size) wins over the full-name
+  // emblem (Chicago_Bears.png, 104x104). It is fitted, never stretched.
+  const LOGOS = PRO_ROOT+'NFL%20Logos/', fitted = new Map();
+  function customLogo(nickname) {
+    if (!fitted.has(nickname)) fitted.set(nickname, loadBowlImage(LOGOS+encodeURIComponent(nickname)+'.png').then(image => {
+      const canvas = document.createElement('canvas'), k = 104 / Math.max(image.naturalWidth, image.naturalHeight);
+      const w = Math.round(image.naturalWidth*k), h = Math.round(image.naturalHeight*k);
+      canvas.width = canvas.height = 104;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, (104-w)>>1, (104-h)>>1, w, h);
+      return canvas;
+    }).catch(() => null));
+    return fitted.get(nickname);
+  }
   window.RBC27FranchiseArt = {
+    customLogo,
     tile:franchiseTile,
     preload:venue=>Promise.all([sharedGenericAtlas(),franchiseTile(venue),loadWeatherTiles()]),
     badge:icon=>loadBowlImage(PRO_ROOT+'Playoff_Icons/'+icon+'.png'),
-    logo:stem=>loadBowlImage(PRO_ROOT+'NFL%20Logos/'+encodeURIComponent(stem)+'.png',104,104),
+    logo:async stem=>await customLogo(stem.split('_').pop().toLowerCase()) ||
+      loadBowlImage(LOGOS+encodeURIComponent(stem)+'.png',104,104),
     scorebug:part=>loadBowlImage(PRO_ROOT+'NFL%20Scorebugs/ESPN/'+encodeURIComponent(part),1078,115)
   };
 
@@ -1411,7 +1428,8 @@
         }
         if (activeKey === key) return;
         const [base,,crest] = await Promise.all([fetchAtlas(HIGH_SCHOOL_ATLAS),art.ready(),
-          club ? window.RBC27FranchiseArt.logo(club.assetStem).catch(() => null) : null]);
+          club ? (async () => venue?.midfield === 'NFL' && await customLogo('nfl') ||
+            window.RBC27FranchiseArt.logo(club.assetStem))().catch(() => null) : null]);
         if (request !== latestRequest) return;
         const composed = reusableAtlas();
         const ctx = resetAtlas(composed,base);

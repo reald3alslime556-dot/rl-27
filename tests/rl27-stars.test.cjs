@@ -49,7 +49,7 @@ test('dances stay on the canvas and use only the game\'s own colours', () => {
   }
 });
 test('all 32 NFL clubs have an emblem of the right size', () => {
-  const dir = game + '/html5game/fields/pro/NFL Logos/', files = fs.readdirSync(dir);
+  const dir = game + '/html5game/fields/pro/NFL Logos/', files = fs.readdirSync(dir).filter((f) => /^[A-Z].*_/.test(f));
   assert.equal(files.length, 32);
   for (const f of files) { const b = fs.readFileSync(dir + f); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [104, 104], f); }
 });

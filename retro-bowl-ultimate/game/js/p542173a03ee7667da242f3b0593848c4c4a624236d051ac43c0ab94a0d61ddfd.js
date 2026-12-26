@@ -239,7 +239,11 @@
         ctx.fillStyle=p.primary;ctx.fillRect(l.x,l.y,l.w,l.h);ctx.fillRect(r.x,r.y,r.w,r.h);
         rotated(ctx,l,school,-1);rotated(ctx,r,mascot,1);
         if(mark)ctx.drawImage(mark,cx-mark.width/2,cy+offset-mark.height/2);
-        else if(team.crest)ctx.drawImage(team.crest,cx-52,cy+offset-52);
+        else if(team.crest){
+          // Clean turf from the 30 first, or the old painted wordmark shows round the logo.
+          ctx.drawImage(ctx.canvas,cx+155,cy+offset-46,90,92,cx-45,cy+offset-46,90,92);
+          ctx.drawImage(team.crest,cx-52,cy+offset-52);
+        }
       });
     } finally {
       ctx.restore();
