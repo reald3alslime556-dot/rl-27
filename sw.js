@@ -1,4 +1,4 @@
-const CACHE_NAME = 'retro-bowl-offline-v6';
+const CACHE_NAME = 'retro-bowl-offline-v7';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -7,10 +7,19 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   // Files are served from the cache first, so raise the number in CACHE_NAME
   // with every release or returning players keep the old version.
-  event.waitUntil(Promise.all(['retro-bowl-offline-v1', 'retro-bowl-offline-v2', 'retro-bowl-offline-v3', 'retro-bowl-offline-v4', 'retro-bowl-offline-v5'].map((old) => caches.delete(old))).then(() => clients.claim()));
+  event.waitUntil(Promise.all(['retro-bowl-offline-v1', 'retro-bowl-offline-v2', 'retro-bowl-offline-v3', 'retro-bowl-offline-v4', 'retro-bowl-offline-v5', 'retro-bowl-offline-v6'].map((old) => caches.delete(old))).then(() => clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
+  // Club emblems can be swapped by hand, so those are fetched fresh when online.
+  if (event.request.url.includes('/fields/pro/NFL%20Logos/')) {
+    event.respondWith(caches.open(CACHE_NAME).then((cache) =>
+      fetch(event.request, {cache: 'no-cache'}).then((fresh) => {
+        if (fresh && fresh.status === 200) cache.put(event.request, fresh.clone());
+        return fresh;
+      }).catch(() => cache.match(event.request).then((old) => old || Response.error()))));
+    return;
+  }
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.match(event.request).then((cachedResponse) => {

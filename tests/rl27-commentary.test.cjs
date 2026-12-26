@@ -101,3 +101,12 @@ test('jersey numbers suit the position and never change', () => {
     assert.equal(qb, n('Player ' + i, 'QB'));
   }
 });
+test('ordinary catches, runs and snaps have calls', () => {
+  const C = globalThis.RL27CommentaryCore || require('../retro-bowl-ultimate/game/js/rl27-commentary-core.js');
+  assert.equal(C.keys({type: 'catch', down: 3, first: true, yards: 9})[0], 'catch.first');
+  assert.equal(C.keys({type: 'catch', down: 1, yards: 30})[0], 'catch.deep');
+  assert.equal(C.keys({type: 'catch', down: 1, yards: 4})[0], 'catch');
+  const say = C.announcer();
+  for (const type of ['snap', 'run', 'catch']) assert.ok(say({type, player: 'Smith', team: 'Ohio State'}));
+  assert.ok(say({type: 'snap', player: '', team: 'Ohio State'}));
+});

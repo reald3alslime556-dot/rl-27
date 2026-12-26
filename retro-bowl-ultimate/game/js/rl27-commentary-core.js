@@ -44,6 +44,16 @@
     'td.rout':         ['{P} piles it on!', 'This one is all {T}!'],
     'td':              ['{P} is in for six!', '{P} finds paydirt!', 'Touchdown, {T}!'],
 
+    // ---- the ordinary business of a play
+    'snap':        ['{P} takes the snap.', '{P} back there.', 'Snap to {P}.', 'Here\'s the snap.', '{T} snaps it.'],
+    'run':         ['Handoff to {P}.', '{P} with the carry.', '{P} on the ground.', 'Give to {P}.'],
+    'run.keep':    ['{P} keeps it!', '{P} takes off!', '{P} on the move!'],
+    'catch':       ['Caught by {P}.', '{P} makes the catch.', 'Complete to {P}.', '{P} hauls it in.', '{P} has it.', 'Good hands by {P}.'],
+    'catch.first': ['{P} moves the chains!', 'First down catch, {P}!', '{P} past the sticks!'],
+    'catch.deep':  ['{P} with a big one downfield!', 'Deep ball, caught by {P}!', '{P} hauls in the long one!'],
+    'catch.fourth': ['{P} keeps the drive alive!', 'Fourth down, and {P} makes the catch!'],
+    'zone':        ['{P} is in the zone! {N}!', '{P} is taking over! {N}!'],
+
     // ---- takeaways and stops (T = the defense)
     'int.mine':  ['{P} picks it off!', '{P} read it all the way!'],
     'int.late':  ['{P} with a huge pick! {C} left!', 'Picked off with {C} left!'],
@@ -170,6 +180,12 @@
       if (late && e.close) add('miss.late');
     } else if (t === 'drive') {
       if (late && e.close) add('drive.' + (e.margin === 0 ? 'tied' : e.margin < 0 ? 'trail' : 'lead') + '.late');
+    } else if (t === 'catch') {
+      if (e.first && e.down === 4) add('catch.fourth');
+      if (e.yards >= 20) add('catch.deep');
+      if (e.first && e.down >= 2) add('catch.first');
+    } else if (t === 'run') {
+      if (e.keep) add('run.keep');
     } else if (t === 'half') {
       if (e.margin === 0) { add('half.tied'); return out; }
     } else if (t === 'final') {

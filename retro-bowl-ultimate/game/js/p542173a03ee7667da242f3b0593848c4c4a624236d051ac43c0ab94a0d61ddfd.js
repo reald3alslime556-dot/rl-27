@@ -220,7 +220,7 @@
     var p=palette(team),left=geometry.left,right=geometry.right;
     var school=endzoneLettering(team.name,left.h-12,Math.min(68,left.w-12),'#FFFFFF',p.endzoneOutline);
     var mascot=endzoneLettering(team.mascot,right.h-12,Math.min(68,right.w-12),'#FFFFFF',p.endzoneOutline);
-    var mark=midfieldLogo(team);
+    var mark=team.crest?null:midfieldLogo(team);
     ctx.save();ctx.imageSmoothingEnabled=false;
     try{
       // The supplied bowl slot has legacy RBC markings. Copy its midfield
@@ -228,8 +228,8 @@
       var cx=Math.round((left.x+left.w+right.x)/2);
       var cy=left.y+Math.floor(left.h/2);
       if(geometry.bowlRow!==undefined){
-        var dy=geometry.bowlRow-geometry.firstRow;
-        ctx.drawImage(ctx.canvas,cx-70,cy-42,140,84,cx-70,cy+dy-42,140,84);
+        var dy=geometry.bowlRow-geometry.firstRow, H=team.crest?53:42;
+        ctx.drawImage(ctx.canvas,cx-70,cy-H,140,2*H,cx-70,cy+dy-H,140,2*H);
       }
       geometry.rows.forEach(function(row){
         var offset=row-geometry.firstRow;
@@ -239,6 +239,7 @@
         ctx.fillStyle=p.primary;ctx.fillRect(l.x,l.y,l.w,l.h);ctx.fillRect(r.x,r.y,r.w,r.h);
         rotated(ctx,l,school,-1);rotated(ctx,r,mascot,1);
         if(mark)ctx.drawImage(mark,cx-mark.width/2,cy+offset-mark.height/2);
+        else if(team.crest)ctx.drawImage(team.crest,cx-52,cy+offset-52);
       });
     } finally {
       ctx.restore();

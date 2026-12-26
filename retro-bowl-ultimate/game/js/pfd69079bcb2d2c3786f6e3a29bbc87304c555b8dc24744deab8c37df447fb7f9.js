@@ -9,7 +9,7 @@
   'use strict';
   if (!root?.RBC27 || root.RBC27TouchdownCelebration) return;
   const R = root.RBC27, ID = 'touchdownCelebration';
-  const tuning = {touchdownCannonGain: 1.75, touchdownBandGain: 1.26, touchdownHoldTicks: 270,
+  const tuning = {touchdownCannonGain: 1.75, touchdownBandGain: 1.26, touchdownHoldTicks: 320,
     fsuChantBand: 0.76, fsuChantCrowd: 0.82, fsuChantEarlyDown: 0.54, fsuChantCarry: 0.21,
     moBambaBand: 0.83, moBambaCrowd: 0.77, moBambaChance: 0.12, moBambaPennStateChance: 0.62,
     moBambaCooldown: 90, moBambaPennStateCooldown: 38, moBambaCarry: 0.19};

@@ -1389,8 +1389,10 @@
     }
     // High schools use the home team's mapped standalone tile or legacy atlas; otherwise
     // generate the home school's endzones and midfield on the shared atlas.
-    if (window.RBC27HighSchools && window.RBC27HighSchools.active()) {
-      const team = window.RBC27HighSchools.fieldTeam(homeUid);
+    // NFL homes without field art get the same generated field, with the club's emblem at midfield.
+    const club = Number(homeUid) >= 900000 ? window.RBC27FranchiseMatch?.teamInfo(homeUid) : null;
+    if (club || window.RBC27HighSchools && window.RBC27HighSchools.active()) {
+      const team = window.RBC27HighSchools?.fieldTeam(homeUid) || club;
       const art = window.RBC27HighSchoolFields;
       const key = String(awayUid)+'|'+String(homeUid)+'|hs|'+(team && art?art.signature(team):'generic')+'|normal';
       preparedAtlas = null;
@@ -1408,12 +1410,13 @@
           console.warn('[Field] High-school replacement failed; generating '+team.name);
         }
         if (activeKey === key) return;
-        const [base] = await Promise.all([fetchAtlas(HIGH_SCHOOL_ATLAS),art.ready()]);
+        const [base,,crest] = await Promise.all([fetchAtlas(HIGH_SCHOOL_ATLAS),art.ready(),
+          club ? window.RBC27FranchiseArt.logo(club.assetStem).catch(() => null) : null]);
         if (request !== latestRequest) return;
         const composed = reusableAtlas();
         const ctx = resetAtlas(composed,base);
         // Bowl-style geometry, preserving the existing surrounding atlas art.
-        art.decorate(ctx,team,{left:LEFT_ENDZONE,right:RIGHT_ENDZONE,
+        art.decorate(ctx,crest ? {...team,mascot:club.mascot || team.mascot,crest} : team,{left:LEFT_ENDZONE,right:RIGHT_ENDZONE,
           firstRow:FIRST_FIELD_ROW,bowlRow:CHAMPIONSHIP_FIELD_ROW,rows:OVERLAY_FIELD_ROWS});
         uploadAtlas(composed, weatherLayers);
         activeKey = key;

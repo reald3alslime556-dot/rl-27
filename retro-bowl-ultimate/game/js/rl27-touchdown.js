@@ -147,7 +147,7 @@
     var ball = root.RBDefense && root.RBDefense.ball && root.RBDefense.ball();
     if (show) finish();
     show = {c: c, start: root.performance.now(), end: 0, side: side, big: big && !calm, look: LOOKS[FAMILY[look.style] || 'slab'], team: look.teams[side], teams: look.teams, dock: dockAt(look),
-      man: scorerOf(e, look.teams[side]),
+      man: withStar(scorerOf(e, look.teams[side]), e),
       pal: palette(look.teams[side]), live: !!(ball && Number(ball.gmlstate) === 6), play: c.gmlplaystart_time, replay: false,
       lines: details(e), score: [Number(c.gmlteam_score[0]) || 0, Number(c.gmlteam_score[1]) || 0], when: clockText(c), bits: []};
     if (Number(e.pending)) show.score[side] += Number(e.pending); // live scores post after the celebration
@@ -156,6 +156,12 @@
     quiet();
     root.requestAnimationFrame(frame);
     return true;
+  }
+  function withStar(man, e) {
+    var X = root.RL27XFactor, star = null;
+    try { star = man && e.map != null && X && X.enabled ? X.of(e.map) : null; } catch (_) {}
+    if (star) man.star = star.tier === 'x' ? 'X-FACTOR' : 'SUPERSTAR';
+    return man;
   }
   function clockText(c) {
     var q = Number(c.gmlquarter) || 1, s = Math.max(0, Math.floor(Number(c.gmlseconds) || 0));
@@ -403,7 +409,7 @@
     var px = fitText(big, 23, wide);
     word(small, left, top + 14, fitText(small, 10, wide), css([255, 255, 255], 0.85));
     g.save(); g.globalAlpha *= a; word(big, left + (1 - a) * 16, top + 31, px, '#fff'); g.restore();
-    var sub = (m && m.pos ? [m.pos] : []).concat(s.lines).join('  /  ');
+    var sub = (m && m.pos ? [m.pos] : []).concat(m && m.star ? [m.star, s.lines[0]] : s.lines).join('  /  ');
     g.save(); g.globalAlpha *= b; word(sub, left + (1 - b) * 16, top + 49, fitText(sub, 9, wide), bright); g.restore();
   }
   // Both teams and the score, up from the first second to the last.

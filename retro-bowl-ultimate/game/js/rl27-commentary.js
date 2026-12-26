@@ -143,7 +143,31 @@
     if (root.RL27Voice && !s.c.gmlskip_half) root.RL27Voice.say(e);
     return text;
   }
-  function caption(text) { if (text) s.caption = {text: text, until: Date.now() + CAPTION_MS}; }
+  function caption(text, ms) { if (text) s.caption = {text: text, until: Date.now() + (ms || CAPTION_MS)}; }
+  // An X-Factor just got hot (rl27-xfactor.js).
+  api.star = function (star, p) {
+    var c = R.controller();
+    if (!on(c)) return;
+    session(c);
+    var off = possession(c), who = {name: star.last, mine: false};
+    caption(speak(event('zone', !p || p.gmloffense ? off : 1 - off, who, {number: star.ability.zone})));
+  };
+  // The ordinary calls: the snap, a handoff, the throw and the catch.
+  function routine(c, ball, st, off) {
+    var q = s.plays, down = num(c.gmldown, 1), e = null, h = null;
+    if (!(down >= 1 && down <= 4 || down === 6) || num(c.gmlkicking, 0)) return;
+    try { h = root.yyInst(c, c, ball.gmlholder); } catch (_) {}
+    var who = h && h.gmlpmap ? player(h.gmlpmap) : null, qb = !!h && num(h.gmlposition, 0) === 1;
+    if (!q.snap && [1, 2, 5, 19].indexOf(st) >= 0) { q.snap = true; if (st !== 5) e = event('snap', off, qb ? who : null); }
+    else if (st === 3 && !q.thrown) { q.thrown = true; speak(event('throw', off, null)); return; }
+    else if (st === BALL.HELD && !q.held && h && h.gmloffense) {
+      q.held = true;
+      var yards = (num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20;
+      e = q.thrown ? event('catch', off, who, {down: down, yards: Math.round(yards), first: down <= 4 && yards >= num(c.gmlyards, 99)}) :
+        event('run', off, who, {keep: qb});
+    }
+    if (e) caption(speak(e), e.type === 'snap' ? 1100 : 1800);
+  }
 
   // Remember who last put the winning side ahead, for the final whistle.
   function trackLead() {
@@ -167,6 +191,7 @@
     if (s.plays.key !== key) s.plays = {key: key};
     if (st <= 2) s.plays.from = num(ball.x, 0); // where the snap was
     if (st === BALL.HELD) s.misses[possession(c)] = 0; // a catch or a run ends the cold streak
+    routine(c, ball, st, possession(c));
     if (s.plays[st]) return; // said it (a replay shows the same state again)
     var off = possession(c), text = '', who, twoPoint = num(c.gmldown, 1) === 6;
     if (st === BALL.TOUCHDOWN) {

@@ -26,6 +26,9 @@
     'int': ['int1', 'int2'], 'int.late': ['int-late'], 'int.title': ['int-title'], 'int.mine': ['int-mine'],
     'inc': ['inc1', 'inc2', 'inc3', 'inc4', 'inc5', 'inc6', 'inc7'], 'inc.deep': ['inc-deep'], 'inc.third': ['inc-third'],
     'inc.fourth': ['inc-fourth'], 'inc.clock': ['inc-clock'], 'inc.needed': ['inc-needed'], 'inc.streak': ['inc-streak'], 'inc.mine': ['inc-mine'],
+    'snap': ['snap1', 'snap2', 'snap3', 'snap4', 'snap5', 'snap6'], 'run': ['run1', 'run2', 'run4', 'run3'], 'run.keep': ['run3'], 'throw': ['throw1', 'throw2', 'throw3'],
+    'catch': ['catch1', 'catch2', 'catch3', 'catch4', 'catch5', 'catch6', 'catch7'], 'catch.deep': ['catch-deep1', 'catch-deep2'],
+    'catch.first': ['catch-first', 'catch1', 'catch2', 'catch5'], 'catch.fourth': ['catch-first'], 'zone': ['zone1', 'zone2'],
     'fumble': ['fumble'], 'sack': ['sack1', 'sack2'], 'sack.late': ['sack-late'], 'safety': ['safety'],
     'fg': ['fg'], 'fg.goahead': ['fg-goahead'], 'fg.goahead.late': ['fg-goahead-late'], 'fg.tying': ['fg-tying'], 'fg.tying.late': ['fg-tying'],
     'miss': ['miss'], 'miss.late': ['miss-late'],
@@ -37,7 +40,8 @@
   // The analyst's answer. No list for an event means silence.
   var ANALYST = {
     'open.rivalry': ['c-records'],
-    'td': ['c-blocking', 'c-noanswer'], 'td.goahead.late': ['c-goosebumps'], 'td.tying.late': ['c-goosebumps', 'c-ballgame'],
+    'zone': ['c-great', 'c-hope'],
+    'td': ['c-blocking', 'c-noanswer', 'c-celebrate1', 'c-celebrate2'], 'td.goahead.late': ['c-goosebumps'], 'td.tying.late': ['c-goosebumps', 'c-ballgame'],
     'td.tying': ['c-ballgame'], 'td.long': ['c-gear'], 'td.rout': ['c-rout'], 'td.mine': ['c-kid', 'c-noanswer'],
     'int': ['c-throw', 'c-qb'], 'fumble': ['c-fumble'], 'sack': ['c-sack'],
     'inc': ['c-timing', 'c-credit', 'c-back', 'c-down', 'c-samepage'], 'inc.third': ['c-bigstop', 'c-credit'], 'inc.fourth': ['c-bigstop'],
@@ -46,7 +50,8 @@
     'final': ['c-hats'], 'final.winner': ['c-leave'], 'final.title': ['c-years']
   };
   // A bigger moment talks over a smaller one; anything else waits its turn.
-  var WEIGHT = {final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
+  // Under 1 is routine: short, a little quieter, and dropped if it would come late.
+  var WEIGHT = {zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
 
   var files = Object.create(null), used = [], line = null, waiting = null;
   var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
@@ -79,20 +84,20 @@
   // somebody talks, as on TV. The crowd and touchdown files connect to it
   // themselves; the engine's master gain node (global _Ca1) is moved onto it
   // here. If an engine update renames that node, only the dip is lost.
-  var DUCK = 0.25, buses = new WeakMap(), moved = null;
+  var DUCK = 0.25, DUCK_LIGHT = 0.6, buses = new WeakMap(), moved = null;
   function bus(ctx) {
     var b = buses.get(ctx);
     if (!b) { b = ctx.createGain(); b.connect(ctx.destination); buses.set(ctx, b); }
     return b;
   }
-  function duck(ctx, on) {
+  function duck(ctx, on, light) {
     var b = bus(ctx), master = root._Ca1;
     try {
       if (master && master !== moved && master.context === ctx && master.gain) {
         master.disconnect(); master.connect(b); moved = master;
       }
       b.gain.cancelScheduledValues(ctx.currentTime);
-      b.gain.setTargetAtTime(on ? DUCK : 1, ctx.currentTime, on ? 0.06 : 0.35);
+      b.gain.setTargetAtTime(on ? light ? DUCK_LIGHT : DUCK : 1, ctx.currentTime, on ? 0.06 : 0.35);
     } catch (err) { console.warn('[RL27] duck failed', err); }
   }
   // Keep the small mp3 in memory and decode when needed: decoded audio is
@@ -129,7 +134,7 @@
       line = null;
       duck(job.ctx, false);
       var next = waiting; waiting = null;
-      if (next && Date.now() - next.at < 6000) begin(next);
+      if (next && Date.now() - next.at < (next.weight < 1 ? 900 : 6000)) begin(next);
       return;
     }
     load(name).then(function (data) { return job.ctx.decodeAudioData(data.slice(0)); }).then(function (buffer) {
@@ -138,7 +143,7 @@
       source.buffer = buffer;
       source.connect(job.gain);
       source.onended = function () { root.setTimeout(function () { play(job); }, 220); };
-      duck(job.ctx, true);
+      duck(job.ctx, true, job.weight < 1);
       source.start();
       api.log.push(name);
     }).catch(function (err) { console.warn('[RL27] voice ' + name + ' failed', err); play(job); });
@@ -154,13 +159,15 @@
     var ctx = context();
     if (!ctx) return;
     var weight = WEIGHT[e.type] || 1;
-    if (line && line.weight >= weight && e.type !== 'record' && e.type !== 'final') return;
+    // Two routine calls in a row: finish the word, then say the newer one.
+    var both = line && line.weight < 1 && weight < 1;
+    if (line && line.weight >= weight && !both && e.type !== 'record' && e.type !== 'final') return;
     var call = pick(e, CALLS);
     if (!call) return;
     var big = e.late || e.type === 'final' || e.mine;
     var reply = big || Math.random() < 0.55 ? pick(e, ANALYST) : '';
     var job = {ctx: ctx, weight: weight, names: reply ? [call, reply] : [call], at: Date.now()};
-    if (line && line.weight >= weight) { waiting = job; return; }
+    if (line && (both || line.weight >= weight)) { waiting = job; return; }
     stop();
     begin(job);
   }
