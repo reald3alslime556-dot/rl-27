@@ -79,3 +79,15 @@ test('the voice matches the moment', () => {
   assert.equal(V.pick({type: 'drive', margin: 3}, V.CALLS), '');
   assert.equal(V.pick({type: 'half', margin: 3}, V.ANALYST), '');
 });
+test('incomplete passes: the down and the clock pick the call', () => {
+  const pick = e => V.pick(Object.assign({type: 'inc', margin: 0}, e), V.CALLS);
+  assert.equal(pick({down: 4}), 'inc-fourth');
+  assert.equal(pick({down: 3}), 'inc-third');
+  assert.equal(pick({down: 1, late: true, close: true, margin: 4}), 'inc-needed');
+  assert.equal(pick({down: 1, late: true, close: true, margin: -4}), 'inc-clock');
+  assert.equal(pick({down: 1, streak: 3}), 'inc-streak');
+  assert.equal(pick({down: 1, yards: 40}), 'inc-deep');
+  assert.match(pick({down: 2}), /^inc\d$/);
+  assert.equal(say({type: 'inc', down: 1, margin: 0}), '');       // no words for a routine miss
+  assert.match(say({type: 'inc', down: 4, margin: 0}), /Georgia ball/);
+});

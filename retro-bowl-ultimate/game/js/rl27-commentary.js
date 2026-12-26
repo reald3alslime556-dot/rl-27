@@ -23,8 +23,8 @@
   var ID = 'rl27Commentary', OWNER = 'rl27/commentary';
   var CAPTION_MS = 3200, MARGIN = 28;
   // Native numbers. STAGE: controller comm_stage. BALL: ball state.
-  var STAGE = {POSSESSION: 2, ATTACK: 3, FIELDGOAL2: 7, TURNOVER: 8, TOUCHDOWN: 9, PAT1: 10, QUARTER_A: 12};
-  var BALL = {TOUCHDOWN: 6, INTERCEPTED: 9, SACKED: 11, SAFETY: 12, FG_GOOD: 14, FG_BAD: 15};
+  var STAGE = {POSSESSION: 2, ATTACK: 3, FIELDGOAL2: 7, TURNOVER: 8, TOUCHDOWN: 9, PAT1: 10, SHORT: 11, QUARTER_A: 12};
+  var BALL = {HELD: 5, TOUCHDOWN: 6, INCOMPLETE: 7, INTERCEPTED: 9, SACKED: 11, SAFETY: 12, FG_GOOD: 14, FG_BAD: 15};
   var ACTION = 2; // controller state while a play is live
   var LIVE_RECORDS = ['ui_LongPassingPlay', 'ui_LongPassTD', 'ui_LongRushingPlay', 'ui_LongRushTD',
     'ui_LongFG', 'ui_LongKickReturn', 'ui_LongPassAir'];
@@ -46,7 +46,7 @@
   function session(c) {
     if (s && s.c === c) return s;
     s = {c: c, game: game(c), opened: false, plays: {}, tally: new Map(), caption: null, pending: '',
-      score: points(c), lead: null, scorer: null, driveKey: '', finaled: false};
+      score: points(c), lead: null, scorer: null, driveKey: '', finaled: false, misses: [0, 0]};
     if (root.RL27Voice) root.RL27Voice.prepare();
     s.say = K.announcer(Math.random, function (text) {
       return root.gml_Script_string_hd_width(c, c, text) <= root.display_get_gui_width() - MARGIN;
@@ -109,6 +109,14 @@
     try { return player(root.yyInst(c, c, ball.gmlholder).gmlpmap); } catch (_) { return null; }
   }
 
+  // Is your created player the one throwing?
+  function myPass(c, off) {
+    try {
+      var C = root.RBC27Career, m = R.master();
+      return !!(C && C.playerSeason(m) && (C.state(m).position || 'QB') === 'QB' && num(c.gmlplayerteamindex, -1) === off);
+    } catch (_) { return false; }
+  }
+
   // ---- Building an event ---------------------------------------------------
   function event(type, side, who, extra) {
     var c = s.c, p = points(c), margin = p[side] - p[1 - side];
@@ -154,6 +162,8 @@
     var st = num(ball.gmlstate, -1), key = num(c.gmlplaystart_time, 0);
     if (!s.opened) { s.opened = true; caption(speak(event('open', 0, null))); }
     if (s.plays.key !== key) s.plays = {key: key};
+    if (st <= 2) s.plays.from = num(ball.x, 0); // where the snap was
+    if (st === BALL.HELD) s.misses[possession(c)] = 0; // a catch or a run ends the cold streak
     if (s.plays[st]) return; // said it (a replay shows the same state again)
     var off = possession(c), text = '', who, twoPoint = num(c.gmldown, 1) === 6;
     if (st === BALL.TOUCHDOWN) {
@@ -161,6 +171,11 @@
       var side = off;
       try { if (!root.yyInst(c, c, ball.gmlholder).gmloffense) side = 1 - off; } catch (_) {}
       if (!twoPoint) text = speak(touchdown(side, who, num(c.gmldist_td, 0), points(c)));
+    } else if (st === BALL.INCOMPLETE) {
+      s.misses[off]++;
+      // 20 field pixels make a yard.
+      text = speak(event('inc', 1 - off, null, {down: num(c.gmldown, 1), streak: s.misses[off], mine: myPass(c, off),
+        yards: s.plays.from == null ? 0 : Math.round(Math.abs(num(ball.x, 0) - s.plays.from) / 20)}));
     } else if (st === BALL.INTERCEPTED) text = speak(event('int', 1 - off, holder(c, ball)));
     else if (st === BALL.SACKED) text = speak(event('sack', 1 - off, null));
     else if (st === BALL.SAFETY) text = speak(event('safety', 1 - off, null));
@@ -233,6 +248,12 @@
       var type = /intercept/i.test(stock) ? 'int' : /fumble/i.test(stock) ? 'fumble' : /sack/i.test(stock) ? 'sack' : '';
       // Possession may have changed hands inside the script.
       if (type) text = speak(event(type, 1 - before.off, /\[/.test(stock) ? player(c.gmlcomm_defender) : null));
+    } else if (last === STAGE.SHORT) {
+      // A narrated play that came up short: gmlrunorpass 2 is a pass.
+      if (num(c.gmlrunorpass, 0) === 2) {
+        s.misses[off]++;
+        text = speak(event('inc', 1 - off, null, {streak: s.misses[off]}));
+      }
     } else if (last === STAGE.POSSESSION || last === STAGE.ATTACK) {
       var key = off + ':' + num(c.gmldrives, 0);
       if (late(c) && s.driveKey !== key && c.gmlcomm_txt) {

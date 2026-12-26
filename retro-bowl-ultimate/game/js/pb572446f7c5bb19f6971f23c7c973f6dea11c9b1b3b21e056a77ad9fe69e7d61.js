@@ -339,6 +339,9 @@
               // A new head coach (career-coach.js) comes before the portal.
               if (root.RBC27CareerCoach) root.RBC27CareerCoach.step(mm, next); else next();
             }, portal, function (mm) {
+              // RL 27: the friends you recruited all season decide.
+              if (root.RL27Recruit) root.RL27Recruit.step(mm, next, message); else next();
+            }, function (mm) {
               if(!root.RBC27Journey?.offseason?.(mm,next))next();
             }, function (mm) {
               finish(mm);

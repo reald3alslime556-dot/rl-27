@@ -54,6 +54,9 @@
     'sack.mine': ['{P} gets home!', '{P} buries the quarterback!'],
     'sack.late': ['{P} with the sack when it matters!', 'A huge sack late!'],
     'sack':      ['{P} drops the quarterback!', 'Big sack for {T}!'],
+    // Incompletions: only the big ones get words, the booth calls the rest.
+    'inc.fourth': ['Stopped on fourth down! {T} ball!'],
+    'inc.needed': ['{O} needed that one! {C} left!'],
     'safety':    ['Safety! Two points for {T}!'],
 
     // ---- kicks
@@ -151,6 +154,15 @@
       if (late && e.close) add(t + '.late');
       if (e.mine) add(t + '.mine');
       add(t + '.' + k);
+    } else if (t === 'inc') {
+      // The team is the defense, so a positive margin means the passer trails.
+      if (e.down === 4) add('inc.fourth');
+      if (late && e.close && e.margin >= 0) add('inc.needed');
+      if (late) add('inc.clock');
+      if (e.down === 3) add('inc.third');
+      if (e.streak >= 3) add('inc.streak');
+      if (e.mine) add('inc.mine');
+      if (e.yards >= 25) add('inc.deep');
     } else if (t === 'fg') {
       if (late && sw) add('fg.' + sw + '.late');
       if (sw) add('fg.' + sw);

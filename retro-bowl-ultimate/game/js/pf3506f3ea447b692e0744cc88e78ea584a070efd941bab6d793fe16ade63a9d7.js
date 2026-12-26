@@ -128,14 +128,17 @@
         [rows[7],'HOME','home','#d88a35'],[rows[8],'NEWS','info','#666a78'],
         [rows[9],'PHOTOS','cup','#3e9fb0'],[{go:nav('lifestyle')},'WALLET','store','#7c4fb0'],[{go:nav('nil')},x.pro?'DEALS':'NIL','star_b','#b3952e']
       ];
+      // RL 27: friends on other teams (rl27-recruit.js), college only.
+      if (!x.setup && !x.pro && root.RL27Recruit) apps.push([{go:nav('recruits')},'RECRUIT','helmet','#a8472f',root.RL27Recruit.unread(x)]);
       if(!x.setup){
         let out=ui.phone(8,34,306,197,week,d.fans.toLocaleString('en-US')+' FOLLOWERS');
         const visible=apps.filter((_,i)=>![4,5,8,9].includes(i));
         visible.forEach(([row,label,icon,color,badge],i)=>{
-          const l=14+(i%4)*74,y=55+Math.floor(i/4)*83;
-          const cell=B(15,7,41,40,color)+sprite(icon,23,15,25)+center(label,1,52,69,16,8,'#fff')+
+          const nine=visible.length>8,l=14+(i%4)*74,y=nine?50+Math.floor(i/4)*60:55+Math.floor(i/4)*83;
+          const cell=(nine?B(17,2,37,36,color)+sprite(icon,24,9,23)+center(label,1,41,69,14,8,'#fff'):
+            B(15,7,41,40,color)+sprite(icon,23,15,25)+center(label,1,52,69,16,8,'#fff'))+
             (badge?B(50,3,16,14,'#e0485e')+center(badge,50,3,16,14,7):'');
-          out+=tile(row,l,y,71,75,cell,'j-quiet');
+          out+=tile(row,l,y,71,nine?58:75,cell,'j-quiet');
         });
         const fresh=feed.find(item=>item.fresh);
         out+=B(323,34,147,197,dark)+fit(fresh?'NEW MESSAGE':'INBOX',332,41,128,18,gold);

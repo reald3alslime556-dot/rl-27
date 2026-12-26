@@ -24,6 +24,8 @@
     'td.trailing': ['td-trailing', 'td3'], 'td.rout': ['td-rout'], 'td.multi': ['td-multi'], 'td.title': ['td-title'],
     'td.mine': ['td-mine', 'td1', 'td2'], 'td.mine.goahead.late': ['td-mine-late'], 'td.mine.multi': ['td-multi'], 'td.mine.title': ['td-title', 'td-mine'],
     'int': ['int1', 'int2'], 'int.late': ['int-late'], 'int.title': ['int-title'], 'int.mine': ['int-mine'],
+    'inc': ['inc1', 'inc2', 'inc3', 'inc4', 'inc5', 'inc6', 'inc7'], 'inc.deep': ['inc-deep'], 'inc.third': ['inc-third'],
+    'inc.fourth': ['inc-fourth'], 'inc.clock': ['inc-clock'], 'inc.needed': ['inc-needed'], 'inc.streak': ['inc-streak'], 'inc.mine': ['inc-mine'],
     'fumble': ['fumble'], 'sack': ['sack1', 'sack2'], 'sack.late': ['sack-late'], 'safety': ['safety'],
     'fg': ['fg'], 'fg.goahead': ['fg-goahead'], 'fg.goahead.late': ['fg-goahead-late'], 'fg.tying': ['fg-tying'], 'fg.tying.late': ['fg-tying'],
     'miss': ['miss'], 'miss.late': ['miss-late'],
@@ -38,11 +40,13 @@
     'td': ['c-blocking', 'c-noanswer'], 'td.goahead.late': ['c-goosebumps'], 'td.tying.late': ['c-goosebumps', 'c-ballgame'],
     'td.tying': ['c-ballgame'], 'td.long': ['c-gear'], 'td.rout': ['c-rout'], 'td.mine': ['c-kid', 'c-noanswer'],
     'int': ['c-throw', 'c-qb'], 'fumble': ['c-fumble'], 'sack': ['c-sack'],
+    'inc': ['c-timing', 'c-credit', 'c-back', 'c-down', 'c-samepage'], 'inc.third': ['c-bigstop', 'c-credit'], 'inc.fourth': ['c-bigstop'],
+    'inc.needed': ['c-back'], 'inc.streak': ['c-settle'], 'inc.mine': ['c-young', 'c-down'],
     'fg.goahead.late': ['c-ice'], 'fg.tying.late': ['c-ice'], 'miss': ['c-miss'],
     'final': ['c-hats'], 'final.winner': ['c-leave'], 'final.title': ['c-years']
   };
   // A bigger moment talks over a smaller one; anything else waits its turn.
-  var WEIGHT = {final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, half: 2, drive: 1, open: 1};
+  var WEIGHT = {final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
 
   var files = Object.create(null), used = [], line = null, waiting = null;
   var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
@@ -60,7 +64,7 @@
     if (!lists.length) return '';
     return note(table[lists[0]].slice().sort(function (a, b) { return used.lastIndexOf(a) - used.lastIndexOf(b); })[0]);
   }
-  function note(n) { used.push(n); if (used.length > 10) used.shift(); return n; }
+  function note(n) { used.push(n); if (used.length > 14) used.shift(); return n; }
 
   function context() {
     var ctx = root.g_WebAudioContext;

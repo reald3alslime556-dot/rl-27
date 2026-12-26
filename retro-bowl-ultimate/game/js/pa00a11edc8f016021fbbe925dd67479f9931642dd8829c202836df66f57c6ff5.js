@@ -1098,7 +1098,27 @@
     root.gml_Script_btn_response_college_admissions_draft_done_yes(m, m);
   }
 
+  // RL 27: one CPU player joins your roster outside the recruiting season
+  // (rl27-recruit.js). Same move as Signing Day: he is written here first and
+  // only then leaves his old school. False when he can't be moved.
+  function moveOne(m, from, ref) {
+    var year = Number(m.gmlyear) || 1;
+    var mv = (root.rb_dynasty_from_team(teamById(m, from)) || []).filter(function (p) { return p && String(p.id) === String(ref); })[0];
+    if (!mv || Number(from) === Number(m.gmlmyteam_id) || rosterRoom(m) < 1) return false;
+    var bar = function (key, d) { return function (b) { return Number(mv[key + b]) || d; }; };
+    var x = {id: 0, kind: 'T', ref: String(ref), from: Number(from), pos: mv.pos, stars: Math.max(1, Math.min(5, Math.round(mv.stars))), age: mv.age, name: mv.name,
+      bars: BARS.map(bar('rb', 3)), pots: BARS.map(bar('rbMax', 6))};
+    var moved = {}, gone = {};
+    moved[x.ref] = mv;
+    if (!userSign(m, [x], year, moved).length) return false;
+    (gone[x.from] = {})[x.ref] = x;
+    removeMovers(m, gone);
+    return true;
+  }
+  function rosterRoom(m) { return Math.max(0, D.cap - root.ds_list_size(m.gmlroster)); }
+
   root.RBC27Recruiting = {
+    moveOne: moveOne, rosterRoom: rosterRoom,
     active: active, ensure: ensure, pool: function () { var m = RBC27.master(); return m ? mine(m) : null; },
     schools: schools, options: options, userOptions:userOptions, budget: budgetFor, runWeek: runWeek, gameOf: gameOf,
     round: round, signingDay: signingDay, portalOn: portalOn, portalOpen: portalOpen, portalWeek: portalWeek, entrants: entrants, finish: finish, openOfferRoster: openOfferRoster, offerRosterOpen: function () { return !!offerRoster; },
