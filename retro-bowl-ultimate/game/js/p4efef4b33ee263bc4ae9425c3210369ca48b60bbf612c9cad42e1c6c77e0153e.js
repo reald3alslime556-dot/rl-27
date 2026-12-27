@@ -305,6 +305,8 @@
           to < from ? 'VISIT: MOVED UP HIS LIST' : x[3] ? 'VISIT: ENJOYED IT' : 'VISIT: QUIET, AFTER A LOSS');
       });
     }
+    // RL 27: a recruit asked you something.
+    if (st.mode === 'season' && root.RL27Scout) root.RL27Scout.news(c).forEach(function (p) { add(p, 'TEXT', 'rbc-ui-gold', 'TEXTED YOU A QUESTION'); });
     // Needs your attention: a close race on your board, a visit coming up.
     var b = bar(c.o);
     boardList(c).forEach(function (p) {
@@ -663,7 +665,11 @@
     if (scout.left && st.mode === 'season')
       h += btn('SCOUT ' + scout.left, 'scout', 260, 232, 62, 30, '', {'aria-label': 'Use a coordinator scouting report. ' + scout.left + ' left'});
     if (p.status < 2 && st.mode !== 'signed' && !(p.status > 0 && p.to === me) && !(p.kind === 'T' && p.from === me))
-      h += btn(p.board ? 'DROP' : 'ADD TO BOARD', 'toggle', p.board ? 366 : 326, 232, p.board ? 100 : 140, 30);
+      // RL 27: texts and trips to his games (rl27-scout.js).
+      if (st.mode === 'season' && root.RL27Scout && root.RL27Scout.ready(p, c)) {
+        var waits = (root.RL27Scout.note(c.m, p) || {}).q;
+        h += btn(waits ? 'REPLY' : 'CONTACT', 'contact', 326, 232, 74, 30, waits ? 'rbc-ui-pick' : '') + btn('DROP', 'toggle', 404, 232, 62, 30);
+      } else h += btn(p.board ? 'DROP' : 'ADD TO BOARD', 'toggle', p.board ? 366 : 326, 232, p.board ? 100 : 140, 30);
     return h;
   }
 
@@ -722,6 +728,12 @@
     h += text(20, 228, '<span class="rbc-ui-dim">ONE VISIT A WEEKEND. ' + (mine > 0 ? 'TAP YOUR WEEK TO CANCEL.' : 'RIVALS BOOK AHEAD TOO.') + '</span>', 'width:' + gp(440) + ';text-align:center');
     h += UI.icon('back', {label: 'Back', attrs: {'data-rc': 'vback', style: at(5, 230, 32, 31)}});
     return h;
+  }
+
+  function viewContact(c) {
+    var p = byId(c, st.cardId);
+    if (!p || !root.RL27Scout) { st.view = 'card'; return viewCard(c); }
+    return root.RL27Scout.view(p, c, {UI: UI, at: at, gp: gp, esc: esc, fit: fit, text: text, frame: frame, btn: btn, mood: moodHtml});
   }
 
   var OFFER_RESULT = {
@@ -869,7 +881,7 @@
   function myCommits(c) { var me = c.pool.user.uid; return c.pool.prospects.filter(function (p) { return (p.status === 1 || p.status === 2) && p.to === me; }).length; }
   function draw(c) {
     var commits = myCommits(c), tabbed = st.mode !== 'signed' && (st.view === 'board' || st.view === 'rec' || st.view === 'all' || st.view === 'outlook');
-    var title = st.view === 'plan' ? 'OFFER DAY' : st.view === 'results' ? 'RECRUITING RESULTS' : st.view === 'filter' ? 'FILTER' : st.view === 'recap' ? 'PORTAL CLOSED' : st.view === 'visit' ? 'OFFICIAL VISIT' :
+    var title = st.view === 'plan' ? 'OFFER DAY' : st.view === 'results' ? 'RECRUITING RESULTS' : st.view === 'filter' ? 'FILTER' : st.view === 'recap' ? 'PORTAL CLOSED' : st.view === 'visit' ? 'OFFICIAL VISIT' : st.view === 'contact' ? 'CONTACT' :
       st.mode === 'season' ? 'RECRUITING' : st.mode === 'signed' ? 'SIGNING DAY' : ROUND_NAME[st.phase];
     var h = '<div class="rbc-ui-stage">';
     if (st.view !== 'card') {
@@ -877,7 +889,7 @@
       if (st.mode !== 'signed') h += '<div class="rbc-ui-panel rbc-ui-pill" style="left:' + gp(8) + '">CLASS ' + commits + '/' + (c.me ? c.me.open : '?') + '</div>';
     }
     if (tabbed) h += tabs();
-    h += st.view === 'card' ? viewCard(c) : st.view === 'visit' ? viewVisit(c) : st.view === 'all' ? viewList(c) : st.view === 'rec' ? viewRec(c) : st.view === 'outlook' ? viewOutlook(c) : st.view === 'filter' ? viewFilter(c) :
+    h += st.view === 'card' ? viewCard(c) : st.view === 'visit' ? viewVisit(c) : st.view === 'contact' ? viewContact(c) : st.view === 'all' ? viewList(c) : st.view === 'rec' ? viewRec(c) : st.view === 'outlook' ? viewOutlook(c) : st.view === 'filter' ? viewFilter(c) :
       st.view === 'plan' ? viewOfferPlan(c) : st.view === 'results' ? viewOfferResults(c) : st.view === 'recap' ? viewRecap(c) : st.mode === 'signed' ? viewSigned(c) : viewBoard(c);
     if (st.newsOpen) {
       h += '<div class="rc-pop">' + UI.header('NEWS') + frame(52, 60, 376, 130, '') +
@@ -953,6 +965,8 @@
         if (c.o.book) { st.view = 'visit'; break; }
         var p2 = byId(c, st.cardId); if (p2) toggleVisit(p2); return;
       case 'vback': st.view = 'card'; break;
+      case 'contact': st.view = 'contact'; break;
+      case 'rl27': var pc = byId(c, st.cardId); if (pc && root.RL27Scout) root.RL27Scout.act(String(t.getAttribute('data-v') || ''), pc, c, render); return;
       case 'vbook':
         var pv = byId(c, st.cardId);
         if (pv) Core.book(c.pool, pv, Number(t.getAttribute('data-v')) || 0, Number(c.m.gmlweek) || 0, c.o, R().homeGames(c.m).map(function (g) { return g.week; }));
@@ -1079,8 +1093,10 @@
     signing();
   }
   function signing(plan) {
-    var c = context(), res = R().signingDay(c.m, plan);
+    var c = context(), hats = st.hats || [], res = R().signingDay(c.m, plan);
     if (!res) return;
+    // RL 27: the ones who had not decided pick a hat first (rl27-hats.js).
+    if (root.RL27Hats && hats.length) { try { root.RL27Hats.show(c, hats, function () { showSigned(c, res.classes); }); return; } catch (err) { console.warn('[RL27] hats', err); } }
     showSigned(c, res.classes);
   }
   // Signing Day recap from the classes that were written to the rosters
@@ -1152,6 +1168,7 @@
       filter: {pos: '', stars: 0, state: '', status: 'open', likes: false, sort: 'stars'}};
     if (!pool) return false;
     var c = context();
+    if (st.mode === 'round' && root.RL27Hats) st.hats = root.RL27Hats.waiting(pool);
     st.canVisit = st.mode === 'season' && (Number(m.gmlweek) || 0) >= c.o.visitWeek && nextHome(c);
     st.phase = st.mode === 'round' ? st.phases[0] : 'season';
     if (st.mode === 'round' && c.pool.stage === 'signed') {

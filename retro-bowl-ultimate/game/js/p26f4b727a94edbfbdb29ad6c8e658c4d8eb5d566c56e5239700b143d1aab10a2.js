@@ -164,7 +164,7 @@
           ["RUN", "Drag anywhere. He runs the way you drag."],
           ["HIT STICK", "Double tap near the ball carrier. A big hit can force a fumble; a miss leaves you on the ground. (Online it is a dive.)"],
           ["JUMP", "Double tap while the ball is in the air."],
-          ["MOVES", "Blocked: swipe sideways to swim, up or down to spin. STRIP button behind the runner."],
+          ["MOVES", "Blocked: swipe sideways to swim, up or down to spin. Behind the runner: swipe any way to strip the ball."],
           ["SWITCH", "Tap SWITCH (bottom left) for the next closest defender."],
         ];
       },

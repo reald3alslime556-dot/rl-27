@@ -5,7 +5,7 @@
  * SWIM / SPIN (you, on defense): when your man is locked up with a blocker,
  *   swipe on a touch screen: left or right swims, up or down spins (a quick
  *   flick; slow drags still steer). Q and R on a keyboard; L1 and L2 on a pad. Win and he bursts past, lose and he is stuck for a second.
- * STRIP: right behind the runner. Button, F, or L1. Low odds, and a miss
+ * STRIP: right behind the runner. A quick swipe any way on a touch screen, F, or L1. Low odds, and a miss
  *   costs you a step.
  * CATCHES (both teams): one-handed grabs, toe-taps by the sideline and jump
  *   balls over a defender. A little extra reach, rolled once a throw; better
@@ -59,9 +59,9 @@
       var b = busy, t = now(); if (b.play !== play() || num(c.gmlstate) !== 2 || b.p.gmldead) { b.p.rl27HitUntil = 0; busy = null; }
       else { if (t < b.stun && !b.q.gmldead) { b.q.x = b.qx; b.q.y = b.qy; b.q.hspeed = b.q.vspeed = 0; if (one(b.q.gmltackling) === b.p) b.q.gmltackling = -4; } if (t < b.until) { if (one(b.p.gmltackling) === b.q) b.p.gmltackling = -4; b.p.hspeed = b.vx; b.p.vspeed = b.vy; b.vy *= 0.94; } else if (t > b.stun) busy = null; }
     }
+    if (can() === 'strip') { seenStrip = now(); if (want && want.kind) { want = null; go('strip'); } }
     // A swipe counts while he is blocked and for a moment on either side of it, so a flick that lands a frame early or late still works.
     var state = can(); if (state === 'block') { seen = now(); if (want) { var w = want; want = null; if (seen < w.until) go(w.kind, w.side); } }
-    buttons(state);
   }
   R.modifiers('match.step').add(ID, function (_, c) { try { if (c) step(c); } catch (e) { busy = null; console.warn('[RL27] move', e); } });
 
@@ -72,26 +72,17 @@
   }, true);
   function pads() { var gp = D.gamepad && D.gamepad(); if (!gp) return; if (root.gamepad_button_check_pressed(gp.gmlslot, 32773)) go(can() === 'strip' ? 'strip' : 'swim'); if (root.gamepad_button_check_pressed(gp.gmlslot, 32775)) go('spin'); }
   // The swipe. path: the finger's last moments. want: a flick waiting for the next step your man is blocked. seen: when he last was.
-  var path = [], finger = null, want = null, seen = -1e9;
+  var path = [], finger = null, want = null, seen = -1e9, seenStrip = -1e9;
   function track(e) {
     var l = e.changedTouches, i, t, r, f; if (!l || !live()) return;
     for (i = 0; i < l.length; i++) {
       t = l[i]; if (!t.target || t.target.tagName !== 'CANVAS' || finger != null && t.identifier !== finger && e.type !== 'touchstart') continue; if (finger !== t.identifier) { finger = t.identifier; path = []; }
       path.push({x: t.clientX, y: t.clientY, t: now()}); if (path.length > 40) path.shift(); r = t.target.getBoundingClientRect(); f = K.flick(path, Math.max(32, Math.min(64, r.height * 0.11)));
+      if (f && now() - last >= K.cooldown && now() - seenStrip < 250 && can() === 'strip') { path = []; want = null; try { go('strip'); } catch (x) { console.warn('[RL27] swipe', x); } return; }
       if (f && now() - seen < 400 && now() - last >= K.cooldown) { path = []; want = null; try { if (!go(f.kind, f.side)) want = {kind: f.kind, side: f.side, until: now() + 400}; } catch (x) { console.warn('[RL27] swipe', x); } return; }
     }
   }
   ['touchstart', 'touchmove'].forEach(function (k) { root.addEventListener(k, track, {capture: true, passive: true}); });
-  var bar = null, shown = '', touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches; root.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
-  function buttons(state) {
-    if (state !== 'strip' || !touch || now() - last < K.cooldown) state = ''; if (state === shown) return; shown = state; if (!bar) { bar = doc.createElement('div'); bar.id = 'rl27-moves'; bar.style.cssText = 'position:fixed;z-index:70;display:none;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none'; doc.body.appendChild(bar); }
-    bar.style.display = state ? 'flex' : 'none'; bar.textContent = ''; if (!state) return;
-    var r = doc.getElementById('canvas').getBoundingClientRect(), n = Math.max(54, Math.min(76, r.height * 0.17)); bar.style.right = Math.max(12, root.innerWidth - r.right + 12) + 'px'; bar.style.bottom = Math.max(12, root.innerHeight - r.bottom + r.height * 0.24) + 'px';
-    ['strip'].forEach(function (k) {
-      var b = doc.createElement('button'); b.type = 'button'; b.textContent = k.toUpperCase(); b.setAttribute('data-move', k); b.style.cssText = 'width:' + n + 'px;height:' + n + 'px;border-radius:50%;border:3px solid #fff;background:' + 'rgba(178,44,44,.88)' + ';color:#fff;font:bold ' + Math.round(n * 0.2) + 'px RBUBoot,RBCOperator8,monospace;padding:0;touch-action:none';
-      b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); try { go(k); } catch (x) { console.warn('[RL27] move', x); } }); ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); }); bar.appendChild(b);
-    });
-  }
 
   // ---- Special catches -------------------------------------------------------------------------------------
   function kindOf(p) { // the sideline first, then a man on his back, then plain out of reach
