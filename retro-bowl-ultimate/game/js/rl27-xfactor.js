@@ -151,6 +151,7 @@
   });
 
   // ---- Big hits (rl27-hits.js) --------------------------------------------------
+  api.man = man;
   api.hitter = function (p) { var e = p && !p.gmloffense && man(p); return e && (e.kind === 'HIT' || e.kind === 'THUMP') ? power('hit', e) : 0; };
   api.hit = function (p) { var e = man(p); if (e && !p.gmloffense) { show(p, e); tell(e, 'bighit', p); } };
 

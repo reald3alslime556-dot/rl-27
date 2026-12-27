@@ -131,6 +131,7 @@
       // RL 27: friends on other teams (rl27-recruit.js), college only.
       if (x.setup && root.RL27Hs) apps[9]=[{go:nav('hsHub')},'RECRUITING','cup','#a8472f',root.RL27Hs.unread(x)];
       if (!x.setup && !x.pro && root.RL27Recruit) apps.push([{go:nav('recruits')},'RECRUIT','helmet','#a8472f',root.RL27Recruit.unread(x)]);
+      if (!x.setup && root.RL27Rival?.live(x)) apps.push([{go:nav('rival')},'RIVAL','star_b','#a83a3a']);
       if (root.RL27Transfer?.live(x)) apps.push([{go:nav('transfer')},'PORTAL','details','#2c7f83',root.RL27Transfer.rows(x.s)?'IN':0]);
       if (x.pro && root.RL27Trade?.live(x)) apps.push([{go:nav('tradeRequest')},'TRADE','details','#2c7f83',root.RL27Trade.unread(x)]);
       if(!x.setup){

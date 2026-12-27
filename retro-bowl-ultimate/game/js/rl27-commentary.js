@@ -25,7 +25,7 @@
   var CAPTION_MS = 3200, MARGIN = 28;
   // Native numbers. STAGE: controller comm_stage. BALL: ball state.
   var STAGE = {POSSESSION: 2, ATTACK: 3, FIELDGOAL2: 7, TURNOVER: 8, TOUCHDOWN: 9, PAT1: 10, SHORT: 11, QUARTER_A: 12};
-  var BALL = {HELD: 5, TOUCHDOWN: 6, INCOMPLETE: 7, INTERCEPTED: 9, SACKED: 11, SAFETY: 12, FG_GOOD: 14, FG_BAD: 15};
+  var BALL = {DOWN: 4, HELD: 5, TOUCHDOWN: 6, INCOMPLETE: 7, INTERCEPTED: 9, SACKED: 11, SAFETY: 12, FG_GOOD: 14, FG_BAD: 15};
   var ACTION = 2; // controller state while a play is live
   var LIVE_RECORDS = ['ui_LongPassingPlay', 'ui_LongPassTD', 'ui_LongRushingPlay', 'ui_LongRushTD',
     'ui_LongFG', 'ui_LongKickReturn', 'ui_LongPassAir'];
@@ -176,12 +176,28 @@
     if (!q.snap && [1, 2, 5, 19].indexOf(st) >= 0) { q.snap = true; if (st !== 5) e = event('snap', off, qb ? who : null); }
     else if (st === 3 && !q.thrown) { q.thrown = true; speak(event('throw', off, null)); return; }
     else if (st === BALL.HELD && !q.held && h && h.gmloffense) {
-      q.held = true;
+      q.held = true; q.who = who;
       var yards = (num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20;
       e = q.thrown ? event('catch', off, who, {down: down, yards: Math.round(yards), first: down <= 4 && yards >= num(c.gmlyards, 99)}) :
         event('run', off, who, {keep: qb});
     }
     if (e) caption(speak(e), e.type === 'snap' ? 1100 : 1800);
+  }
+
+  // ---- TV graphics for the plays that are not scores (rl27-touchdown.js, flash) ----
+  function big(text, side, who, lines) { if (root.RL27Touchdown && root.RL27Touchdown.flash && !s.c.gmlskip_half) root.RL27Touchdown.flash({text: text, side: side, map: who && who.map, player: who ? who.name : '', mine: !!(who && who.mine), lines: lines}); }
+  function yardsFrom(c, ball) { return Math.round((num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20); }
+  function loss(c, ball) { var n = -yardsFrom(c, ball); return n >= 1 ? 'LOSS OF ' + n : 'DOWN AT THE LINE'; }
+  function spot(c, ball) { var y = Math.round((num(ball.x, 1300) - 300) / 20); y = Math.max(1, Math.min(50, y > 50 ? 100 - y : y)); return y + ' YARD LINE'; }
+  function nearest(ball) { // the defender who got there
+    var best = null, d = 1e9, list = root.GetWithArray(root.YYASSET_REF(0x6d)) || [];
+    Object.keys(list).forEach(function (k) { var p = list[k], n = p && Math.hypot(num(p.x, 0) - num(ball.x, 0), num(p.y, 0) - num(ball.y, 0)); if (p && n < d) { d = n; best = p; } });
+    return best && d < 60 ? player(best.gmlpmap) : null;
+  }
+  // A run of 20 or a catch of 25 that ended short of the goal line.
+  function gain(c, ball, off) {
+    var q = s.plays, n = yardsFrom(c, ball), pass = !!q.thrown, down = num(c.gmldown, 1); if (!q.held || !q.who || q[BALL.INTERCEPTED] || n < (pass ? 25 : 20) || num(c.gmlkicking, 0) || !(down >= 1 && down <= 4)) return;
+    big(pass ? 'BIG CATCH' : 'BIG RUN', off, q.who, [n + ' YARDS' + (n >= num(c.gmlyards, 99) ? '  /  FIRST DOWN' : '')]);
   }
 
   // Remember who last put the winning side ahead, for the final whistle.
@@ -219,8 +235,9 @@
       // 20 field pixels make a yard.
       text = speak(event('inc', 1 - off, null, {down: num(c.gmldown, 1), streak: s.misses[off], mine: myPass(c, off),
         yards: s.plays.from == null ? 0 : Math.round(Math.abs(num(ball.x, 0) - s.plays.from) / 20)}));
-    } else if (st === BALL.INTERCEPTED) text = speak(event('int', 1 - off, holder(c, ball)));
-    else if (st === BALL.SACKED) text = speak(event('sack', 1 - off, null));
+    } else if (st === BALL.INTERCEPTED) { who = holder(c, ball); text = speak(event('int', 1 - off, who)); big('INTERCEPTION', 1 - off, who, ['PICKED OFF AT THE ' + spot(c, ball)]); }
+    else if (st === BALL.SACKED) { who = nearest(ball); text = speak(event('sack', 1 - off, null)); big('SACK', 1 - off, who, [loss(c, ball)]); }
+    else if (st === BALL.DOWN) { gain(c, ball, off); s.plays[st] = true; return; }
     else if (st === BALL.SAFETY) text = speak(event('safety', 1 - off, null));
     else if (st === BALL.FG_GOOD && num(c.gmlkicking, 0) === 1) {
       var p = points(c);

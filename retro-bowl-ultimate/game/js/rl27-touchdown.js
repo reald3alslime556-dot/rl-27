@@ -37,7 +37,7 @@
   // Jersey numbers players at each spot usually wear.
   var NUMBERS = {QB: [1, 19], RB: [1, 34], WR: [1, 19, 80, 89], TE: [80, 89, 40, 49], OL: [50, 79], DL: [90, 99, 50, 59], OLB: [40, 59], MLB: [40, 59], LB: [40, 59],
     DB: [1, 39], S: [1, 39], K: [30, 49, 90, 99], P: [30, 49, 90, 99]};
-  var api = root.RL27Touchdown = {numberFor: numberFor, enabled: true, play: play, hideStock: quiet, stop: function () { if (show) leave(); }, get active() { return !!show; }, LOOKS: LOOKS, FAMILY: FAMILY};
+  var api = root.RL27Touchdown = {numberFor: numberFor, enabled: true, play: play, flash: flash, hideStock: quiet, stop: function () { if (show) leave(); }, get active() { return !!show; }, LOOKS: LOOKS, FAMILY: FAMILY};
   var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = null, g = null, show = null;
 
@@ -145,15 +145,16 @@
     var side = e.side === 1 ? 1 : 0, big = e.big != null ? !!e.big :
       !!(e.mine || e.yards >= 40 || e.kind === 'title' || e.late && (e.swing === 'goahead' || e.swing === 'tying'));
     var ball = root.RBDefense && root.RBDefense.ball && root.RBDefense.ball();
-    if (show) finish();
-    show = {c: c, start: root.performance.now(), end: 0, side: side, big: big && !calm, look: LOOKS[FAMILY[look.style] || 'slab'], team: look.teams[side], teams: look.teams, dock: dockAt(look),
+    if (show) { if (e.brief && !show.brief) return false; finish(); }
+    TURN = e.brief ? 1000 : 1350;
+    show = {text: String(e.text || 'TOUCHDOWN'), brief: !!e.brief, c: c, start: root.performance.now(), end: 0, side: side, big: big && !calm, look: LOOKS[FAMILY[look.style] || 'slab'], team: look.teams[side], teams: look.teams, dock: dockAt(look),
       man: withStar(scorerOf(e, look.teams[side]), e),
-      pal: palette(look.teams[side]), live: !!(ball && Number(ball.gmlstate) === 6), play: c.gmlplaystart_time, replay: false,
-      lines: details(e), score: [Number(c.gmlteam_score[0]) || 0, Number(c.gmlteam_score[1]) || 0], when: clockText(c), bits: []};
+      pal: palette(look.teams[side]), live: !e.brief && !!(ball && Number(ball.gmlstate) === 6), play: c.gmlplaystart_time, replay: false,
+      lines: e.lines || details(e), score: [Number(c.gmlteam_score[0]) || 0, Number(c.gmlteam_score[1]) || 0], when: clockText(c), bits: []};
     if (Number(e.pending)) show.score[side] += Number(e.pending); // live scores post after the celebration
     if (show.live && Number(e.pending) && bug.owe) bug.owe(c, side, show.score[side]); // so the scoreboard agrees meanwhile
     if (show.big) confetti();
-    quiet();
+    if (!e.brief) quiet();
     root.requestAnimationFrame(frame);
     return true;
   }
@@ -184,6 +185,8 @@
         w: 2 + Math.random() * 3, h: 1.5 + Math.random() * 2, a: Math.random() * 6, spin: 4 + Math.random() * 8, at: 250 + Math.random() * 500, c: colors[i % 4]});
     }
   }
+  // The short version for a big play that is not a score: 3 seconds, no wipe.
+  function flash(e) { return play(Object.assign({brief: true, big: false}, e)); }
   function leave() { if (show && !show.end) show.end = root.performance.now(); }
   // The stock TOUCHDOWN lettering would sit under the plate, so it stays hidden.
   function quiet() {
@@ -199,7 +202,7 @@
     var st = Number(c.gmlstate);
     if (st === 10) return ''; // paused
     if (st === 3) return 'out';
-    if (!s.live) return '';
+    if (!s.live) return s.brief && c.gmlplaystart_time !== s.play ? 'out' : '';
     if (c.gmlplaystart_time !== s.play) return 'out';
     try { if (root.instance_exists(root.YYASSET_REF(0x4f))) return 'out'; } catch (_) {}
     var b = root.RBDefense.ball();
@@ -209,13 +212,13 @@
   function frame(now) {
     var s = show;
     if (!s) return;
-    var why = moved(s), t = now - s.start, box = why === 'gone' ? null : fit(), last = s.big ? 5000 : 4300;
+    var why = moved(s), t = now - s.start, box = why === 'gone' ? null : fit(), last = s.brief ? 3000 : s.big ? 5000 : 4300;
     if (!box) { finish(); return; }
     if (!s.end && (why || t > last)) s.end = now;
     var gone = s.end ? span(now, s.end, OUT) : 0;
     squeeze(s, t - (s.big ? 420 : 0), gone);
     if (gone >= 1) { finish(); return; }
-    quiet();
+    if (!s.brief) quiet();
     g.clearRect(0, 0, W, H);
     try { paint(s, t, gone); } catch (err) { console.warn('[RL27] touchdown show', err); finish(); return; }
     root.requestAnimationFrame(frame);
@@ -370,13 +373,13 @@
     else { g.globalAlpha = 1 - k; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
   }
   function letters(L, t, mid, cy, wide, alpha) {
-    var text = 'TOUCHDOWN', px = fitText(text, 34, wide - 14), track = px * 0.05, widths = [], total = 0, i;
+    var text = show.text, px = fitText(text, 34, wide - 14), track = px * 0.05, widths = [], total = 0, i;
     g.font = font(px);
     for (i = 0; i < text.length; i++) { widths[i] = g.measureText(text[i]).width + track; total += widths[i]; }
     var x = mid - total / 2;
     g.save(); g.globalAlpha = alpha;
     for (i = 0; i < text.length; i++) {
-      var k = span(t, 300 + i * 48, 300), cx = x + widths[i] / 2, y = cy, size = 1, a = Math.min(1, k * 2.5);
+      var k = span(t, show.brief ? 180 + i * Math.min(48, 260 / text.length) : 300 + i * 48, 300), cx = x + widths[i] / 2, y = cy, size = 1, a = Math.min(1, k * 2.5);
       if (L.type === 'rise') y += (1 - out(k)) * 34;
       else if (L.type === 'drop') y -= (1 - pop(k)) * 30;
       else if (L.type === 'slide') cx += (1 - out(k)) * 150;
@@ -404,7 +407,7 @@
       left += 60;
       g.fillStyle = css([255, 255, 255], 0.35); g.fillRect(left - 5, top + 13, 1.2, h - 26);
     }
-    var wide = edge - left - 8 + fl * 0.2, big = (m ? m.last : s.team.name).toUpperCase(), small = (m ? m.first : 'TOUCHDOWN').toUpperCase();
+    var wide = edge - left - 8 + fl * 0.2, big = (m ? m.last : s.team.name).toUpperCase(), small = (m && !s.brief ? m.first : s.text).toUpperCase();
     var a = out(span(t, TURN + 130, 380)), b = out(span(t, TURN + 230, 380));
     var px = fitText(big, 23, wide);
     word(small, left, top + 14, fitText(small, 10, wide), css([255, 255, 255], 0.85));
@@ -420,13 +423,14 @@
     for (var i = 0; i < 2; i++) {
       var y = 14 + i * 20, mine = i === s.side, inset = left + fl * (1 - (y / h)) + 9, right = left + w - 7 + fl * (1 - y / h) * 0.55;
       if (mine) { g.fillStyle = css(s.pal.base, 0.95); g.fillRect(inset - 4, y - 9.5, right - inset + 6, 19); }
+      var gap = s.score[i] > 9 ? 10 : 0; // two digits need the room
       // A team with no logo gives its space to the name.
       var logo = s.teams[i].logo, pad = logo && (logo.naturalWidth || logo.width) ? 20 : 2;
       if (pad > 2) emblem(s.teams[i], inset + 8, y, 16, 1);
-      var name = shortName(s.teams[i], right - inset - 32 - pad);
-      word(name, inset + pad, y + 0.5, fitText(name, 9, right - inset - 30 - pad), mine ? '#fff' : 'rgba(255,255,255,.72)');
-      var roll = mine ? out(span(t, 700, 620)) : 1, from = Math.max(0, s.score[i] - 6), now = mine ? Math.round(from + (s.score[i] - from) * roll) : s.score[i];
-      word(String(now), right, y + 0.5, 17 + (mine ? Math.sin(span(t, 700, 620) * Math.PI) * 4 : 0), mine ? '#fff' : 'rgba(255,255,255,.8)', 'right');
+      var name = shortName(s.teams[i], right - inset - 32 - gap - pad);
+      word(name, inset + pad, y + 0.5, fitText(name, 9, right - inset - 24 - gap - pad), mine ? '#fff' : 'rgba(255,255,255,.72)');
+      var roll = mine && !s.brief ? out(span(t, 700, 620)) : 1, from = Math.max(0, s.score[i] - 6), now = mine ? Math.round(roll === 1 ? s.score[i] : from + (s.score[i] - from) * roll) : s.score[i];
+      word(String(now), right, y + 0.5, 17 + (mine && !s.brief ? Math.sin(span(t, 700, 620) * Math.PI) * 4 : 0), mine ? '#fff' : 'rgba(255,255,255,.8)', 'right');
     }
     word(s.when, left + w / 2 + fl * 0.1 + 3, h - 9.5, 7.5, 'rgba(255,255,255,.75)', 'center');
   }

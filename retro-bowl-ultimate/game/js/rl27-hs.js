@@ -154,7 +154,7 @@
       out += H.button(ui.cell(T(b[0], 8, 4, 136, 16, 9, '#fff') + T(b[1], 8, 21, 136, 13, 7, b[3] ? '#fff' : muted) + (b[3] ? B(132, 5, 15, 12, '#e0485e') + T(b[3], 132, 5, 15, 12, 7, '#fff', 'center') : '')),
         l, y, 153, 39, nav(b[2]), b[3] ? 'rbc-ui-pick' : 'j-tab', true, {'aria-label': b[0]});
     });
-    return {extra: out, footer: root.RL27Season ? H.button('TEAM RANKINGS', 156, 237, 154, 28, nav('hsTeams'), 'j-tab') + H.button('STATE PLAYOFFS', 316, 237, 154, 28, nav('hsBracket'), 'j-tab') : ''};
+    return {extra: out, footer: (root.RL27Rival ? H.button('YOUR RIVAL', 156, 237, 100, 28, nav('rival'), 'j-tab') : '') + (root.RL27Season ? H.button('TEAM RANKINGS', 260, 237, 104, 28, nav('hsTeams'), 'j-tab') + H.button('PLAYOFFS', 368, 237, 102, 28, nav('hsBracket'), 'j-tab') : '')};
   });
 
   // ---- RANKINGS -----------------------------------------------------------------------------------------

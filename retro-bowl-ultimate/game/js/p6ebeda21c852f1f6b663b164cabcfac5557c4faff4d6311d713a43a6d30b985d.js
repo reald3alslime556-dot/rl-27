@@ -130,6 +130,7 @@
     const q=x.pro;
     if(!q)return notYet('DRAFT NIGHT');
     if(!x.j.draftDay){x.j.draftDay=draftLine(q);H.news(x,'DRAFT NIGHT',x.j.draftDay);}
+    try{root.RL27Rival?.draft(x);root.RL27Draft?.due(x);}catch(e){C.warn('draft show',e);}
     const {box:b,text:t,logo,portrait}=H.ui,pick=q.entry.pick,club=q.entry.draftClub;
     const recent=!x.preview&&L().state()?.rbDrafts?.slice(-1)[0]?.picks;
     const tracker=(recent||[]).filter(r=>!pick||r.n<=pick).slice(-3);
@@ -150,7 +151,7 @@
     }
     out+=btn('FAMILY','family',9,197,85,32)+btn('DRAFT REPORT','scouting',99,197,116,32)+
       btn('PRESS CONFERENCE','media',220,197,131,32)+btn('ROOKIE YEAR',()=>H.home('pros'),356,197,115,32,'j-primary');
-    return {title:'DRAFT NIGHT',extra:out};
+    return {title:'DRAFT NIGHT',extra:out,footer:root.RL27Draft?btn('WATCH IT AGAIN',()=>root.RL27Draft.play(H.context()),340,237,130,28,'j-tab'):''};
   });
   function sign(x,o){
     try{
@@ -352,9 +353,10 @@
     return {title:'HANG IT UP?',extra:summary(x)+t('Retiring ends your playing career in this slot.',10,165,460,18,8,red,'center')+
       btn('KEEP PLAYING',H.back,47,190,185,37,'j-primary')+btn('RETIRE',retire,241,190,185,37)};
   });
-  H.page('retired',x=>({title:legacy(x).score>=75?'HALL OF FAME':'RETIREMENT',extra:summary(x)+
+  H.page('retired',x=>(root.RL27Hof?.due(x),{title:legacy(x).score>=75?'HALL OF FAME':'RETIREMENT',extra:summary(x)+
     btn('CAREER STATS','stats',10,180,112,37)+btn('SCRAPBOOK','news',127,180,100,37)+
-    btn('HONORS','honors',232,180,85,37)+btn('BECOME A COACH','coachCopy',322,180,148,37,'j-primary')}));
+    btn('HONORS','honors',232,180,85,37)+btn('BECOME A COACH','coachCopy',322,180,148,37,'j-primary'),
+    footer:root.RL27Hof?btn(legacy(x).score>=75?'WATCH INDUCTION':'WATCH FAREWELL',()=>root.RL27Hof.play(H.context()),330,237,140,28,'j-tab'):''}));
   function empty(kind){
     return root.RBC27Saves.list(kind).find(a=>a.empty&&!a.active&&!C.hsSaved(a.file)&&!root.RBSaveStorage.has(a.file));
   }

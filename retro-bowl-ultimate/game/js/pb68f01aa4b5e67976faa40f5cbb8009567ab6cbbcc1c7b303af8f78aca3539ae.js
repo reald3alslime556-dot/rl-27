@@ -175,6 +175,7 @@
       detail=x.pro?'Follow the standings and your club.':'Follow the standings and season news.';
       primary=['VIEW LEAGUE','league'];
       links=x.pro?[['CONTRACT','Your pay, years left and new deals','contractInfo'],['PRO TEAM','Team screen and season decisions','pros']]:[];
+      if(root.RL27Rival?.live(x))links.push(['YOUR RIVAL',root.RL27Rival.line(x),'rival']);
     }else{
       title=role(x,p);
       detail=root.RBC27CareerPractice.gapLine(x,r);

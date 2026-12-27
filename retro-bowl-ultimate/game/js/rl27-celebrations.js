@@ -154,7 +154,7 @@
   // ---- In the game --------------------------------------------------------------------
   var names = Object.keys(DANCES), recent = [], show = null, choice = '';
   try { choice = root.localStorage.getItem(PICK) || ''; } catch (_) {}
-  var api = root.RL27Celebrations = {enabled: true, DANCES: DANCES, SIZE: SIZE, draw: draw, strip: strip, names: names, last: '',
+  var api = root.RL27Celebrations = {enabled: true, DANCES: DANCES, CHEER: CHEER, SIZE: SIZE, draw: draw, strip: strip, names: names, last: '',
     choose: function (id) { choice = DANCES[id] ? id : ''; try { root.localStorage.setItem(PICK, choice); } catch (_) {} return choice; },
     get choice() { return choice; }, get active() { return show; }};
   var R = root.RBC27;
@@ -188,7 +188,25 @@
     var side = man.gmloffense ? Number(c.gmlpossession) : 1 - Number(c.gmlpossession);
     show = {man: man, start: 0, seen: root.performance.now(), id: next(side === Number(c.gmlhuman_team)), clock: 0, last: 0};
     api.last = show.id;
+    if (side === Number(c.gmlhuman_team)) offer(show);
   }
+  // Your score, your dance: every one of them on a button. Keys 1 to 0 work too.
+  var menu = null;
+  function shut() { if (menu) { menu.remove(); menu = null; } }
+  function pick(id) { if (!show || !DANCES[id]) return false; show.id = id; if (show.start) show.start = root.performance.now(); api.last = id; shut(); return true; }
+  api.pick = pick;
+  function offer(mine) {
+    shut(); var doc = root.document, r = doc.getElementById('canvas').getBoundingClientRect(), u = Math.min(r.width / 480, r.height / 222); menu = doc.createElement('div'); menu.id = 'rl27-dances'; menu.setAttribute('aria-label', 'Pick a celebration');
+    menu.style.cssText = 'position:fixed;z-index:2147483646;display:grid;grid-template-columns:repeat(5,1fr);gap:' + 3 * u + 'px;width:' + 400 * u + 'px;left:' + (r.left + r.width / 2 - 200 * u) + 'px;top:' + (r.top + 6 * u) + 'px';
+    names.forEach(function (n, i) {
+      var b = doc.createElement('button'); b.type = 'button'; b.textContent = DANCES[n].name.replace(/^(THE|FLAP THE) /, ''); b.setAttribute('data-dance', n);
+      b.style.cssText = 'height:' + 21 * u + 'px;padding:0;border:' + Math.max(1, u) + 'px solid #fff;background:rgba(14,18,44,.82);color:#ffe08a;font:bold ' + 6.6 * u + 'px RBUBoot,RBCOperator8,monospace;cursor:pointer;touch-action:manipulation';
+      ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'pointerdown') { e.preventDefault(); pick(n); } }); }); b.addEventListener('click', function (e) { e.stopPropagation(); pick(n); });
+      menu.appendChild(b);
+    });
+    doc.body.appendChild(menu); (function watch() { if (!menu) return; if (show !== mine) return shut(); root.setTimeout(watch, 120); })();
+  }
+  root.addEventListener('keydown', function (e) { var n = /^Digit(\d)$/.exec(e.code); if (!menu || !n) return; if (pick(names[(Number(n[1]) + 9) % 10])) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   function frameOf(d, ms) { return Math.floor(ms / d.ms * d.frames) % d.frames; }
   function still(p) { return Math.hypot(Number(p.hspeed) || 0, Number(p.vspeed) || 0) < 0.6; }
   // Which picture stands in for this player right now?
