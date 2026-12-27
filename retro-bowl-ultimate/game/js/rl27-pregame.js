@@ -11,7 +11,7 @@
  */
 (function (root) {
   'use strict';
-  var R = root.RBC27, S = root.RL27Stage, F = root.RL27Film, C = root.RBC27Career, X = root.RL27Hats; if (!R || !S || !F || !C || !X || root.RL27Pregame) return;
+  var R = root.RBC27, S = root.RL27Stage, F = root.RL27Film, C = root.RBC27Career, X = root.RL27Hats, P = root.RL27Pixels; if (!R || !S || !F || !C || !X || !P || root.RL27Pregame) return;
   var ID = 'rl27Pregame', api = root.RL27Pregame = {enabled: true, play: play, info: info, seen: ''}, num = S.num, rnd = Math.random;
   R.feature({id: ID, area: 'gameday', name: 'RL 27 pregame show and team entrances', default: true, online: 'off'});
   function get(t, k) { return root.ds_map_find_value(t, k); } function exists(t) { return !!(t && t !== -4 && root.ds_exists(t, 1)); }
@@ -47,6 +47,9 @@
 
   // ---- The show ------------------------------------------------------------------------------------
   var SIGNS = ['HI MOM', '{F} WHO?', 'I SKIPPED WORK', 'MY DAD CAN COVER YOU', 'PUT ME IN COACH', '{F} EATS CEREAL WITH WATER', 'HONK IF YOU LOVE DEFENSE', '{S} FOR MAYOR', 'I DROVE 9 HOURS', 'WE WANT A SNOW GAME'], HOSTS = [['RICK VANCE', 0], ['LENA MARSH', 1], ['COACH BUD', 2]];
+  // Nobody at the desk is in uniform: suits on Sunday, a bit looser on Saturday.
+  var WEAR = {pro: [{kind: 'suit', color: '#1f2c4d', tie: '#b3262e'}, {kind: 'blazer', color: '#7a1f3d', shirt: '#f4f0f4', hair: true}, {kind: 'suit', color: '#4a4b57', shirt: '#dfe9f7', tie: '#c9a24a'}],
+    college: [{kind: 'suit', color: '#2f4a3a', shirt: '#f4f4f8', tie: '#d9a53a'}, {kind: 'blazer', color: '#1d6f86', shirt: '#ffffff', hair: true}, {kind: 'zip', color: '#4b5568', shirt: '#ffffff', tie: '#c9a24a'}]};
   function crest(t) { return t.pro ? S.crest(t.uid, true) : t.uid != null ? S.crest(t.uid) : {}; }
   function look(t, kits) { if (t.pro) { var c = S.club(t.uid); return {shirt: '#' + c.primary, helmet: '#' + c.helmet, pants: '#' + c.pants}; } var k = kits[t.uid]; return k ? {shirt: k.shirt, helmet: k.helmet, pants: k.pants} : {shirt: t.color || '#24407a', helmet: t.color || '#24407a', pants: '#eeeeee'}; }
   function rec(t) { return (t.rank ? '#' + t.rank + '  ' : '') + t.w + '-' + t.l; }
@@ -56,19 +59,19 @@
     S.kits().then(function (kits) {
       var W = S.W, a = look(x.me, kits), b = look(x.foe, kits), ca = crest(x.me), cb = crest(x.foe), col = S.floor(a.shirt, a.helmet), foeCol = S.floor(b.shirt, b.helmet), scenes = [], skin = ['#8a5a3c', '#e0ac84', '#5b3a28'];
       if (x.big && x.kind !== 'hs') {
-        var hosts = HOSTS.map(function (h, i) { return S.face({map: S.stranger(h[0], [1, 2, 1][i], [2, 5, 6][i], [0, 1, 3][i]), pos: 'QB', shirt: ['#2a3a5a', '#5a2a4a', '#3a3a3a'][i], helmet: '#222222'}); }), chance = odds(x), picks = HOSTS.map(function () { return rnd() < chance; }), n = picks.filter(Boolean).length, star = x.me.star ? String(x.me.star.name).split(' ').pop() : 'COACH';
+        var hosts = HOSTS.map(function (h, i) { return P.dress(S.face({map: S.stranger(h[0], [1, 2, 1][i], [2, 5, 6][i], [0, 1, 3][i]), pos: 'QB', shirt: '#3a3a3a', helmet: '#222222'}), (WEAR[x.kind] || WEAR.college)[i]); }), chance = odds(x), picks = HOSTS.map(function () { return rnd() < chance; }), n = picks.filter(Boolean).length, star = x.me.star ? String(x.me.star.name).replace(/\s+(jr\.?|sr\.?|i{2,3}|iv|v)$/i, '').split(' ').pop() : 'COACH';
         var signs = SIGNS.slice().sort(function () { return rnd() - 0.5; }).slice(0, 4).map(function (s) { return s.replace('{F}', x.foe.name.toUpperCase()).replace('{S}', star.toUpperCase()); });
-        var set = function (t, who) { // the desk outside the stadium, a crowd with signs behind it
+        var worn = false, set = function (t, who) { // the desk outside the stadium, a crowd with signs behind it
           var g = S.g, H = S.H, f = H - 58, i; var sky = g.createLinearGradient(0, 0, 0, f); sky.addColorStop(0, x.kind === 'pro' ? '#101936' : '#3a6ea8'); sky.addColorStop(1, x.kind === 'pro' ? '#3a2f5a' : '#a9cfe8'); g.fillStyle = sky; g.fillRect(0, 0, W, f);
           for (i = 0; i < 90; i++) { var row = Math.floor(i / 30), cx = i % 30 * 16.5 + row % 2 * 8, cy = f - 66 + row * 20 - Math.abs(Math.sin(t / 260 + i * 1.7)) * 3, home = (i * 37 + row * 53 + (i % 7) * 11) % 10 < (x.home ? 7 : x.neutral ? 5 : 3); g.fillStyle = S.css(home ? col : foeCol); g.fillRect(cx - 7, cy + 5, 14, 22); g.fillStyle = skin[(i * 7) % 3]; g.fillRect(cx - 4, cy - 4, 8, 9); g.fillStyle = i % 4 ? '#2a1c14' : S.css(home ? col : foeCol); g.fillRect(cx - 4, cy - 6, 8, 3); }
           signs.forEach(function (s, k) { var sx = [62, 178, 302, 420][k], sy = f - 76 + Math.sin(t / 420 + k * 2) * 3 - k % 2 * 9; g.fillStyle = '#c9a878'; g.fillRect(sx - 1, sy, 2, 40); g.fillStyle = '#fbf7ea'; g.fillRect(sx - 46, sy - 12, 92, 20); g.save(); g.shadowColor = 'transparent'; var px = Math.min(8, 92 / Math.max(6, s.length) * 1.05); g.fillStyle = k % 2 ? '#b3262e' : '#1c2a5a'; g.font = px + 'px RBUBoot,RBCOperator8,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, sx, sy - 2, 86); g.restore(); });
           var fl = g.createLinearGradient(0, f, 0, H); fl.addColorStop(0, '#262238'); fl.addColorStop(1, '#0d0b16'); g.fillStyle = fl; g.fillRect(0, f - 6, W, H - f + 6);
-          hosts.forEach(function (h, k) { var hx = 120 + k * 120; S.pic(h, hx, f + 10, who === k ? 92 : 86); if (who === k && picks[k] != null && k === 2) X.hat(hx, f - 74, 0.95, picks[k] ? S.css(col) : S.css(foeCol), picks[k] ? ca : cb, 0, true); });
+          hosts.forEach(function (h, k) { var hx = 120 + k * 120; S.pic(h, hx, f + 10, who === k ? 92 : 86); if (k === 2 && (who === 2 || worn)) X.hat(hx, f - (who === 2 ? 69 : 64), 0.98, picks[k] ? S.css(col) : S.css(foeCol), picks[k] ? ca : cb, 0, true); });
           g.fillStyle = S.css(S.mix(col, [0, 0, 0], 0.35)); g.fillRect(40, f, 400, 40); g.fillStyle = '#c9a24a'; g.fillRect(40, f - 2, 400, 3); S.word(x.show, W / 2, f + 20, 14, '#ffe08a', 'center', 300);
         };
         scenes.push({hold: 900, sound: 'open', draw: function (t) { set(t, -1); var g = S.g, k = S.out(S.span(t, 200, 500)); g.fillStyle = 'rgba(8,6,18,.88)'; g.fillRect(0, 14 - (1 - k) * 90, W, 62); var y = 14 - (1 - k) * 90; S.badge(ca.img, 40, y + 31, 46); S.badge(cb.img, W - 116, y + 31, 46); S.word(x.title, 202, y + 15, 13, '#ffe08a', 'center', 256); S.word(x.me.name.toUpperCase() + '  VS  ' + x.foe.name.toUpperCase(), 202, y + 34, 11, '#fff', 'center', 256); S.word(rec(x.me) + '     ' + rec(x.foe), 202, y + 51, 8, '#cfc6e0', 'center', 256); }});
         if (x.me.star && x.foe.star) scenes.push({hold: 900, sound: 'card', draw: function (t) { S.hall('#24305a', 1, [120, 360]); S.word('PLAYERS TO WATCH', W / 2, 26, 13, '#ffe08a', 'center'); [[120, x.me, a, ca, col], [360, x.foe, b, cb, foeCol]].forEach(function (z, i) { var k = S.out(S.span(t, 150 + i * 250, 450)); S.badge(z[3].img, z[0], S.H * 0.45, 110, 0.35); S.g.save(); S.g.globalAlpha = k; S.man(F.pose('flex', 0), Object.assign({skin: skin[i]}, z[2]), 3.6, z[0], S.H - 62); S.g.restore(); S.fade(k, function () { S.plate(z[0] - 96, S.H - 58, 192, 42, S.css(z[4])); S.word(String(z[1].star.name).toUpperCase(), z[0], S.H - 43, 13, '#fff', 'center', 180); S.word(z[1].star.pos + '     ' + z[1].name.toUpperCase(), z[0], S.H - 27, 8, '#ffe9b0', 'center', 180); }); }); }});
-        HOSTS.forEach(function (h, i) { scenes.push({hold: 700, auto: 2600, sound: i === 2 ? 'roll' : 'card', draw: function (t) { var late = i === 2 ? 1100 : 350; set(t, i === 2 && t < late ? -1 : i); var g = S.g; g.fillStyle = 'rgba(8,6,18,.88)'; g.fillRect(0, 12, W, 40); S.word(h[0] + (i === 2 ? ' REACHES UNDER THE DESK...' : ' LIKES'), 16, 32, 10, '#cfc6e0', 'left', 220); if (t > late) { var t0 = picks[i] ? x.me : x.foe; S.badge((picks[i] ? ca : cb).img, 262, 32, 34); S.word(t0.name.toUpperCase(), 286, 32, 15, picks[i] ? '#74e5bd' : '#ffa28f', 'left', 112); } }}); });
+        HOSTS.forEach(function (h, i) { scenes.push({hold: 700, auto: 2600, sound: i === 2 ? 'roll' : 'card', draw: function (t) { var late = i === 2 ? 1100 : 350; set(t, i === 2 && t < late ? -1 : i); var g = S.g; g.fillStyle = 'rgba(8,6,18,.88)'; g.fillRect(0, 12, W, 40); S.word(h[0] + (i === 2 ? ' REACHES UNDER THE DESK...' : ' LIKES'), 16, 32, 10, '#cfc6e0', 'left', 220); if (t > late) { if (i === 2) worn = true; var t0 = picks[i] ? x.me : x.foe; S.badge((picks[i] ? ca : cb).img, 262, 32, 34); S.word(t0.name.toUpperCase(), 286, 32, 15, picks[i] ? '#74e5bd' : '#ffa28f', 'left', 112); } }}); });
         scenes.push({hold: 700, auto: 3000, sound: n ? 'chime' : 'low', draw: function (t) { set(t, -1); S.g.fillStyle = 'rgba(8,6,18,.88)'; S.g.fillRect(0, 12, W, 44); S.word(n === 3 ? 'EVERYBODY IS ON YOUR SIDE. DO NOT GET COMFORTABLE.' : n === 2 ? 'TWO OF THREE THINK YOU WIN.' : n === 1 ? 'ONLY ONE OF THEM BELIEVES IN YOU.' : 'NOBODY PICKED YOU. GOOD.', 222, 34, 11, '#fff', 'center', 380); }});
       }
       scenes.push(entrance(x, a, b, ca, col, foeCol, skin));
@@ -76,20 +79,27 @@
     });
     return true;
   }
-  // Out of the tunnel, through the smoke. Home crowds jump; away crowds let you hear it.
+  // Out of the tunnel, through the smoke (rl27-pixels.js paints it). The captain
+  // leads with the flag. Home crowds jump; on the road the wall is theirs.
   function entrance(x, a, b, ca, col, foeCol, skin) {
-    var puffs = []; for (var i = 0; i < 26; i++) puffs.push([rnd(), rnd(), rnd()]);
-    var night = x.kind !== 'college' || rnd() < 0.4, mine = S.css(col), loud = x.home || x.neutral, out = !x.home && !x.neutral;
-    return {hold: 1200, auto: 5200, sound: loud ? 'win' : 'slam', enter: function () { if (loud) S.confetti([mine, a.helmet, '#ffffff'], x.big ? 90 : 30); }, draw: function (t) {
-      var g = S.g, H = S.H, W = S.W, f = F.field(20, out ? S.css(foeCol) : mine, out ? S.css(S.mix(foeCol, [255, 255, 255], 0.4)) : S.css(S.mix(col, [255, 255, 255], 0.4)), t * (loud ? 1.6 : 0.8)), u = S.span(t, 500, 3900);
-      // the tunnel, an arch in the team's color
-      g.fillStyle = '#0a0812'; g.fillRect(0, f - 62, 92, H - f + 62); g.fillStyle = S.css(S.mix(col, [0, 0, 0], 0.25)); g.beginPath(); g.moveTo(92, H); g.lineTo(92, f - 30); g.quadraticCurveTo(92, f - 70, 46, f - 74); g.lineTo(46, f - 58); g.quadraticCurveTo(76, f - 56, 76, f - 26); g.lineTo(76, H); g.fill(); S.badge(ca.img, 24, f - 40, 34);
-      // flares either side
-      [100, 100].forEach(function (fx, i) { var fy = i ? H - 8 : f + 14, k = 0.7 + Math.sin(t / 60 + i) * 0.3; g.save(); g.globalCompositeOperation = 'lighter'; var gl = g.createRadialGradient(fx, fy - 16, 2, fx, fy - 16, 34 * k); gl.addColorStop(0, 'rgba(255,190,90,.8)'); gl.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gl; g.fillRect(fx - 36, fy - 52, 72, 72); g.restore(); });
-      var men = []; for (var i = 0; i < 16; i++) { var x0 = 30 + u * (620 + i % 3 * 34) - i * 27, lane = (i * 5 % 7) / 7; men.push([x0, f + 34 + lane * (H - f - 40), i]); } men.sort(function (p, q) { return p[1] - q[1]; });
-      men.forEach(function (m) { if (m[0] < 34 || m[0] > W + 30) return; var i = m[2], kit = Object.assign({skin: skin[i % 3]}, a); F.man(F.pose(i % 5 === 4 ? 'cheer' : 'run', t / 420 + i * 0.27), kit, m[0], m[1], i === 0 ? 2.6 : 2.1); if (i === 0) { g.fillStyle = '#d9d9e0'; g.fillRect(m[0] + 9, m[1] - 84, 2, 62); g.fillStyle = mine; g.beginPath(); g.moveTo(m[0] + 9, m[1] - 84); for (var w = 0; w <= 8; w++) g.lineTo(m[0] + 9 - w * 6, m[1] - 84 + Math.sin(t / 110 + w * 0.8) * 2.5); for (w = 8; w >= 0; w--) g.lineTo(m[0] + 9 - w * 6, m[1] - 56 + Math.sin(t / 110 + w * 0.8) * 2.5); g.fill(); S.badge(ca.img, m[0] - 15, m[1] - 70, 22); } });
-      puffs.forEach(function (p, i) { var k = (t / 2400 + p[0]) % 1, px = 60 + k * 170 * (0.4 + p[1]), py = H - 14 - p[2] * (H - f) - k * 34; g.fillStyle = 'rgba(235,235,245,' + 0.34 * (1 - k) * S.span(t, 0, 300) + ')'; g.beginPath(); g.arc(px, py, 8 + k * 26, 0, 7); g.fill(); });
-      g.fillStyle = 'rgba(7,6,13,.72)'; g.fillRect(0, 12, W, 36); S.fade(S.span(t, 250, 400), function () { S.word((x.kind === 'pro' ? 'HERE COME THE ' + x.me.name : 'HERE COMES ' + x.me.name).toUpperCase(), 206, 24, 14, '#fff', 'center', 376); S.word(x.title || (x.home ? 'HOME GAME' : 'ON THE ROAD') + ' VS ' + x.foe.name.toUpperCase(), 206, 39, 8, '#ffe08a', 'center', 376); });
+    var puffs = [], i; for (i = 0; i < 22; i++) puffs.push([rnd(), rnd(), rnd()]);
+    var mine = S.css(col), loud = x.home || x.neutral, wall = loud ? col : foeCol, trim = S.rgb(loud ? a.helmet : b.helmet), cb = loud ? ca : crest(x.foe);
+    return {hold: 1200, auto: 6400, sound: loud ? 'win' : 'slam', enter: function () { if (loud) S.confetti([mine, a.helmet, '#ffffff'], x.big ? 90 : 30); }, draw: function (t) {
+      var g = S.g, H = S.H, W = S.W, cam = S.smooth(S.span(t, 1900, 3400)) * 190, u = S.span(t, 700, 5200);
+      var T = P.tunnel({color: S.css(wall), trim: S.css(trim), crest: cb, t: t, cam: cam, field: function () { return F.field(20 + cam * 0.6, S.css(wall), S.css(S.mix(wall, [255, 255, 255], 0.4)), t * (loud ? 1.6 : 0.8)); }});
+      // One after another out of the light, then they fan out down the field.
+      var men = [], n = 17; for (i = 0; i < n; i++) {
+        var go = u * 5200 - i * 185; if (go < 0) continue; var k = S.clamp(go / 900, 0, 1), run = Math.max(0, go - 420) / 1000 * (118 + i % 3 * 10), lane = i ? (i * 5 % 7) / 7 : 0.42;
+        men.push({i: i, x: T.x + run, y: T.foot - 8 + S.smooth(k) * (12 + lane * (H - T.foot - 14)), s: (i ? 2.1 : 2.5) * (0.62 + 0.38 * k), k: k});
+      }
+      men.sort(function (p, q) { return p.y - q.y; });
+      men.forEach(function (m) {
+        if (m.x > W + 60) return; var i = m.i, kit = Object.assign({skin: skin[i % 3]}, a);
+        if (!i) P.flag(m.x + 5 * m.s, m.y - 9 * m.s, 0.5 * m.s, mine, a.helmet, ca, t);
+        F.man(F.pose(i % 5 === 4 && m.k === 1 ? 'cheer' : 'run', t / 420 + i * 0.27), kit, m.x, m.y, m.s);
+      });
+      P.smoke(puffs, t, T.x, T.foot, S.span(t, 0, 300));
+      g.fillStyle = 'rgba(7,6,13,.78)'; g.fillRect(0, 12, W, 36); S.fade(S.span(t, 250, 400), function () { S.word((x.kind === 'pro' ? 'HERE COME THE ' + x.me.name : 'HERE COMES ' + x.me.name).toUpperCase(), 206, 24, 14, '#fff', 'center', 376); S.word(x.title || (x.home ? 'HOME GAME' : 'ON THE ROAD') + ' VS ' + x.foe.name.toUpperCase(), 206, 39, 8, '#ffe08a', 'center', 376); });
     }};
   }
 
@@ -107,6 +117,6 @@
     };
   });
   // NFL games are set up in one go and watched by a timer, so the show comes first.
-  var P = root.RBC27FranchiseMatch, kick = P && P.play;
-  if (kick) P.play = function (s, clubs, done, o) { var me = this, args = arguments, x = null; try { if (api.enabled && R.on(ID) && !R.online() && !root.global.gmlexhibition) x = pro(s, clubs); if (!due(x)) x = null; } catch (e) { console.warn('[RL27] pregame', e); x = null; } if (!x) return kick.apply(me, args); play(x, function () { kick.apply(me, args); }); };
+  var M = root.RBC27FranchiseMatch, kick = M && M.play;
+  if (kick) M.play = function (s, clubs, done, o) { var me = this, args = arguments, x = null; try { if (api.enabled && R.on(ID) && !R.online() && !root.global.gmlexhibition) x = pro(s, clubs); if (!due(x)) x = null; } catch (e) { console.warn('[RL27] pregame', e); x = null; } if (!x) return kick.apply(me, args); play(x, function () { kick.apply(me, args); }); };
 })(typeof window !== 'undefined' ? window : globalThis);

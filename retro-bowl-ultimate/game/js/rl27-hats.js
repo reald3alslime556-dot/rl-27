@@ -6,14 +6,12 @@
  */
 (function (root) {
   'use strict';
-  var S = root.RL27Stage, Core = root.RBC27RecruitCore, K = root.RL27ScoutCore; if (!S || !Core || !K || root.RL27Hats) return;
+  var S = root.RL27Stage, Core = root.RBC27RecruitCore, K = root.RL27ScoutCore; if (!S || !Core || !K || !root.RL27Pixels || root.RL27Hats) return;
   var MOST = 4;
   function waiting(pool) { return pool.prospects.filter(function (p) { return p.board && p.status === 0 && p.kind !== 'T' && !Core.isOut(p, pool.user.uid); }).sort(function (a, b) { return b.stars - a.stars || b.user - a.user; }).slice(0, 12).map(function (p) { return p.id; }); }
   // The three hats: who he was closest to, and always the one he picks.
   function hats(p, me) { var list = Core.race(p, me).map(function (x) { return x[0]; }).filter(function (u) { return u !== p.to; }), out = list.slice(0, 2); if (me !== p.to && out.indexOf(me) < 0 && list.indexOf(me) >= 0) out[out.length - 1] = me; out.splice(K.hash('hat:' + p.id + p.name) % (out.length + 1), 0, p.to); return out; }
-  function hat(x, y, k, color, crest, lift, worn) { // a cap, front on
-    var g = S.g, c = S.rgb(color); y -= lift || 0; if (!worn) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 12 * k + (lift || 0), 19 * k, 3 * k, 0, 0, 7); g.fill(); } g.fillStyle = S.css(c); g.beginPath(); g.moveTo(x - 15 * k, y + 5 * k); g.quadraticCurveTo(x - 15 * k, y - 14 * k, x, y - 14 * k); g.quadraticCurveTo(x + 15 * k, y - 14 * k, x + 15 * k, y + 5 * k); g.closePath(); g.fill(); g.fillStyle = S.css(S.mix(c, [255, 255, 255], 0.18)); g.fillRect(x - 2 * k, y - 16 * k, 4 * k, 2.5 * k); g.fillStyle = S.css(S.mix(c, [0, 0, 0], 0.3)); g.beginPath(); g.ellipse(x, y + 6 * k, 18 * k, 4.5 * k, 0, 0, 7); g.fill(); S.badge(crest && crest.img, x, y - 4 * k, 17 * k, 1);
-  }
+  function hat(x, y, k, color, crest, lift, worn) { root.RL27Pixels.hat(x, y, k, color, crest, lift, worn); } // a pixel cap (rl27-pixels.js)
   function show(c, ids, done) {
     var pool = c.pool, me = pool.user.uid, list = ids.map(function (id) { return pool.prospects.filter(function (p) { return p.id === id; })[0]; }).filter(function (p) { return p && p.status === 2 && p.to >= 0 && !p.walkOn; }).sort(function (a, b) { return (b.to === me) - (a.to === me) || b.stars - a.stars; });
     // Yours and the ones that got away, best last.

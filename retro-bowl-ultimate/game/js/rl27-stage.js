@@ -22,7 +22,7 @@
   function out(k) { return 1 - Math.pow(1 - k, 4); }
   function smooth(k) { return k * k * (3 - 2 * k); }
   function pop(k) { var c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }
-  function rgb(h) { if (Array.isArray(h)) return h; var m = /([0-9a-f]{6})/i.exec(String(h || '')), n = m ? parseInt(m[1], 16) : 0x24407a; return [n >> 16, n >> 8 & 255, n & 255]; }
+  function rgb(h) { var css = typeof h === 'string' && /^rgba?\(([^)]+)\)/.exec(h); if (css) return css[1].split(',').slice(0, 3).map(Number); if (Array.isArray(h)) return h; var m = /([0-9a-f]{6})/i.exec(String(h || '')), n = m ? parseInt(m[1], 16) : 0x24407a; return [n >> 16, n >> 8 & 255, n & 255]; }
   function css(c, a) { return 'rgba(' + c.map(Math.round).join(',') + ',' + (a == null ? 1 : a) + ')'; }
   function mix(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
   function sum(c) { return c[0] + c[1] + c[2]; }

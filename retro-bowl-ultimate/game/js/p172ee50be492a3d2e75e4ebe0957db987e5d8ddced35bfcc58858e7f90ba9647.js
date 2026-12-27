@@ -40,6 +40,7 @@
       if (!b) return;
       var act = b.getAttribute('data-act');
       if (act === 'back') return close();
+      if (act === 'honors') return root.RL27Honors.again();
       view = act; draw();
     });
     document.body.appendChild(screen);
@@ -139,6 +140,7 @@
       h += UI.button(t[1], {cls: view === t[0] ? 'rbc-ui-sel' : '', attrs: {'data-act': t[0], style: at(x, 232, t[2], 30)}});
       x += t[2] + 8;
     });
+    if (a && a.final && root.RL27Honors) h += UI.button('WATCH', {attrs: {'data-act': 'honors', 'aria-label': 'Watch awards night', style: at(x, 232, 92, 30)}});
     screen.innerHTML = h + '</div>';
     UI.loadTeamLogos(screen);
   }
