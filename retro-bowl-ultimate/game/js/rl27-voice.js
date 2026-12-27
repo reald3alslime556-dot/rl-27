@@ -4,7 +4,9 @@
  * Two people: a play-by-play caller, and an analyst who reacts after the big
  * plays. rl27-commentary.js sends every event here; this file picks a clip
  * that fits, using the same most-specific-first rules as the written lines.
- * Recorded calls name no player or school (the text on screen does).
+ * Recorded calls name no player. The 32 NFL teams and 52 of the biggest
+ * schools have their name recorded (TEAMS); it follows a touchdown, comes
+ * before the last call, and opens the broadcast. Everybody else: silence.
  *
  * TO ADD A CLIP: put name.mp3 in html5game/sound/rl27 and add its name below.
  *
@@ -49,12 +51,27 @@
     'fg.goahead.late': ['c-ice'], 'fg.tying.late': ['c-ice'], 'miss': ['c-miss'],
     'final': ['c-hats'], 'final.winner': ['c-leave'], 'final.title': ['c-years']
   };
+  var TEAMS = {};
+  ('cardinals falcons ravens bills panthers bears bengals browns cowboys broncos lions packers texans colts jaguars chiefs raiders chargers rams dolphins vikings patriots saints giants jets eagles steelers niners seahawks buccaneers titans commanders ' +
+    'alabama arizona arizona-state arkansas auburn baylor boise-state byu clemson colorado florida florida-state georgia georgia-tech illinois indiana iowa iowa-state kansas kansas-state kentucky lsu louisville miami michigan michigan-state minnesota mississippi-state missouri nebraska north-carolina notre-dame ohio-state oklahoma oklahoma-state ole-miss oregon penn-state pitt purdue south-carolina tennessee texas texas-am texas-tech ucla usc utah virginia-tech washington west-virginia wisconsin').split(' ').forEach(function (n) { TEAMS[n] = 't-' + n; });
+  TEAMS['49ers'] = 't-niners'; TEAMS['texas-a-m'] = 't-texas-am'; TEAMS.pittsburgh = 't-pitt'; TEAMS.bucs = 't-buccaneers';
+  // The recorded name for a team, or ''. pro: an NFL nickname.
+  function called(name) { return TEAMS[String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-st$/, '-state')] || ''; }
+  // Where the names go around a call.
+  function named(e, call) {
+    var a = called(e.spoken), b = called(e.spokenOther);
+    if (e.type === 'td') return a && Math.random() < 0.75 ? [call, a] : [call];
+    if (e.type === 'fg' && e.swing === 'goahead') return a ? [call, a] : [call];
+    if (e.type === 'final') return a ? [a, call] : [call]; // side is the winner
+    if (e.type === 'open') return a && b ? [call, a, b] : [call];
+    return [call];
+  }
   // A bigger moment talks over a smaller one; anything else waits its turn.
   // Under 1 is routine: short, a little quieter, and dropped if it would come late.
   var WEIGHT = {zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
 
   var files = Object.create(null), used = [], line = null, waiting = null;
-  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
+  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
     mute: function (off) { try { root.localStorage.setItem(MUTE, off ? '1' : '0'); } catch (_) {} muted = !!off; if (off) stop(); }};
   var muted = false;
   try { muted = root.localStorage.getItem(MUTE) === '1'; } catch (_) {}
@@ -166,7 +183,7 @@
     if (!call) return;
     var big = e.late || e.type === 'final' || e.mine;
     var reply = big || Math.random() < 0.55 ? pick(e, ANALYST) : '';
-    var job = {ctx: ctx, weight: weight, names: reply ? [call, reply] : [call], at: Date.now()};
+    var job = {ctx: ctx, weight: weight, names: reply ? named(e, call).concat(reply) : named(e, call), at: Date.now()};
     if (line && (both || line.weight >= weight)) { waiting = job; return; }
     stop();
     begin(job);

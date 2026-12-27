@@ -69,6 +69,17 @@
   }
   function points(c) { return [num(c.gmlteam_score[0], 0), num(c.gmlteam_score[1], 0)]; }
   function name(c, side) { return String(c.gmlteam_name && c.gmlteam_name[side] || ''); }
+  // The name the booth says out loud: the nickname in the NFL (clubs are
+  // team ids from 900000), the school in college. High schools share names
+  // with colleges, so none of theirs are said.
+  function spoken(c, side) {
+    try { var hs = root.RBC27HighSchools; if (hs && hs.active && hs.active()) return ''; } catch (_) {}
+    try {
+      var id = num(get(R.master().gmlteam[side], 'uid'), -1) - 900000;
+      if (id >= 0) return String(root.RBC27Franchise.club(id).mascot || '');
+    } catch (_) {}
+    return name(c, side);
+  }
   function seconds(c) { return num(c.gmlminutes, 0) * 60 + num(c.gmlseconds, 0); }
   function late(c) { return num(c.gmlquarter, 1) === 4 && seconds(c) <= K.LATE; }
   function possession(c) { return num(c.gmlpossession, 0) ? 1 : 0; }
@@ -108,6 +119,8 @@
 
   api.game = function () { var c = R.controller(); return c ? game(c) : null; }; // for checking a fixture from the console
 
+  api.spoken = function (side) { var c = R.controller(); return c ? spoken(c, side) : ''; };
+
   // ---- Players -------------------------------------------------------------
   function player(map) {
     if (!exists(map)) return null;
@@ -134,7 +147,7 @@
   function event(type, side, who, extra) {
     var c = s.c, p = points(c), margin = p[side] - p[1 - side];
     return Object.assign({type: type, kind: s.game.kind, game: s.game.name, side: side,
-      team: name(c, side), other: name(c, 1 - side), player: who ? who.name : '', mine: !!(who && who.mine),
+      team: name(c, side), other: name(c, 1 - side), spoken: spoken(c, side), spokenOther: spoken(c, 1 - side), player: who ? who.name : '', mine: !!(who && who.mine),
       late: late(c), clock: K.clock(seconds(c)), margin: margin, close: Math.abs(margin) <= 8,
       score: p[side] + '-' + p[1 - side]}, extra);
   }
