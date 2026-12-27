@@ -178,7 +178,7 @@
 
   function step(c) {
     var b = root.RBDefense && root.RBDefense.ball && root.RBDefense.ball();
-    if (!api.enabled || !R.on(ID) || !c || !b) { show = null; return; }
+    if (!api.enabled || !R.on(ID) || !c || !b || root.RL27Commentary && root.RL27Commentary.practice(c)) { show = null; return; }
     if (Number(c.gmlstate) === 2) prepare();
     if (Number(c.gmlstate) === 10) return; // paused
     if (Number(c.gmlstate) !== 2 || Number(b.gmlstate) !== 6) { show = null; return; }

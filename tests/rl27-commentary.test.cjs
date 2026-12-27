@@ -110,3 +110,20 @@ test('ordinary catches, runs and snaps have calls', () => {
   for (const type of ['snap', 'run', 'catch']) assert.ok(say({type, player: 'Smith', team: 'Ohio State'}));
   assert.ok(say({type: 'snap', player: '', team: 'Ohio State'}));
 });
+
+test('practice, drills, camp and spring games stay silent, to the last whistle', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+  const dir = path.join(__dirname, '../retro-bowl-ultimate/game/js/');
+  let session = null, online = false; const master = {gmlgamepractice: 0}, field = {gmlteam_score: [0, 0]}, game = {gmlteam_score: [0, 0]};
+  let now = field;
+  const w = {console, Math, WeakSet, Map, Date, RL27CommentaryCore: {}, RBC27CareerStart: {practice: () => session},
+    RBC27: {master: () => master, controller: () => now, online: () => online, on: () => true, feature() {}, hook() {}, layer() {}}};
+  w.window = w; vm.runInNewContext(fs.readFileSync(dir + 'rl27-commentary.js', 'utf8'), w);
+  const quiet = w.RL27Commentary.practice;
+  assert.equal(quiet(), false);
+  session = {event: 'spring'}; assert.equal(quiet(), true);
+  session = null; assert.equal(quiet(), true, 'the career forgets the session before the match is gone');
+  now = game; assert.equal(quiet(), false, 'the next real game has its booth back');
+  master.gmlgamepractice = 2; assert.equal(quiet(), true);
+  assert.match(fs.readFileSync(dir + 'rl27-celebrations.js', 'utf8'), /RL27Commentary\.practice\(c\)/);
+});

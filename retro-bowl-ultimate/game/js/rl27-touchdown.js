@@ -37,7 +37,7 @@
   // Jersey numbers players at each spot usually wear.
   var NUMBERS = {QB: [1, 19], RB: [1, 34], WR: [1, 19, 80, 89], TE: [80, 89, 40, 49], OL: [50, 79], DL: [90, 99, 50, 59], OLB: [40, 59], MLB: [40, 59], LB: [40, 59],
     DB: [1, 39], S: [1, 39], K: [30, 49, 90, 99], P: [30, 49, 90, 99]};
-  var api = root.RL27Touchdown = {numberFor: numberFor, enabled: true, play: play, stop: function () { if (show) leave(); }, get active() { return !!show; }, LOOKS: LOOKS, FAMILY: FAMILY};
+  var api = root.RL27Touchdown = {numberFor: numberFor, enabled: true, play: play, hideStock: quiet, stop: function () { if (show) leave(); }, get active() { return !!show; }, LOOKS: LOOKS, FAMILY: FAMILY};
   var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = null, g = null, show = null;
 

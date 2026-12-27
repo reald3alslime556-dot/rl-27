@@ -14,6 +14,7 @@
  * Owns (RBC27.hook): s_draw_commentary, s_check_record (the record book is
  * updated silently by the stock game; this reports live yardage records).
  * Load last, after gameplay/cpu-brain. Offline only.
+ * Silent in practice, drills, camp and spring games: see api.practice.
  * Switch off: RL27Commentary.enabled = false in the console.
  */
 (function (root) {
@@ -35,9 +36,21 @@
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d; }
   function exists(map) { try { return map != null && map !== -4 && !!root.ds_exists(map, 1); } catch (_) { return false; } }
   function get(map, key) { return root.ds_map_find_value(map, key); }
+  // Practice, drills, camp and the spring game: no booth, no touchdown show and
+  // no dances. The career forgets its session just before the last whistle, so
+  // a match that began as practice stays one until it is gone.
+  var practices = new WeakSet();
+  api.practice = function (c) {
+    c = c || R.controller();
+    var m = R.master(), start = root.RBC27CareerStart;
+    if (m && num(m.gmlgamepractice, 0) || !R.online() && start && start.practice && start.practice()) {
+      if (c) practices.add(c);
+      return true;
+    }
+    return !!c && practices.has(c);
+  };
   function on(c) {
-    var m = R.master();
-    return api.enabled && R.on(ID) && !!c && !!c.gmlteam_score && !!m && !num(m.gmlgamepractice, 0);
+    return api.enabled && R.on(ID) && !!c && !!c.gmlteam_score && !!R.master() && !api.practice(c);
   }
   function warn(where, e) { try { console.warn('[RL27] ' + where + ' failed', e); } catch (_) {} }
 
@@ -233,7 +246,12 @@
   R.hook('s_draw_commentary', OWNER, function (previous) {
     return function (c, other) {
       var result = previous.apply(this, arguments);
-      if (!on(c)) return result;
+      if (!on(c)) {
+        // Practice: the stock TOUCHDOWN banner goes too, or it would stand in for ours.
+        var ball = api.practice(c) && root.RL27Touchdown && root.RBDefense && root.RBDefense.ball && root.RBDefense.ball();
+        if (ball && num(ball.gmlstate, -1) === BALL.TOUCHDOWN) root.RL27Touchdown.hideStock();
+        return result;
+      }
       try {
         session(c); trackLead();
         if (num(c.gmlstate, 0) === ACTION) {
