@@ -74,7 +74,17 @@
     ['conf', /^(mid-american|mac)\b/, 'mac'],
     ['conf', /^american\b/, 'american']
   ];
+  // Your own pictures (html5game/trophies/rose-bowl.png, national-championship.png).
+  // One that is not there is remembered in gone, and the usual art shows.
+  var gone = {};
+  function mine(it) {
+    var S = window.RL27Stage, B = window.RL27Bowls, r = it.kind === 'bowl' && S && B && S.bowlFor(it.title);
+    var n = r ? B.slug(r.w.join(' ')) : it.kind === 'cup' && !/^FCS/.test(it.title) ? 'national-championship' : '';
+    return n && !gone[n] ? n : '';
+  }
+  window.RL27TrophyGone = function (img, n) { gone[n] = true; var d = img.parentNode, it = {kind: img.getAttribute('data-kind'), title: ''}; if (d) { var t = document.createElement('div'); t.innerHTML = trophy(it, +img.getAttribute('data-size')); d.replaceChild(t.firstChild, img); } };
   function picture(it) {
+    if (mine(it)) return 'html5game/trophies/' + mine(it) + '.png';
     var title = String(it.title || '').toLowerCase();
     for (var i = 0; i < PICTURE.length; i++) {
       if (PICTURE[i][0] === it.kind && PICTURE[i][1].test(title)) return 'html5game/trophies/' + PICTURE[i][2] + '.png';
@@ -83,8 +93,8 @@
   }
   // A trophy for a shelf item: its drawing when there is one, else pixel art.
   function trophy(it, size) {
-    var src = picture(it);
-    return src ? '<img class="tr-art" alt="" src="' + src + '" style="width:' + gp(size) + ';height:' + gp(size) + ';object-fit:contain">' : art(it.kind, size);
+    var src = picture(it), n = mine(it);
+    return src ? '<img class="tr-art" alt="" src="' + src + '"' + (n ? ' data-kind="' + it.kind + '" data-size="' + size + '" onerror="RL27TrophyGone(this,\'' + n + '\')"' : '') + ' style="width:' + gp(size) + ';height:' + gp(size) + ';object-fit:contain">' : art(it.kind, size);
   }
 
   // School logos by uid (the same lookup files the home screen reads).
