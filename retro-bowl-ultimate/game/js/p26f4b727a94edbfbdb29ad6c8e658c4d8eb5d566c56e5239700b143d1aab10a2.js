@@ -113,7 +113,7 @@
       topic: "defense", title: "BEFORE THE SNAP",
       rows: (i) => [
         ["PICK", i === "pad" ? "Push the stick to move between defenders, then press A."
-          : (i === "touch" ? "Tap" : "Click") + " a circled defender. The play starts when you pick him."],
+          : (i === "touch" ? "Tap" : "Click") + " a circled defender or a lineman (gold dot). The play starts when you pick him."],
         ["CALL", (i === "touch" ? "Tap" : i === "pad" ? "Tap or click" : "Click") + " the CALL button to choose your coverage (next page)."],
         ["DISGUISE", "In the SHOW column next to the coverages, pick the look to show. The QB reads the look; your players lose a step getting to their real spots."],
       ],
@@ -152,7 +152,7 @@
           ["RUN", "Drag anywhere. He runs the way you drag."],
           ["HIT STICK", "Double tap near the ball carrier. A big hit can force a fumble; a miss leaves you on the ground. (Online it is a dive.)"],
           ["JUMP", "Double tap while the ball is in the air."],
-          ["MOVES", "Buttons show up on the right: SWIM and SPIN when blocked, STRIP behind the runner."],
+          ["MOVES", "Blocked: swipe sideways to swim, up or down to spin. STRIP button behind the runner."],
           ["SWITCH", "Tap SWITCH (bottom left) for the next closest defender."],
         ];
       },

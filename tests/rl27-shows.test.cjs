@@ -24,3 +24,9 @@ test('trench moves: ratings matter, repeats are weaker, nothing is certain', () 
   assert.ok(M.strip(hi, lo, 2) <= 0.34); assert.ok(M.strip(lo, hi, 0) >= 0.04);
 });
 test('stars make the special catch more often', () => { let a = 0, b = 0; for (let i = 0; i < 100; i++) { a += M.grab('one', 6, 0, i / 100) > 0; b += M.grab('one', 6, 2, i / 100) > 0; } assert.ok(b > a && a > 10); });
+test('swipes: sideways swims, up or down spins, slow drags only steer', () => {
+  const path = (dx, dy, ms) => [0, 1, 2, 3, 4].map(i => ({x: dx * i / 4, y: dy * i / 4, t: ms * i / 4}));
+  assert.equal(M.flick(path(60, 10, 120), 40).kind, 'swim'); assert.equal(M.flick(path(-60, 10, 120), 40).kind, 'swim');
+  assert.deepEqual(M.flick(path(5, -60, 120), 40), {kind: 'spin', side: -1}); assert.equal(M.flick(path(5, 60, 120), 40).side, 1);
+  assert.equal(M.flick(path(60, 0, 900), 40), null); assert.equal(M.flick(path(12, 8, 100), 40), null); assert.equal(M.flick([], 40), null);
+});

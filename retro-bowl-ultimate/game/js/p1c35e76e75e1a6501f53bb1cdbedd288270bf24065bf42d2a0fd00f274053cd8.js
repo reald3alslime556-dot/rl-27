@@ -76,7 +76,8 @@
     return defense.players.filter(function (p) {
       return p && p !== cur && !p.gmldead && (p.id == null || root.instance_exists(p.id));
     }).map(function (p) {
-      return {p: p, d: focus ? Math.hypot(p.x - focus.x, p.y - focus.y) : 0};
+      return {p: p, d: (focus ? Math.hypot(p.x - focus.x, p.y - focus.y) : 0) +
+        (Number(p.gmlposition) === 6 ? 60 : 0)} /* RL 27: a lineman only when he is clearly closest */;
     }).sort(function (a, b) { return a.d - b.d; });
   }
   // Stash each defender's AI acceleration before your boosts are applied,

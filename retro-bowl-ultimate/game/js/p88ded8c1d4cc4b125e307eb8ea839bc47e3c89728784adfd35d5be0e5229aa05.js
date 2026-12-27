@@ -2114,12 +2114,15 @@
     }
     selector.players.length = kept;
     var eligibleSlots = [5, 6, 7, 8, 9, 10, 11];
+    // RL 27: the defensive line too, last so the default pick stays a linebacker.
+    var pickLine = !!(root.RL27Line && root.RL27Line.on());
+    if (pickLine) eligibleSlots.push(1, 2, 3, 4);
     for (var si = 0; si < eligibleSlots.length; si++) {
       var slot = eligibleSlots[si], found = null;
       for (var i = 0; i < defenders.length; i++) {
         var p = defenders[i];
         if (p && !p.gmldead && !p.gmloffense && slotOf(p) === slot &&
-            [7, 8, 9].indexOf(Number(p.gmlposition)) >= 0) {
+            ([7, 8, 9].indexOf(Number(p.gmlposition)) >= 0 || pickLine && Number(p.gmlposition) === 6)) {
           found = p;
           break;
         }

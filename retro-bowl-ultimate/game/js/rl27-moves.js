@@ -2,9 +2,9 @@
  * RL 27 moves: swim and spin past a blocker, rip the ball out from behind,
  * and the catches people replay.
  *
- * SWIM / SPIN (you, on defense): when your man is locked up with a blocker the
- *   two buttons appear on a touch screen; Q and R on a keyboard; L1 and L2 on a
- *   pad. Win and he bursts past, lose and he is stuck for a second.
+ * SWIM / SPIN (you, on defense): when your man is locked up with a blocker,
+ *   swipe on a touch screen: left or right swims, up or down spins (a quick
+ *   flick; slow drags still steer). Q and R on a keyboard; L1 and L2 on a pad. Win and he bursts past, lose and he is stuck for a second.
  * STRIP: right behind the runner. Button, F, or L1. Low odds, and a miss
  *   costs you a step.
  * CATCHES (both teams): one-handed grabs, toe-taps by the sideline and jump
@@ -41,7 +41,7 @@
   }
   var busy = null, last = 0, before = {}; // busy: the burst past a beaten blocker
   function play() { var c = R.controller(); return c ? c.gmlplaystart_time : 0; }
-  function go(kind) { // 'swim', 'spin' or 'strip'
+  function go(kind, way) { // 'swim', 'spin' or 'strip'
     var state = can(), p = D.selected, t = carrier(), c = R.controller(); if (!state || now() - last < K.cooldown || (kind === 'strip') !== (state === 'strip')) return false; last = now();
     if (kind === 'strip') {
       var win = rnd() < K.strip(man(p), man(t), star(p)), b = lib.currentBall(), ok = win && t.x > 400 && t.x < 2200 && !num(c.gmlkicking) && !num(b.gmlfumble_time); api.log.push(ok ? 'strip' : 'strip-miss'); pose(p, 'rip');
@@ -50,7 +50,7 @@
     var q = blocker(p), rep = before.drive === num(c.gmldrives) && before.kind === kind, won = rnd() < K.beat(kind, man(p), man(q), rep, star(p) * 0.08); before = {drive: num(c.gmldrives), kind: kind}; api.log.push(won ? kind : kind + '-miss');
     if (!won) { word(p, rep ? 'HE SAW IT COMING' : 'STONEWALLED', 0xffffff); return true; }
     p.gmltackling = -4; q.gmltackling = -4; p.gmltacklecount = 0; q.gmltackle_time = p.gmltackle_time = num(root.g_pBuiltIn.get_current_time()); root.gml_Script_s_set_anim(q, p, 0); root.gml_Script_s_set_anim(p, q, 2); q.hspeed = q.vspeed = 0;
-    var b2 = lib.currentBall(), aim = t || b2, dx = num(aim.x) - num(p.x), dy = num(aim.y) - num(p.y), d = Math.hypot(dx, dy) || 1, pace = Math.max(1.3, num(D.controlledSpeedCap(c)) || 1.6) * 1.35, side = num(p.y) <= num(q.y) ? -1 : 1;
+    var b2 = lib.currentBall(), aim = t || b2, dx = num(aim.x) - num(p.x), dy = num(aim.y) - num(p.y), d = Math.hypot(dx, dy) || 1, pace = Math.max(1.3, num(D.controlledSpeedCap(c)) || 1.6) * 1.35, side = way || (num(p.y) <= num(q.y) ? -1 : 1);
     busy = {p: p, q: q, qx: num(q.x), qy: num(q.y), vx: dx / d * pace, vy: dy / d * pace + side * pace * 0.45, until: now() + K.burst, stun: now() + 750, play: play()}; p.rl27HitUntil = Date.now() + K.burst;
     word(p, kind === 'swim' ? 'SWIM MOVE!' : 'SPIN MOVE!', 0x30b8ff); pose(p, kind); return true;
   }
@@ -59,7 +59,9 @@
       var b = busy, t = now(); if (b.play !== play() || num(c.gmlstate) !== 2 || b.p.gmldead) { b.p.rl27HitUntil = 0; busy = null; }
       else { if (t < b.stun && !b.q.gmldead) { b.q.x = b.qx; b.q.y = b.qy; b.q.hspeed = b.q.vspeed = 0; if (one(b.q.gmltackling) === b.p) b.q.gmltackling = -4; } if (t < b.until) { if (one(b.p.gmltackling) === b.q) b.p.gmltackling = -4; b.p.hspeed = b.vx; b.p.vspeed = b.vy; b.vy *= 0.94; } else if (t > b.stun) busy = null; }
     }
-    buttons(can());
+    // A swipe counts while he is blocked and for a moment on either side of it, so a flick that lands a frame early or late still works.
+    var state = can(); if (state === 'block') { seen = now(); if (want) { var w = want; want = null; if (seen < w.until) go(w.kind, w.side); } }
+    buttons(state);
   }
   R.modifiers('match.step').add(ID, function (_, c) { try { if (c) step(c); } catch (e) { busy = null; console.warn('[RL27] move', e); } });
 
@@ -69,13 +71,24 @@
     try { if (go(kind)) { e.preventDefault(); e.stopImmediatePropagation(); } } catch (_) {}
   }, true);
   function pads() { var gp = D.gamepad && D.gamepad(); if (!gp) return; if (root.gamepad_button_check_pressed(gp.gmlslot, 32773)) go(can() === 'strip' ? 'strip' : 'swim'); if (root.gamepad_button_check_pressed(gp.gmlslot, 32775)) go('spin'); }
+  // The swipe. path: the finger's last moments. want: a flick waiting for the next step your man is blocked. seen: when he last was.
+  var path = [], finger = null, want = null, seen = -1e9;
+  function track(e) {
+    var l = e.changedTouches, i, t, r, f; if (!l || !live()) return;
+    for (i = 0; i < l.length; i++) {
+      t = l[i]; if (!t.target || t.target.tagName !== 'CANVAS' || finger != null && t.identifier !== finger && e.type !== 'touchstart') continue; if (finger !== t.identifier) { finger = t.identifier; path = []; }
+      path.push({x: t.clientX, y: t.clientY, t: now()}); if (path.length > 40) path.shift(); r = t.target.getBoundingClientRect(); f = K.flick(path, Math.max(32, Math.min(64, r.height * 0.11)));
+      if (f && now() - seen < 400 && now() - last >= K.cooldown) { path = []; want = null; try { if (!go(f.kind, f.side)) want = {kind: f.kind, side: f.side, until: now() + 400}; } catch (x) { console.warn('[RL27] swipe', x); } return; }
+    }
+  }
+  ['touchstart', 'touchmove'].forEach(function (k) { root.addEventListener(k, track, {capture: true, passive: true}); });
   var bar = null, shown = '', touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches; root.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
   function buttons(state) {
-    if (!touch || now() - last < K.cooldown) state = ''; if (state === shown) return; shown = state; if (!bar) { bar = doc.createElement('div'); bar.id = 'rl27-moves'; bar.style.cssText = 'position:fixed;z-index:70;display:none;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none'; doc.body.appendChild(bar); }
+    if (state !== 'strip' || !touch || now() - last < K.cooldown) state = ''; if (state === shown) return; shown = state; if (!bar) { bar = doc.createElement('div'); bar.id = 'rl27-moves'; bar.style.cssText = 'position:fixed;z-index:70;display:none;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none'; doc.body.appendChild(bar); }
     bar.style.display = state ? 'flex' : 'none'; bar.textContent = ''; if (!state) return;
     var r = doc.getElementById('canvas').getBoundingClientRect(), n = Math.max(54, Math.min(76, r.height * 0.17)); bar.style.right = Math.max(12, root.innerWidth - r.right + 12) + 'px'; bar.style.bottom = Math.max(12, root.innerHeight - r.bottom + r.height * 0.24) + 'px';
-    (state === 'strip' ? ['strip'] : ['swim', 'spin']).forEach(function (k) {
-      var b = doc.createElement('button'); b.type = 'button'; b.textContent = k.toUpperCase(); b.setAttribute('data-move', k); b.style.cssText = 'width:' + n + 'px;height:' + n + 'px;border-radius:50%;border:3px solid #fff;background:' + (k === 'strip' ? 'rgba(178,44,44,.88)' : 'rgba(24,40,92,.86)') + ';color:#fff;font:bold ' + Math.round(n * 0.2) + 'px RBUBoot,RBCOperator8,monospace;padding:0;touch-action:none';
+    ['strip'].forEach(function (k) {
+      var b = doc.createElement('button'); b.type = 'button'; b.textContent = k.toUpperCase(); b.setAttribute('data-move', k); b.style.cssText = 'width:' + n + 'px;height:' + n + 'px;border-radius:50%;border:3px solid #fff;background:' + 'rgba(178,44,44,.88)' + ';color:#fff;font:bold ' + Math.round(n * 0.2) + 'px RBUBoot,RBCOperator8,monospace;padding:0;touch-action:none';
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); try { go(k); } catch (x) { console.warn('[RL27] move', x); } }); ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); }); bar.appendChild(b);
     });
   }
