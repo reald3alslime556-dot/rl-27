@@ -30,3 +30,7 @@ test('every bowl on the schedule has a painted field, every school an end zone w
   schools.forEach(r => [false, true].forEach(f => { const p = Z.plan({name: r[1], mascot: r[6], primary: '#' + r[5], secondary: '#' + r[8]}, f); assert.ok(p.art || p.words, r[1]); assert.notEqual(p.ink, p.bg, r[1]); }));
   Object.keys(Z.LOOK).forEach(n => { assert.ok(schools.some(r => r[1] === n), n); });
 });
+test('pixel letters: every school name fits its end zone and every letter exists', () => {
+  const rows = fs.readFileSync(path.join(__dirname, '../retro-bowl-ultimate/game/html5game/v2/lookup.csv'), 'utf8').split(/\r?\n/).map(l => l.split('\t')).filter(r => /^\d+$/.test(r[0]) && /^[0-9a-f]{6}$/i.test(r[5]));
+  rows.forEach(r => [false, true].forEach(f => { const p = Z.plan({name: r[1], mascot: r[6], primary: '#' + r[5], secondary: '#' + (r[8] || 'ffffff')}, f); if (!p.words) return; for (const c of p.words) assert.ok(c === ' ' || Z.FONT[c] || Z.FONT[c.toUpperCase()], r[1] + ' ' + c); const L = Z.layout(p.words, 157, 60, p.slant); assert.ok(L.w <= 166, r[1] + ' ' + p.words + ' ' + L.w); }));
+});

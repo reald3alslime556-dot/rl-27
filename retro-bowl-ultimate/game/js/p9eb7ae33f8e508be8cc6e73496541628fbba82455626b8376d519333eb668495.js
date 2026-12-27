@@ -115,7 +115,7 @@
   // Blue is shared by the face, hands, arms and legs. Split the original
   // frame into small clips that the preview and the field shader can share.
   function gearRegions(pixels,w,h){
-    const parts={mask:[],sleeves:[],gloves:[],quarter:[],knee:[]},arms=armBand(pixels,w,h);
+    const parts={mask:[],sleeves:[],gloves:[],quarter:[],knee:[],oneLeg:[]},arms=armBand(pixels,w,h);
     // The knee: pants touching the top of the sock, where a leg sleeve starts.
     const is=(x,y,...sets)=>{const i=(y*w+x)*4;return x>=0&&y>=0&&x<w&&y<h&&pixels[i+3]>0&&sets.some(q=>pixels[i]===q[0]&&pixels[i+1]===q[1]&&pixels[i+2]===q[2]);};
     const PANTS=[[255,0,255],[128,0,128],[0,0,128]],CALF=[[0,128,0],[0,127,0]];
@@ -133,6 +133,32 @@
           blue(x,y-1)&&blue(x+1,y-1)&&blue(x+1,y)){
         parts.mask.push([x,y-1,2,1],[x+1,y,1,1]);
         break;
+      }
+    }
+    // One leg sleeve: the near leg. The far leg's pants are the darker marker
+    // (128,0,128), so look up from each calf to see whose it is.
+    const seen=new Set(),FAR=[128,0,128],SKIN=[0,0,255];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      if(!is(x,y,...CALF)||seen.has(x+','+y))continue;
+      const leg=[],todo=[[x,y]];seen.add(x+','+y);
+      while(todo.length){
+        const [a,b]=todo.pop();leg.push([a,b]);
+        for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){
+          const k=(a+i)+','+(b+j);
+          if(is(a+i,b+j,...CALF)&&!seen.has(k)){seen.add(k);todo.push([a+i,b+j]);}
+        }
+      }
+      let near=0;
+      for(const [a,b] of leg){
+        for(let up=1;up<5;up++)if(is(a,b-up,...PANTS)){near+=is(a,b-up,FAR)?-1:1;break;}
+        for(const side of [-1,1])if(is(a+side,b,...PANTS))near+=is(a+side,b,FAR)?-1:1;
+      }
+      if(near<=0)continue;
+      const add=(a,b)=>{if(!parts.oneLeg.some(q=>q[0]===a&&q[1]===b))parts.oneLeg.push([a,b,1,1]);};
+      for(const [a,b] of leg){
+        add(a,b);
+        if(is(a,b-1,SKIN,...PANTS))add(a,b-1);
+        for(const side of [-1,1])if(is(a+side,b,...PANTS))add(a+side,b);
       }
     }
     if(!arms)return parts;
@@ -266,7 +292,7 @@
     }
     var shirt=colors.shirt,pants=colors.pants,trim=colors.trim,sleeve=rgb('sleeves',null);
     var skin=[[93,51,36],[217,160,102],[238,195,154]][a.skin],sock=G.items[worn.socks];
-    var calf=rgb('legs',sock?.ankle?skin:sock?.high?rgb('socks',colors.socks2):colors.socks2);
+    var oneLeg=G.items[worn.legs]?.one,calf=!oneLeg&&rgb('legs',null)||(sock?.ankle?skin:sock?.high?rgb('socks',colors.socks2):colors.socks2);
     var kit={
       '255,0,0':trim,'128,0,0':colors.logo,'158,158,158':colors.mask,'128,128,255':shirt,
       '128,128,128':colors.sleeve,'255,0,255':pants,'128,0,128':pants,'0,0,128':colors.stripe,
@@ -309,7 +335,7 @@
       if(value)pixels.set(value,i);
     }
     if(gear){
-      const inks={mask:rgb('mask',null),[G.items[worn.sleeves]?.cover||'sleeves']:sleeve,gloves:palette[a.gloves],knee:rgb('legs',null)};
+      const inks={mask:rgb('mask',null),[G.items[worn.sleeves]?.cover||'sleeves']:sleeve,gloves:palette[a.gloves],[oneLeg?'oneLeg':'knee']:rgb('legs',null)};
       for(const slot of Object.keys(inks)){
         if(!inks[slot])continue;
         for(const [x,y,w] of gear[slot]){
@@ -462,7 +488,7 @@
       out+=ui.box(l,65,100,137,id===key?'#514370':'#281e3c')+
         portrait(tryOn(key),178+i*102,65,76,'spr_player_edit_co')+
         ui.text(g.equipped[slot]===key?'EQUIPPED':g.owned.includes(key)?'OWNED':'$'+it.price,l+2,144,96,19,8,gold,'center')+
-        H.button(it.name.replace(/( LEG)? (SLEEVES|CLEATS|SOCKS|VISOR)$/,''),l+2,168,96,31,function(){state.item=key;},key===id?'j-selected':'j-tab');
+        H.button(it.name.replace(/( LEG)? (SLEEVES?|CLEATS|SOCKS|VISOR)$/,''),l+2,168,96,31,function(){state.item=key;},key===id?'j-selected':'j-tab');
     });
     out+=ui.text(item.name,166,205,151,26,8)+ui.text('CASH $'+Number(x.s.money||0).toLocaleString('en-US'),320,205,150,26,8,gold,'right');
     var blocked=!owned&&!(x.s.money>=item.price);

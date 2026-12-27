@@ -159,7 +159,7 @@
   }
   function plainEnd(g, x, y, w, h, turn, r, color) {
     var c = canvas(h, w), q = c.getContext('2d'); q.fillStyle = color; q.fillRect(0, 0, h, w);
-    var t = canvas(h, w), z = t.getContext('2d'); word(z, r.word || r.w.join(' '), h / 2, w / 2 + 2, 44, r.c2, h - 16, ink); crisp(t); q.drawImage(t, 0, 0);
+    root.RL27Endzones.letters(q, r.word || r.w.join(' '), h / 2, w / 2, h - 14, 66, r.c2, ink);
     g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(turn * Math.PI / 2); g.imageSmoothingEnabled = false; g.drawImage(c, -h / 2, -w / 2); g.restore();
   }
   function flag(g, z) { // blue with stars, red and white stripes by the goal line
@@ -210,7 +210,7 @@
       var c = canvas(163, 60), g = c.getContext('2d'), left = logo ? 50 : 0, far = function (a, b) { a = rgb(a); b = rgb(b); return Math.abs(a[0] - b[0]) * 0.3 + Math.abs(a[1] - b[1]) * 0.6 + Math.abs(a[2] - b[2]) * 0.1; };
       var dark = rgb(back), light = dark[0] * 0.3 + dark[1] * 0.6 + dark[2] * 0.1 > 150, color = far(trim, back) > 70 ? trim : light ? ink : white, edge = far(color, ink) > 60 ? ink : white;
       if (logo) { var k = Math.min(42 / logo.naturalWidth, 46 / logo.naturalHeight), w = logo.naturalWidth * k, h = logo.naturalHeight * k; g.imageSmoothingQuality = 'high'; g.drawImage(logo, 25 - w / 2, 30 - h / 2, w, h); crisp(c); c = rim(c, light ? ink : white, 1); g = c.getContext('2d'); }
-      var t = canvas(163, 60), room = 163 - left - 6; word(t.getContext('2d'), name, left + 3 + room / 2, 32, 46, color, room, edge); g.drawImage(crisp(t), 0, 0);
+      var room = 163 - left - 6; root.RL27Endzones.letters(g, name, left + 3 + room / 2, 30, room, 56, color, edge);
       var d = g.getImageData(0, 0, 163, 60), q = d.data; for (var i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = Math.min(255, Math.round(q[i] / 36) * 36); g.putImageData(d, 0, 0); return sized(c);
     });
   }

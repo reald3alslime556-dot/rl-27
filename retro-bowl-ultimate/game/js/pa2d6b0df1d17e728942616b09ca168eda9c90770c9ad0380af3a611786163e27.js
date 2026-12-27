@@ -1057,6 +1057,19 @@
   function overlayEndzone(targetCtx, sourceImage, rect) {
     if (sourceImage.tile) {
       // Standalone school designs are field 1, cropped at x=1.
+      // On neutral ground both ends carry the school's name, so the right end is
+      // its home (left) end zone turned around, not the one with the nickname.
+      if (rect === RIGHT_ENDZONE && window.RL27Endzones) {
+        for (const row of OVERLAY_FIELD_ROWS) {
+          targetCtx.save();
+          targetCtx.imageSmoothingEnabled = false;
+          targetCtx.translate(rect.x + rect.w, rect.y + row - FIRST_FIELD_ROW + rect.h);
+          targetCtx.scale(-1, -1);
+          targetCtx.drawImage(sourceImage.tile, LEFT_ENDZONE.x - FIELD_TILE_X, LEFT_ENDZONE.y - FIRST_FIELD_ROW, rect.w, rect.h, 0, 0, rect.w, rect.h);
+          targetCtx.restore();
+        }
+        return;
+      }
       for (const row of OVERLAY_FIELD_ROWS) {
         targetCtx.drawImage(sourceImage.tile,
           rect.x - FIELD_TILE_X, rect.y - FIRST_FIELD_ROW, rect.w, rect.h,
