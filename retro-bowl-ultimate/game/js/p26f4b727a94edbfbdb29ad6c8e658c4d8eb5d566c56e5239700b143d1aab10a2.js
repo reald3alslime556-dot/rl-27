@@ -58,11 +58,13 @@
         ["HAND OFF", "Press B at the snap."],
         ["AIM", "Hold A and point the left stick. The arc shows where the ball goes."],
         ["THROW", "Let go of A."],
+        ["ROLL OUT", "While aiming, move your QB with the other stick to buy time."],
       ] : [
         ["SNAP", i === "touch" ? "Touch the field." : "Click the field."],
         ["AIM", (i === "touch" ? "Keep holding and drag back." : "Hold the mouse button and drag back.") + " The arc shows where the ball goes."],
         ["THROW", "Let go. A longer drag throws deeper."],
         ...(i === "keys" ? [["PASS TYPE", "Press SPACE while aiming to cycle throw types."]] : []),
+        ["ROLL OUT", i === "touch" ? "Other thumb on the ROLL stick while you aim." : "Hold WASD or the arrow keys while you aim."],
         ["QB RUN", "Slide back to where you started and let go: your QB keeps it."],
         ["HAND OFF", (i === "touch" ? "Start your touch" : "Click") + " on your running back."],
       ],
