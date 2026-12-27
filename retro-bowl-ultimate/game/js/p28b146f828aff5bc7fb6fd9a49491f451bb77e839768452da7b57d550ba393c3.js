@@ -539,10 +539,12 @@
   function ensureTeam(s,t) {
     if(s.maps[t.uid])return;
     var m=R.master(), map=root.ds_map_create();
+    var real=s.kind!=='pro'&&root.RL27Ratings?.school(t);
     // Native Teams_CO keys. No college conference, logo, rival or record.
     var values={uid:t.uid,name:t.name,mascot:t.mascot,tla:tla(t),conference:-1,division:0,active:0,starting:0,
       colhelmet:'$'+t.primary,colshirt:'$'+t.primary,colpants:'$'+t.primary,coltertiary:'$'+t.secondary,
-      offense:t.grade||5,defense:t.grade||5,wins:0,losses:0,ties:0,roof:0,rainfall:0,snowfall:0,helmet:0,rival:-1,
+      offense:real?Math.round(real.offense*2):t.grade||5,defense:real?Math.round(real.defense*2):t.grade||5,
+      rb_hs_class:String(t.classification||''),wins:0,losses:0,ties:0,roof:0,rainfall:0,snowfall:0,helmet:0,rival:-1,
       academics:0,type:0,state:t.stateCode,reputation:'y:1:0000',rb_nil_prestige:50};
     Object.keys(values).forEach(function(k){root.ds_map_set(map,k,values[k]);});
     root.gml_Script_s_reset_co_team_data(m,m,map);

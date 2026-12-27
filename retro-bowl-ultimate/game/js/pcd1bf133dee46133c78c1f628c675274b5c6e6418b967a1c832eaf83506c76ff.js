@@ -358,11 +358,12 @@ var RBC27HighSchoolDynastyData = (function buildHighSchoolDynastyData() {
     }
     var teams=state.teams.map((t,i)=>{
       classes[tiers.get(t.leagueKey)-1].count++;
-      return {uid:i+32,name:t.name,mascot:t.mascot,tla:picker.shortName(t),state:t.stateCode,
+      const real=globalThis.RL27Ratings?.school(t);
+      return {uid:i+32,name:t.name,rb_hs_class:String(t.classification||''),mascot:t.mascot,tla:picker.shortName(t),state:t.stateCode,
         rb_hs_source:t.uid,rb_hs_primary:t.primary,rb_hs_secondary:t.secondary,
         conference:ids.get(t.conferenceKey),division:0,active:1,starting:1,
         colhelmet:'$'+t.primary,colshirt:'$'+t.primary,colpants:'$'+t.primary,coltertiary:'$'+t.secondary,
-        defense:5,offense:5,wins:0,losses:0,ties:0,roof:0,rainfall:0,snowfall:0,helmet:0,
+        defense:real?Math.round(real.defense*2):5,offense:real?Math.round(real.offense*2):5,wins:0,losses:0,ties:0,roof:0,rainfall:0,snowfall:0,helmet:0,
         rival:-1,academics:0,type:0,reputation:'y:1:0000'};
     });
     var selected=teams.find(t=>t.rb_hs_source===school.uid);

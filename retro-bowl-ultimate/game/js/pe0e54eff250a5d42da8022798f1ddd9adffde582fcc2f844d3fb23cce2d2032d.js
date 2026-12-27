@@ -168,6 +168,11 @@
     var v=Number(ds_map_find_value(t,side));
     return Number.isFinite(v)&&v>=1&&v<=10?v:5;
   }
+  // RL 27: the 2026 season's real strength (rl27-ratings.js), or null.
+  function realCollege(t){
+    // A high school dynasty reuses the college ids.
+    return root.RL27Ratings&&!ds_map_exists(t,'rb_hs_source')?root.RL27Ratings.college(ds_map_find_value(t,'uid')):null;
+  }
   function prestigeTier(m,t){
     var d=rosterDivision(m,t),name=String(ds_map_find_value(t,'name')||'').trim();
     var off=teamBaseline(t,'offense'),def=teamBaseline(t,'defense');
@@ -180,7 +185,9 @@
       Number.isFinite(stored)&&stored>=20&&stored<=100;
     var p=hasPrestige?stored:20+80*baseline;
     var named=d===1?tierNameMatch(fbsTiers,name):
-      d===2?tierNameMatch(fcsTiers,name):0;
+      d===2&&!root.RL27Ratings?tierNameMatch(fcsTiers,name):0;
+    var real=d===1?realCollege(t):null;
+    if(real)named=real.place<=12?1:real.place<=45?2:real.place<=80?3:real.place<=110?4:5;
     // Prestige can push an unlisted school across a tier boundary, but
     // does not override an explicitly assigned CFB27/FCS tier.
     var quality=clamp(baseline+(hasPrestige?.30*(p-60)/80:0),0,1);
@@ -193,7 +200,7 @@
     // opened as tier 1, above every authored FBS roster. Cap at tier 3.
     if(d===1&&!named&&tier<3&&conf.level>=2&&conf.level<=3&&
        !authoredRoster(t))tier=3;
-    return {p:p,division:d,fcs:d===2,d2:d===3,level:conf.level,
+    return {real:real,p:p,division:d,fcs:d===2,d2:d===3,level:conf.level,
       tier:tier,off:off,def:def,tierSource:named?'named':'baseline',
       budget:400000+((p-20)/80)*18000000};
   }
@@ -202,6 +209,8 @@
   // averages roughly 4.5 stars, while tier five is close to 1-1.5.
   var openingTierTarget=[0,4.58,3.78,3.02,2.18,1.32];
   function openingTarget(info,index){
+    if(info.real)return clamp(index<11?info.real.offense:index<22?info.real.defense:
+      (info.real.offense+info.real.defense)/2,1,5);
     var delta=info.off-info.def;
     var bias=index<11?clamp(delta*.065,-.35,.35):
       index<22?clamp(-delta*.065,-.35,.35):0;
@@ -595,7 +604,10 @@
       return ((n^(n>>>14))>>>0)/4294967296;
     };
   }
-  function highSchoolProfile(uid){
+  function highSchoolProfile(uid,classification){
+    // RL 27: the real national rankings first.
+    var real=root.RL27Ratings&&root.RL27Ratings.school({uid:uid,classification:classification});
+    if(real)return real;
     var random=schoolRandom(uid,0x48534346);
     // Most schools cluster around 3 stars; a few are weaker or stronger.
     var quality=1.7+2.5*(random()+random())/2;
@@ -603,7 +615,7 @@
       defense:clamp(quality+(random()-.5)*1.5,1.25,4.5)};
   }
   function highSchoolOpeningRoster(team,year){
-    var uid=Number(ds_map_find_value(team,'uid')),profile=highSchoolProfile(uid);
+    var uid=Number(ds_map_find_value(team,'uid')),profile=highSchoolProfile(uid,ds_map_find_value(team,'rb_hs_class'));
     return baseSlots.map(function(pos,index){
       var random=schoolRandom(uid,Math.imul(index+1,0x85ebca6b));
       var base=index<11?profile.offense:index<22?profile.defense:(profile.offense+profile.defense)/2;
@@ -634,6 +646,7 @@
   // Scale the finished opening roster once, after any authored overrides and
   // calibration, so generated bars, potential, and team ratings agree.
   function scaleOpeningTeam(team,roster){
+    if(realCollege(team))return; // already on its real rating
     if(Number(ds_map_find_value(team,'uid'))!==217)return;
     roster.forEach(function(p){
       ['Speed','Strength','Skill','Stamina'].forEach(function(k){
@@ -648,8 +661,9 @@
     });
   }
   function schoolPlayer(team,year,spec){
-    var profile=highSchoolProfile(Number(ds_map_find_value(team,'rb_hs_source')));
-    var stars=clamp(Math.round((profile.offense+profile.defense)+(Math.random()-.5)*4),2,10)/2;
+    var profile=highSchoolProfile(Number(ds_map_find_value(team,'rb_hs_source')),ds_map_find_value(team,'rb_hs_class'));
+    var stars=clamp(Math.round((['QB','RB','WR','TE','OL'].indexOf(spec.role)>=0?profile.offense:
+      ['K','P'].indexOf(spec.role)>=0?(profile.offense+profile.defense)/2:profile.defense)*2+(Math.random()-.5)*3),2,10)/2;
     var p=rb_dynasty_make_player(team,spec.role,stars,0,year);
     p.age=FIRST_AGE+spec.classYear-1;
     developOpeningAthlete(p,stars,Math.random);
@@ -673,7 +687,8 @@
       rb_dynasty_seed_past(p,year);
       roster.push(p);
     }
-    if(rows)calibrateOpening(info,roster);
+    if(info.real)calibrateReal(info.real,roster);
+    else if(rows)calibrateOpening(info,roster);
     scaleOpeningTeam(team,roster);
     roster.forEach(function(p){delete p.rbAuthoredBars;}); // not saved
     return roster;
@@ -709,6 +724,26 @@
       moved+=step;
     }
     return moved;
+  }
+  // Each side of the ball lands on the school's real rating. Everybody moves
+  // together, so the best player stays the best player.
+  function calibrateReal(real,roster){
+    [[0,11,real.offense],[11,22,real.defense]].forEach(function(u){
+      var unit=roster.slice(u[0],u[1]);
+      function gap(){return u[2]-unit.reduce(function(a,p){return a+starsFromSkills(p);},0)/unit.length;}
+      for(var pass=0;pass<6;pass++){
+        var points=Math.round(gap()*8);
+        if(!points)break;
+        unit.forEach(function(p){shiftBars(p,points);});
+      }
+      // The last fraction, one player at a time.
+      for(var n=0;n<88&&Math.abs(gap())>.03;n++)
+        shiftBars(unit[(n*7)%unit.length],gap()>0?1:-1);
+    });
+    roster.forEach(function(p){
+      p.stars=starsFromSkills(p);p.potential=potentialFromSkills(p)||p.stars;
+      p.rb_talent_tier=p.stars;
+    });
   }
   function calibrateOpening(info,roster){
     if(!(root.RBC27&&root.RBC27.on('openingTalent'))||info.division!==1)return;
