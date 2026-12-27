@@ -1,6 +1,6 @@
 # RL 27 college uniforms. Edit a line, then run: python3 tools/build-college-uniforms.py
 # uid | name | colors (a = main, b = second, c, d = extra) | home | away | alternates, separated by ;
-# A uniform is helmet/jersey/pants. Letters: a b c d above, w white, k black, g gray, s silver, n charcoal.
+# A uniform is helmet/jersey/pants. Letters: a b c d e above, w white, k black, g gray, s silver, n charcoal.
 # Extras after a comma: m= facemask, l= helmet logo, t= jersey trim, p= pants stripe, k= socks.
 # Colors are each school's official hex codes. The same codes also drive the scoreboard, field and crowd.
 # Every alternate was worn (or posted by the school for a game) in the 2026 season: colorwaysports.com game logs.
@@ -83,7 +83,8 @@
 78|Purdue|000000 CFB991|b/a/b,k=a|a/w/w|a/a/w,p=b;a/a/a,p=b;b/w/b;a/a/b|m:b=a m:a=a m:w=a l:b=a l:a=b t:a=b
 79|Rutgers|CC0033|a/a/w,k=w|w/w/w|w/a/a;k/k/k,l=a,t=a,p=a;a/w/a;a/w/w;w/a/w;k/w/k,p=a|m:a=w m:k=k m:w=a t:a=k
 80|Wisconsin|C5050C|w/a/w,k=w|w/w/w|a/a/a,l=w,t=s,p=s;w/w/a|m:w=g m:c=g c=C5050C
-130|Oregon|007030 FEE11A|a/a/a,l=b,p=b|b/w/w,l=a,t=a,p=a|b/a/b,l=a,p=a;a/w/w,l=b,t=a,p=a;s/w/w,l=a,t=a,p=a;c/c/c,l=b,t=b,p=b;a/k/a,l=b,t=a,p=b;k/k/w,l=w,t=b;n/w/k,l=b,t=a,p=b;k/k/g,l=b,t=b,p=k;b/w/b,l=a,t=a,p=a;s/a/a,l=a,t=b,p=b|m:a=a m:w=a m:b=a m:k=k t:a=b m:s=a m:c=c m:n=n c=154733
+# Oregon, in game order: Boise St, Oklahoma St, Portland St, USC, UCLA, Nebraska, Illinois, Northwestern, Ohio St, Michigan, Michigan St, Washington
+130|Oregon|007030 FEE11A|b/a/b,l=a,t=b,p=a,m=b|a/w/a,l=w,t=a,p=w,m=w|a/a/a,l=b,t=b,p=b,m=a;s/w/w,l=e,t=s,p=s,m=s;c/c/c,l=d,t=d,p=d,m=c;a/k/a,l=k,t=s,p=k,m=a;b/w/w,l=a,t=a,p=a,m=b;k/k/w,l=w,t=s,p=s,m=k,k=w;s/w/k,l=e,t=n,p=s,m=s;k/k/s,l=s,t=s,p=k,m=s;b/w/b,l=a,t=a,p=a,m=b;s/a/a,l=a,t=b,p=w,m=s|c=0E2A22 d=4CF03A e=154733
 133|UCLA|2774AE F2A900|b/a/b,k=b|b/w/b|b/c/b,l=a,t=b|m:b=w m:w=a m:c=c l:b=a t:a=b c=8BB8E8
 134|USC|990000 FFC72C|a/a/b,k=k|a/w/b||m=g l:a=b t:a=b
 136|Washington|4B2E83 B7A57A|b/a/b,k=w|b/w/w|b/a/w;k/k/k,l=b,t=b,p=b,m=k;b/a/a,p=b;b/w/a|m:b=b m:a=a m:w=a l:b=a t:a=b

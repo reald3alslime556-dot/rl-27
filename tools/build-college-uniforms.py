@@ -142,7 +142,7 @@ def build():
         team, pal = pairs(extra), dict(SHARED)
         pal['a'] = colors[0]
         pal['b'] = colors[1] if len(colors) > 1 else 'ffffff'
-        for key in 'cd':
+        for key in 'cde':
             if key in team:
                 pal[key] = clean(team.pop(key))
         if goldless(pal['b']) and len(colors) > 1:
