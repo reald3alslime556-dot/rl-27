@@ -1,7 +1,7 @@
 /*
  * RL 27 hit stick, big hits and helmets.
  *
- * HIT STICK (you, on defense): the HIT button above SWITCH, F or K on a
+ * HIT STICK (you, on defense): double tap on a touch screen, E on a
  * keyboard, a flick of the right stick or R1 on a gamepad. Your defender
  * throws his shoulder: land it and the runner is down with a good chance of a
  * fumble; miss and your man is on the ground.
@@ -161,25 +161,18 @@
     };
   });
 
-  // ---- Buttons ------------------------------------------------------------------------------------------
-  var button = null, W = 84, HGT = 40;
-  function place() {
-    var on = ready() && !charge && !!prey(lib.currentBall()) || !!charge;
-    if (!on) { if (button) button.style.display = 'none'; return; }
-    if (!button) {
-      button = root.document.createElement('button'); button.id = 'rl27-hit'; button.type = 'button'; button.textContent = 'HIT'; button.setAttribute('aria-label', 'Hit stick');
-      button.style.cssText = 'position:fixed;z-index:70;touch-action:none;user-select:none;-webkit-user-select:none;border:2px solid #fff;background:rgba(176,32,38,.86);color:#fff;font-family:inherit;font-weight:bold;letter-spacing:.06em;padding:0;border-radius:4px;cursor:pointer';
-      ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { button.addEventListener(n, function (e) { e.preventDefault(); e.stopPropagation(); if (n === 'pointerdown') press(null); }, {passive: false}); });
-      ['pointerup', 'mouseup', 'touchend', 'click'].forEach(function (n) { button.addEventListener(n, function (e) { e.preventDefault(); e.stopPropagation(); }, {passive: false}); });
-      root.document.body.appendChild(button);
-      var ui = root.document.querySelector('.rbc-ui-screen'); if (ui) button.style.fontFamily = root.getComputedStyle(ui).fontFamily;
-    }
-    var r = root.document.getElementById('canvas').getBoundingClientRect(), k = r.width / num(root.display_get_gui_width()), s = root.RBC27Switch && root.RBC27Switch.rect(), x = s ? s[0] : lib.cornerX(), y = (s ? s[1] - 6 : lib.cornerY(HGT) + HGT - 12) - HGT;
-    button.style.left = r.left + x * k + 'px'; button.style.top = r.top + y * k + 'px'; button.style.width = W * k + 'px'; button.style.height = HGT * k + 'px'; button.style.fontSize = 17 * k + 'px'; button.style.opacity = now() - last < K.K.cooldown ? '.45' : '1'; button.style.display = 'block';
-  }
-  DC.onFrame(function () { try { place(); } catch (_) { if (button) button.style.display = 'none'; } });
+  // ---- Controls ----------------------------------------------------------------------------------------
+  // A double tap (gameplay/defense-touch asks here first). True = the tap was ours, so no dive or jump on top
+  // of a hit. A quarterback in the pocket must be near, or two quick steering taps would put your man on the ground.
+  api.tap = function () {
+    if (!live()) return false;
+    if (charge || now() - last < K.K.cooldown) return true;
+    var b = lib.currentBall(), t = prey(b), p = D.selected;
+    if (!t || !p || num(b.gmlstate) === 2 && Math.hypot(num(t.x) - num(p.x), num(t.y) - num(p.y)) > 110) return false;
+    return press(null);
+  };
   root.addEventListener('keydown', function (e) {
-    if (e.repeat || !/^Key[FK]$/.test(String(e.code || '')) || /^(INPUT|TEXTAREA|SELECT)$/.test(String(e.target && e.target.tagName))) return;
+    if (e.repeat || e.code !== 'KeyE' || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(String(e.target && e.target.tagName))) return;
     try { if (press(null)) { e.preventDefault(); e.stopImmediatePropagation(); } } catch (_) {}
   }, true);
   var flicked = false;

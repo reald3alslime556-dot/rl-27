@@ -129,7 +129,8 @@
     var now = Date.now();
     if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60) {
       lastTap = null;
-      try { tryDive() || tryJump(); } catch (_) {}
+      // RL 27: on a touch screen the double tap is the hit stick (rl27-hits.js); a mouse still dives.
+      try { e.pointerType !== 'mouse' && root.RL27Hits && root.RL27Hits.tap() || tryDive() || tryJump(); } catch (_) {}
       return;
     }
     lastTap = {t: now, x: e.clientX, y: e.clientY};

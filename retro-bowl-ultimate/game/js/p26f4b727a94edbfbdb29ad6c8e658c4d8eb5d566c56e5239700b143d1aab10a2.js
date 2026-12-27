@@ -133,18 +133,20 @@
         if (i === "pad") return [
           ["RUN", "Left stick."],
           ["SWITCH", "A: take the next defender."],
+          ["HIT STICK", "Flick the right stick, or R1. A big hit can force a fumble; a miss leaves you on the ground."],
           ["DIVE", "X: dive at the ball carrier. A miss leaves you on the ground."],
           ["JUMP", "B: jump for the ball while it is in the air."],
         ];
         if (i === "keys") return [
           ["RUN", "WASD or the arrow keys."],
           ["JUMP", "SPACE or J while the ball is in the air."],
+          ["HIT STICK", "E near the ball carrier. A big hit can force a fumble; a miss leaves you on the ground."],
           ["DIVE", "Double click: dive at the ball carrier. A miss leaves you on the ground."],
           ["SWITCH", "Click SWITCH (bottom left) for the defender closest to the ball."],
         ];
         return [
           ["RUN", "Drag anywhere. He runs the way you drag."],
-          ["DIVE", "Double tap: dive at the ball carrier. A miss leaves you on the ground."],
+          ["HIT STICK", "Double tap near the ball carrier. A big hit can force a fumble; a miss leaves you on the ground. (Online it is a dive.)"],
           ["JUMP", "Double tap while the ball is in the air."],
           ["SWITCH", "Tap SWITCH (bottom left) for the defender closest to the ball. Tap again for the next one."],
         ];
