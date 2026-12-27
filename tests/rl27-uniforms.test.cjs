@@ -26,11 +26,20 @@ test('no team has more than 12 uniforms, and none are repeated', () => {
   }
   assert.equal(most, 12);
 });
-test('Ohio State and Oregon use only their official colors everywhere', () => {
+test('Ohio State and Oregon use only colors they wear', () => {
   const look = fs.readFileSync(path.join(path.dirname(file), 'lookup.csv'), 'utf8').split(/\r?\n/).map((l) => l.split('\t'));
   for (const [name, a, b] of [['Ohio State', 'ba0c2f', 'a7b1b7'], ['Oregon', '007030', 'fee11a']]) {
     const t = teams.find((x) => x.name === name), ok = new Set([a, b, 'ffffff', '000000']);
+    // Oregon wore its dark green plus silver, charcoal and gray pieces in 2026
+    if (name === 'Oregon') for (const c of ['154733', 'c8ccd0', '3b3f45', 'a2a9ad']) ok.add(c);
     for (const k of keys) if (parts.includes(k.split('_')[1]) && t[k]) assert.ok(ok.has(t[k].slice(1)), `${name} ${k} ${t[k]}`);
     const row = look.find((r) => r[1] === name); assert.deepEqual([row[5].toLowerCase(), row[8].toLowerCase()], [a, b]);
   }
+});
+
+test('alternates are written out by hand, never filled in by mixing pieces', () => {
+  const list = fs.readFileSync(path.join(__dirname, '../tools/college-uniforms.txt'), 'utf8');
+  assert.doesNotMatch(list + fs.readFileSync(path.join(__dirname, '../tools/build-college-uniforms.py'), 'utf8'), /alts=\d|def mix/);
+  const look = (n) => { const t = teams.find((x) => x.name === n); return ['home', 'away', ...Array.from({ length: 10 }, (_, i) => `alt${i + 1}`)].filter((k) => t[`${k}_helmet`]).length; };
+  assert.equal(look('Oregon'), 12); assert.equal(look('Tennessee'), 4);
 });

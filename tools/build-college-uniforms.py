@@ -75,26 +75,6 @@ def from_colors(a, b):
     return 'a/a/w,p=b', 'w/w/a,t=b,p=b', 'b/b/b,t=a,p=a;a/a/a,p=b', 'l:a=b l:w=a t:a=b'
 
 
-def mix(alts, home, away, wanted):
-    """More looks from the pieces a team already wears, the most natural first"""
-    look = lambda kit: kit.split(',')[0]
-    seen = {look(k) for k in [home, away] + alts}
-    pieces = [k.split('/') for k in seen if not set(k) & set('cdgsn')]
-    options = []
-    for h in sorted({p[0] for p in pieces}):
-        for j in sorted({p[1] for p in pieces}):
-            for p in sorted({p[2] for p in pieces}):
-                if '%s/%s/%s' % (h, j, p) in seen or len({h, j, p}) == 3:
-                    continue
-                score = 2 * (h == p) + 2 * (h == j) + (j == p) + (j != 'w') - 2 * ('k' in (h, p) and j != 'k')
-                options.append((-score, h + '/' + j + '/' + p))
-    for _, option in sorted(options):
-        if len(alts) >= wanted:
-            break
-        alts.append(option)
-    return alts
-
-
 PALETTES = {}
 
 
@@ -168,11 +148,9 @@ def build():
         if goldless(pal['b']) and len(colors) > 1:
             pal['g'] = pal['s'] = pal['b']  # the school has its own gray
         PALETTES[uid] = list(dict.fromkeys(colors[:2]))
-        wanted = int(team.pop('alts', 0))
         try:
             looks = {'home': make_kit(home, 'home', team, pal), 'away': make_kit(away, 'away', team, pal)}
             alts = [a for a in alts.split(';') if a]
-            alts = mix(alts, home, away, wanted)
             assert 1 <= len(alts) <= MAX_ALTS
             for i, alt in enumerate(alts, 1):
                 looks['alt%d' % i] = make_kit(alt, 'alt', team, pal)

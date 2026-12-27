@@ -3,89 +3,89 @@
 # A uniform is helmet/jersey/pants. Letters: a b c d above, w white, k black, g gray, s silver, n charcoal.
 # Extras after a comma: m= facemask, l= helmet logo, t= jersey trim, p= pants stripe, k= socks.
 # Colors are each school's official hex codes. The same codes also drive the scoreboard, field and crowd.
-# alts=10 fills the team up to 10 alternates (12 uniforms) by mixing its own helmets, jerseys and pants.
+# Teams with many alternates list only helmet/jersey/pants sets worn in the 2026 season (colorwaysports.com game logs).
 # Extras in the last column apply to every uniform of that team: m=, or m:<helmet>=<mask>, l:<helmet>=<logo>.
 32|Boston College|8A100B BC9B6A|b/a/b,k=w|b/w/b|b/a/a;b/w/w;b/w/a;b/a/w|m=a l:b=a
 33|Clemson|F56600 522D80|a/a/w,p=a,k=w|a/w/w|a/a/a;a/b/b;a/w/a;a/b/w|m=w l:a=w t:a=w t:b=a
-34|Duke|013088|w/a/w,k=a|a/w/w|k/k/k,l=a,t=a,p=a;a/a/a;w/w/w;w/a/a|m:w=a m:a=a alts=10
+34|Duke|013088|w/a/w,k=a|w/w/w|k/a/k;a/a/a;k/k/k;w/w/a|m:w=a m:a=a
 35|Florida State|782F40 CEB888|b/a/b,k=w|b/w/b|k/k/k,l=b,t=b,p=b;b/a/a;b/a/w;b/w/w|m=a l:b=a t:a=b
-36|Georgia Tech|B3A369 003057|a/a/w,t=b,l=w|a/w/a,t=a|a/w/w,t=a;a/b/a,t=a;a/g/g,t=a;w/w/w,l=a,t=a|m=w l:a=w alts=10
-37|Louisville|C9001F|w/a/w,k=w|w/w/a|k/k/k,l=a,t=c,p=c;k/a/k;a/a/a;w/w/w|m:w=k m:k=k m:a=a c=B3A369 alts=10
-38|Miami|005030 F47321|w/b/w,l=a,t=a,p=b,k=w|w/w/b,t=b|w/a/a,t=b,l=a;w/a/w,t=b;w/w/w,t=b;k/k/k,l=b,t=b,p=b|m=a l:w=b alts=10
+36|Georgia Tech|B3A369 003057|a/a/w,t=b,l=w|a/w/a,t=a|a/a/k,t=k,l=w;w/w/w,l=a,t=a;w/w/a,l=a,t=a;w/w/k,l=a,t=a;a/w/w,t=a|m=w l:a=w
+37|Louisville|C9001F|w/a/w,k=w|w/w/w|w/a/a;a/w/w;k/k/k,l=a,t=c,p=c;k/w/k,p=a;a/w/a;k/a/k,p=a;a/a/a;w/w/a|m:w=k m:k=k m:a=a c=B3A369
+38|Miami|005030 F47321|w/b/w,l=a,t=a,p=b,k=w|w/w/w,t=b|w/a/a,t=b,l=a;w/w/a,t=b,p=b|m=a l:w=b
 39|NC State|CC0000|w/a/w,k=w|a/w/a|k/k/k,l=a,t=a,p=a;a/a/a;a/a/w;w/w/w|m:w=a m:a=w m:k=k
 40|North Carolina|7BAFD4 13294B|a/a/w,k=w|w/w/w|b/b/b,l=a,t=a,p=a;a/a/a;w/w/a;w/a/w|m:a=w m:w=a m:b=b t:a=w
 41|Pitt|003594 FFB81C|b/a/b,k=a|b/w/b|b/a/a,p=b;n/n/n,l=b,t=b,p=b;b/w/a;b/w/w|m=a l:b=a t:a=b
 42|Syracuse|000E54 F76900|b/a/b,k=b|b/w/b,t=b|b/b/b,t=a;b/w/w,t=b;b/a/w;w/w/w,l=b,t=b|m=a l:b=a t:a=b
-43|Virginia|232D4B F84C1E|a/a/w,l=b,p=b,k=w|w/w/w|w/b/b,l=b,t=a,p=a;a/a/a,l=b;w/a/b,l=b;w/w/b|m:a=a m:w=a l:w=b t:a=b alts=10
-44|Virginia Tech|861F41 E87722|a/a/a,p=b|a/w/a|w/b/b,l=a,t=a,p=a;a/a/w,p=a;w/w/w;a/w/b|m:a=a m:w=a t:a=b l:a=w alts=10
-45|Wake Forest|000000 CEB888|a/a/b,l=b|a/w/a|b/a/a,p=b;b/w/w,t=b;b/b/a,t=a;a/a/a,p=b|m:a=a m:b=a l:a=b t:a=b alts=10
-51|SMU|0033A0 C8102E|w/a/w,t=b,l=b,p=b,k=w|w/w/w,t=b|k/k/k,l=b,t=b,p=b;w/b/w,t=a,l=b;w/w/c,t=c,l=c;a/a/a,l=b,p=b|m:w=b m:a=b m:k=k c=8DC8E8 l:w=b alts=10
+43|Virginia|232D4B F84C1E|w/b/w,t=a,p=a|w/w/w|w/b/b,t=a,p=a;a/a/a,l=b;a/a/w,l=b,p=b;w/w/a;w/a/w;w/a/a|m:a=a m:w=a l:w=b t:a=b
+44|Virginia Tech|861F41 E87722|w/a/w|w/w/w|w/b/b,l=a,t=a,p=a;a/w/a;w/w/a;a/w/w;a/a/w,p=a;a/a/a,p=b|m:a=a m:w=a t:a=b l:a=w
+45|Wake Forest|000000 CEB888|a/a/b,l=b|a/w/w|a/a/a,p=b;b/w/b;a/w/b;a/w/a;b/w/w;b/a/a,p=b|m:a=a m:b=a l:a=b t:a=b
+51|SMU|0033A0 C8102E|w/a/w,t=b,l=b,p=b,k=w|w/w/w,t=b|w/b/b,t=a,l=b,p=a;k/k/k,l=a,t=a,p=a|m:w=b m:a=b m:k=k l:w=b
 128|California|003262 FDB515|a/a/a,p=b|a/w/w|b/w/w,l=a;a/b/a;a/a/b;a/w/b|m:a=b m:b=a l:a=b t:a=b
 132|Stanford|8C1515|w/a/w,k=w|w/w/w|k/k/k,l=a,t=a,p=a;w/a/a;w/w/a|m:w=w m:k=k t:a=w
-46|Cincinnati|E00122|k/k/k,l=a,t=a,p=a|w/w/w|k/a/k,t=k,p=a;w/a/w;k/w/k,p=a;k/k/w|m:k=k m:w=a t:a=k alts=10
-48|Houston|C8102E|a/a/a,k=w|w/w/w|w/k/k,l=a,t=a,p=a;a/a/w;a/w/a;w/a/w|m:a=w m:w=a alts=10
-56|UCF|B7A369|a/k/k,l=k,t=a,p=a|a/w/w,l=k,t=k|k/k/a,l=a,t=a;w/k/w,l=a,t=a;a/k/a,l=k,t=a;n/n/n,l=c,t=c,p=c|m:a=k m:w=k m:k=k m:n=k c=69B3E7 alts=10
-57|Baylor|154734 FFB81C|a/a/a,p=b|w/w/w|a/b/b,t=a;c/a/w,l=a,t=b,p=b;c/n/n,l=a,t=b,p=b;a/a/w,p=b|m:a=a m:w=a m:c=a l:a=b t:a=b c=D9A33B alts=10
+46|Cincinnati|E00122|w/a/a|w/w/w|a/k/k,t=a,p=a;k/a/k,t=k,p=a;k/k/k,l=a,t=a,p=a;a/w/a;a/a/a;k/w/k,p=a;a/w/k,p=a|m:k=k m:w=a t:a=k
+48|Houston|C8102E|a/a/w,k=w|w/w/w|a/a/a;w/w/a;n/c/w,l=c,t=a,p=a;a/w/a;w/a/a;w/w/w,l=c,t=c,p=c;w/k/k,l=a,t=a,p=a|m:a=w m:w=a m:n=a c=69B3E7
+56|UCF|B7A369|a/k/k,l=k,t=a,p=a|w/w/w|k/k/k,l=a,t=a,p=a;a/k/w,l=k,t=a;w/w/a;a/w/w,l=k,t=k;a/w/k,l=k,t=a|m:a=k m:w=k m:k=k m:n=k
+57|Baylor|154734 FFB81C|a/a/w,p=b|w/w/a|a/w/a;a/b/b,t=a;c/a/w,l=a,t=b,p=b;a/a/a,p=b;a/a/b;w/w/w;c/k/k,l=a,t=b,p=b|m:a=a m:w=a m:c=a l:a=b t:a=b c=D9A33B
 58|Iowa State|C8102E F1BE48|a/a/w,p=b,k=w|a/w/a|k/k/k,l=a,t=a,p=a;a/a/b;a/a/a,p=b;a/w/w|m:a=w m:k=k l:a=b t:a=b
-59|Kansas|0051BA E8000D|a/a/a|w/w/w|k/k/k,l=a,t=a,p=a;b/b/b,l=w,t=a,p=a;a/a/w,p=a;w/w/a|m:a=a m:w=a m:k=k m:b=b t:a=b l:w=a alts=10
+59|Kansas|0051BA E8000D|a/a/a|w/w/w|a/a/w,p=a;w/b/b,t=a,p=a;w/b/a,t=a;k/k/k,l=a,t=a,p=a;w/a/a;a/w/a;a/a/b|m:a=a m:w=a m:k=k m:b=b t:a=b l:w=a
 60|Kansas State|512888 A7A7A7|b/a/b,k=w|b/w/b|w/w/w;a/a/a,l=w;b/a/a;w/a/w|m=a l:b=a t:a=w
-62|Oklahoma State|FE5C00|w/a/w,p=k,k=w|w/w/a,p=k|k/k/k,l=a,t=a,p=a;a/a/a,l=k,p=k;w/w/w,p=a;k/a/k,p=a|m:w=k m:k=k m:a=k l:w=a t:a=k alts=10
-63|TCU|4D1979|a/a/w,k=w|a/w/a|a/k/k,t=a,p=a;a/a/a;a/k/a,t=a;w/w/w|m:a=a m:w=a t:a=w l:a=w alts=10
-65|Texas Tech|CC0000|k/k/k,l=a,t=a,p=a|w/w/w|k/a/a,p=k;k/a/k,p=a;k/w/k,p=a;w/k/w,t=a|m:k=k m:w=a l:k=a t:a=k alts=10
-66|West Virginia|002855 EAAA00|a/a/b,k=a|a/w/a|b/b/b,l=a,t=a,p=a;a/a/a,p=b;w/w/w;a/w/b;n/n/n,l=b,t=b,p=b|m:a=b m:b=a m:w=a l:a=b t:a=b alts=10
+62|Oklahoma State|FE5C00|w/a/w,p=k,k=w|w/w/w,p=a|a/a/w,p=k;k/w/k,p=a;a/k/a,t=a,p=k;a/a/a,l=k,p=k;k/k/k,l=a,t=a,p=a;a/k/k,t=a,p=a;w/w/a,p=k|m:w=k m:k=k m:a=k l:w=a t:a=k
+63|TCU|4D1979|w/a/w,k=w|w/w/a|a/a/k;a/w/w;w/a/a;a/k/a,t=a;w/w/w;a/k/k,t=a,p=a;k/k/k,l=a,t=a,p=a;a/w/a|m:a=a m:w=a t:a=w l:a=w
+65|Texas Tech|CC0000|k/a/k,p=a|k/w/w|k/k/k,l=a,t=a,p=a;w/a/w;a/w/a;k/a/w;k/a/a,p=k;a/k/k,t=a,p=a;w/w/k,p=a;a/w/k,p=a;k/w/k,p=a|m:k=k m:w=a l:k=a t:a=k
+66|West Virginia|002855 EAAA00|a/a/b,k=a|w/w/w|a/w/b;a/b/a,t=a;w/w/a;k/k/k,l=b,t=b,p=b;a/w/a|m:a=b m:b=a m:w=a l:a=b t:a=b
 97|BYU|0047BA 002E5D|w/a/w,k=a|w/w/a|a/a/a;b/b/b;w/b/w,t=w,l=b,p=b;w/w/w;k/k/k,l=a,t=a,p=a|m:w=w m:a=a m:b=b
-126|Arizona|0C234B AB0520|w/a/a,t=b,p=b,l=b|w/w/a,t=b,p=b,l=b|b/b/b,l=w,t=a,p=a;w/a/w,t=b,l=b;a/a/a,l=b,p=b;w/w/w,t=b,l=b|m:w=a m:b=a m:a=b alts=10
-127|Arizona State|8C1D40 FFC627|b/a/b,k=b|w/w/w|a/k/k,l=b,t=b,p=b;b/a/a,p=b;b/w/b;a/a/a,l=b,p=b|m:b=a m:w=a m:a=a l:b=a t:a=b alts=10
-129|Colorado|000000 CFB87C|b/a/b,k=a|b/w/b|w/g/g,l=a,t=a,p=a;b/a/a,p=b;a/a/a,l=b,p=b;w/w/w,l=a,t=b|m:b=a m:w=w m:a=a l:b=a t:a=b alts=10
-135|Utah|BE0000|a/a/a|w/w/a|k/k/k,l=a,t=a,p=a;a/a/w;w/w/w;w/a/w|m:a=a m:w=a m:k=k t:a=w alts=10
-47|East Carolina|592A8A FDC82F|a/a/w,p=a,k=w|a/w/w|k/k/k,l=a,t=a,p=a;a/a/b;a/w/a;a/a/a,p=b|m:a=a m:k=k l:a=w t:a=b alts=10
-49|Memphis|003087 898D8D|w/a/w,k=a|w/w/w|b/b/b,l=a,t=a,p=a;a/a/a;a/w/a;k/k/k,l=a,t=a,p=a|m:w=a m:b=a m:a=a m:k=k l:a=b alts=10
+126|Arizona|0C234B AB0520|w/a/w,t=b,l=b|w/w/w,t=b,l=b|w/b/w,l=b,t=a;w/w/a,t=b,p=b,l=b;w/a/a,t=b,p=b,l=b;b/w/b,l=w,t=b,p=w;b/w/w,l=w,t=b,p=b|m:w=a m:b=a m:a=b
+127|Arizona State|8C1D40 FFC627|b/a/b,k=b|b/w/b|a/a/a,l=b,p=b;w/a/w;k/k/k,l=b,t=b,p=b;w/b/w;w/w/a;b/w/a;k/w/k,l=b,t=b,p=b|m:b=a m:w=a m:a=a l:b=a t:a=b
+129|Colorado|000000 CFB87C|b/a/b,k=a|w/w/w,l=a,t=b|a/a/a,l=b,p=b;a/a/w,p=b;a/b/a,t=a,p=b;a/g/g,t=a,p=a;a/g/a,t=a,p=b;a/w/a,t=b,p=b;b/a/a,p=b;w/b/w,l=a,t=a;w/a/b,l=a|m:b=a m:w=w m:a=a l:b=a t:a=b
+135|Utah|BE0000|a/a/a|w/w/w|w/a/a;k/k/k,l=a,t=a,p=a;k/w/w;k/w/k,p=a|m:a=a m:w=a m:k=k t:a=w
+47|East Carolina|592A8A FDC82F|a/a/w,p=a,k=w|w/w/w|a/a/a,p=b;w/w/a;a/a/b;a/w/a;w/w/b;w/a/b;k/k/k,l=a,t=a,p=a|m:a=a m:k=k l:a=w t:a=b
+49|Memphis|003087 898D8D|w/a/w,k=a|w/w/w|w/w/b;a/a/w;k/w/k,p=a;a/a/a;a/w/a;w/w/a|m:w=a m:b=a m:a=a m:k=k l:a=b
 50|Navy|00205B C5B783|b/a/b,k=w|b/w/a|b/a/a,p=b;b/w/b;a/a/a,l=b,p=b;w/w/w,l=a,t=b|m:b=a m:a=b m:w=a l:b=a t:a=b
-52|South Florida|006747 CFC493|b/a/b,k=w|w/w/a|k/k/k,l=a,t=a,p=a;b/a/a,p=b;b/b/b,t=a;w/w/w,l=b|m:b=b m:w=b m:k=k l:b=a t:a=b alts=10
+52|South Florida|006747 CFC493|w/a/w,k=w|w/w/w,l=a|w/a/a,p=b;w/w/a;w/w/b;b/a/b|m:b=b m:w=b m:k=k l:b=a t:a=b
 53|Temple|9D2235|a/a/a|w/w/w|k/k/k,l=a,t=a,p=a;a/a/w;a/w/a;w/a/w|m:a=w m:w=a m:k=k
-54|Tulane|006548 71C5E8|w/a/w,k=a|a/w/a,t=b,l=b|w/b/w,t=a,l=b,p=b;c/c/w,l=d,t=d,p=d;a/a/a,l=b,p=b;w/w/w,t=b|m:w=a m:a=a m:c=c c=009A44 d=FFC72C t:a=b l:w=a alts=10
+54|Tulane|006548 71C5E8|a/a/w,k=a|w/w/a,t=b|c/c/w,l=d,t=d,p=d;w/w/b,t=a;b/b/b,l=a,t=a,p=a;a/w/w,t=b;b/b/w,l=a,t=a;w/a/w|m:w=a m:a=a m:c=c c=009A44 d=FFC72C t:a=b l:w=a
 55|Tulsa|002D72 C5B783|b/a/b,k=w|b/w/b|b/a/a,p=b;b/w/a;c/c/c,l=b,t=b,p=b;b/a/w|m=a c=C8102E l:b=a t:a=b
 81|Charlotte|005035 A49665|w/a/w,k=w|w/w/w|a/a/a;k/k/k,l=a,t=a,p=a;w/a/b;w/w/a|m:w=a m:a=w m:k=k
 83|Florida Atlantic|003366 CC0000|b/b/b,t=a,p=a|a/w/w,l=b|a/a/a,l=b,p=b;w/w/w,t=b,l=b;a/a/w,l=b;w/b/w,t=a,l=b|m:b=b m:a=a m:w=a t:a=b
-87|North Texas|00853E|a/a/w,k=w|a/w/w|k/k/k,l=a,t=a,p=a;a/a/a;w/w/a;w/w/w|m:a=a m:w=a m:k=k alts=10
+87|North Texas|00853E|a/a/a|a/w/a|w/a/w;w/w/w;w/a/a;a/w/w;k/a/w|m:a=a m:w=a m:k=k
 89|Rice|00205B A2AAAD|a/a/a,p=b|a/w/w|a/b/a,t=a,p=b;a/a/w;a/w/a;w/w/w|m:a=a m:w=a t:a=b
 91|UAB|1A5632 FDB913|a/a/a,p=b,k=w|w/w/w|w/k/k,l=a,t=c,p=c;a/a/b;w/a/w;w/w/a|m:a=b m:w=a c=78BE20 l:a=b t:a=b
-93|UTSA|0C2340 F15A22|a/a/b,k=a|w/w/w,t=b|a/b/a,t=a,p=b;a/a/a,p=b;w/a/w,t=b,l=b;w/w/b,l=b|m:a=a m:w=a l:a=b t:a=b alts=10
+93|UTSA|0C2340 F15A22|a/a/a,p=b|w/w/w,t=b|w/w/a,l=b;a/w/w;s/k/k,l=a,t=b,p=b;w/a/a,l=b,p=b;a/w/a|m:a=a m:w=a l:a=b t:a=b
 96|Army|000000 D3BC8D|b/a/b,k=a|b/w/b|b/g/g,t=a,p=a;a/a/a,l=b,p=b;a/w/a,p=b;b/a/a,p=b|m=a l:b=a t:a=b
 61|Oklahoma|841617 FDF9D8|a/a/w,k=a|a/w/w|a/a/a;a/w/a;n/n/n,l=a,t=a,p=a|m:a=w m:n=k l:a=w t:a=w
 64|Texas|BF5700|w/a/w,k=w|w/w/w|a/a/w,l=w;w/a/a|m:w=w m:a=w
 138|Alabama|9E1B32|a/a/w,k=w|a/w/w|w/a/w,l=a|m=g l:a=w t:a=w
 139|Arkansas|9D2235|a/a/w,k=w|a/w/w|w/w/w;a/a/a;n/n/n,l=a,t=a,p=a;a/w/a|m:a=w m:w=a m:n=a
 140|Auburn|0C2340 E87722|w/a/w,t=b,p=b,k=a|w/w/w,p=b|w/b/w,t=a,p=a;w/w/a,p=b|m=a l:w=b
-141|Florida|0021A5 FA4616|b/a/w,l=a,t=b,p=b,k=w|b/w/a,l=a,t=b,p=b|k/k/k,l=b,t=b,p=b;a/w/w,l=b,t=b,p=b;a/a/a,l=b,p=b;b/b/w,l=a,t=a,p=a;b/w/w,l=a,t=b,p=b;b/a/a,l=a,p=b|m:b=w m:a=w m:k=k alts=10
+141|Florida|0021A5 FA4616|b/a/w,l=a,t=b,p=b,k=w|b/w/w,l=a,t=b,p=b|a/b/w,l=b,t=a,p=b;b/w/b,l=a,t=a,p=a;b/w/a,l=a,t=b,p=b;a/w/w,l=b,t=b,p=b;a/w/a,l=b,t=b,p=b;a/a/a,l=b,p=b|m:b=w m:a=w m:k=k
 142|Georgia|BA0C2F A7A8AA|a/a/b,k=w|a/w/b,t=a|a/k/b,t=a;w/w/w,l=a,t=a;a/a/w;a/w/a,p=w|m=g l:a=k t:a=k
-143|Kentucky|0033A0|a/a/w,k=a|w/w/w|a/g/g,t=a,p=a;a/a/a;k/k/k,l=a,t=a,p=a;a/w/a|m:a=a m:w=a m:k=k alts=10
+143|Kentucky|0033A0|w/a/w,k=a|w/w/w|a/a/w;w/a/a;s/w/w,l=a;k/w/k,p=a;a/g/g,t=a,p=a;k/k/k,l=a,t=a,p=a;a/w/a;a/a/a|m:a=a m:w=a m:k=k
 144|LSU|461D7C FDD023|b/a/b,k=a|b/w/b|b/w/w,t=a;w/w/w,l=a,t=b;b/b/w,t=a;a/a/a,l=b,p=b|m:b=a m:w=a m:a=a l:b=a t:a=b
-145|Mississippi State|5D1725|a/a/w,k=w|w/w/w|k/k/k,l=a,t=a,p=a;a/w/a;a/a/a;g/g/g,l=a,t=a,p=a|m:a=a m:w=a m:k=k m:g=a alts=10
-146|Missouri|000000 F1B82D|a/a/b,k=a|b/w/b|a/b/a,p=b;a/a/a,p=b;a/a/w,p=b;w/w/w,l=b,t=b,p=b|m:a=a m:b=a m:w=a l:a=b t:a=b alts=10
-147|Ole Miss|14213D CE1126|c/c/w,l=b,t=b,p=b,k=w|c/w/w,l=b,t=c,p=c|a/a/g,l=b,t=b,p=b;a/b/g,l=b,t=a,p=b;a/w/g,l=b,t=b,p=b;w/w/w,l=a,t=b;a/a/w,l=b,t=b,p=b|m:c=w m:a=a m:w=a c=8BB8E8 alts=10
-148|South Carolina|73000A|w/a/w,t=k,p=k,k=w|w/w/w,p=k|k/k/k,l=a,t=a,p=a;k/a/k,l=a,t=k,p=a;a/a/a,l=k,p=k;k/w/k,l=a,t=a,p=a|m:w=a m:k=k m:a=k alts=10
-149|Tennessee|FF8200 58595B|w/a/w,k=w|w/w/w|k/k/k,l=a,t=a,p=a;b/b/c,l=a,t=a,p=a;w/a/a;w/w/a;a/w/w,l=w|m:w=w m:k=k m:b=b m:a=w c=F2E6C8 t:a=w alts=10
+145|Mississippi State|5D1725|a/a/w,k=w|w/w/w|a/w/w;k/k/k,l=a,t=a,p=a;a/a/g,p=a;w/a/w|m:a=a m:w=a m:k=k m:g=a
+146|Missouri|000000 F1B82D|a/a/b,k=a|w/w/w,l=b,t=b,p=b|a/a/a,p=b;a/a/w,p=b;b/w/b|m:a=a m:b=a m:w=a l:a=b t:a=b
+147|Ole Miss|14213D CE1126|a/a/g,l=b,t=b,p=b,k=w|c/w/w,l=b,t=c,p=c|a/b/g,l=b,t=a,p=b;c/c/w,l=b,t=b,p=b;w/w/w,l=c,t=c,p=c;g/b/g,l=b,t=a,p=b;g/a/g,l=b,t=b,p=b;c/b/g,l=b,t=a,p=b|m:c=w m:a=a m:w=a c=8BB8E8
+148|South Carolina|73000A|w/a/w,t=k,p=k,k=w|w/w/w,p=k|k/k/w,l=a,t=a;a/a/a,l=k,p=k;w/k/k,t=a,p=a;a/a/w,l=k,p=k;k/k/k,l=a,t=a,p=a;k/w/w,l=a;k/k/a,l=a,t=a,p=k|m:w=a m:k=k m:a=k
+149|Tennessee|FF8200 58595B|w/a/w,k=w|w/w/w|b/b/c,l=a,t=a,p=a;k/k/k,l=a,t=a,p=a|m:w=w m:k=k m:b=b m:a=w c=F2E6C8 t:a=w
 150|Texas A&M|500000|a/a/w,k=w|w/w/w|k/k/k,l=a,t=a,p=a;a/a/a;a/w/a;a/w/w;c/c/a,l=a,t=n,p=n|m:a=a m:w=a m:k=k m:c=k c=6B6B47
-151|Vanderbilt|000000 CFAE70|b/a/b,k=a|b/w/a,p=b|b/b/b,t=a;w/a/w,l=b,p=b;a/a/a,l=b,p=b;w/w/w,l=b,t=b,p=b|m:b=a m:w=a m:a=a l:b=a t:a=b alts=10
-67|Illinois|13294B FF5F05|b/a/b,k=w|b/w/w,t=b|b/b/b,l=a,t=a,p=a;a/a/a,l=b,p=b;b/b/w,t=a,p=a;w/w/w,l=b,t=b|m:b=a m:a=b m:w=a l:b=a t:a=b alts=10
+151|Vanderbilt|000000 CFAE70|a/a/w,k=a,p=b|w/w/w,l=b,t=b,p=b|w/a/w,l=b,p=b;w/b/w,l=a,t=a,p=a;b/w/w;w/w/a,l=b,t=b,p=b;a/a/a,l=b,p=b;b/w/b;a/w/w,p=a;a/a/b|m:b=a m:w=a m:a=a l:b=a t:a=b
+67|Illinois|13294B FF5F05|b/a/b,k=w|b/w/b,t=b|a/a/a,l=b,p=b;a/w/a,t=b,p=b;b/b/b,l=a,t=a,p=a|m:b=a m:a=b m:w=a l:b=a t:a=b
 68|Indiana|990000 EDEBEB|a/a/w,k=w|a/w/w|a/w/a;a/a/a;k/k/k,l=a,t=a,p=a;w/w/w|m:a=w m:k=k m:w=a l:a=w t:a=w
 69|Iowa|000000 FFCD00|a/a/b,k=a|a/w/b|a/b/a,p=b;a/a/a,p=b;w/w/w,l=a,t=a|m:a=a m:w=a l:a=b t:a=b
-70|Maryland|E21833 FFD200|a/a/w,p=k,k=w|a/w/a|k/k/k,l=a,t=b,p=b;a/a/a,p=k;w/w/w,t=a,p=b;b/b/b,l=k,t=k,p=k|m:a=k m:w=a m:k=k m:b=k t:a=k alts=10
+70|Maryland|E21833 FFD200|a/a/w,p=k,k=w|a/w/a|a/a/a,p=k;a/k/k,t=a,p=a|m:a=k m:w=a m:k=k m:b=k t:a=k
 71|Michigan|00274C FFCB05|a/a/b,p=b,k=w|a/w/b,p=b|a/b/b,t=a,p=b;a/a/a,p=b;a/w/w;a/w/a,p=b|m=a l:a=b t:a=b
 72|Michigan St|18453B|a/a/w,k=w|w/w/w|k/k/k,l=a,t=a,p=a;a/a/a;a/w/a;w/a/w|m:a=a m:w=a m:k=k
-73|Minnesota|7A0019 FFCC33|a/a/b,k=a|a/w/b|a/b/b,t=a;b/a/b,l=a;a/a/a,p=b;w/w/w;k/k/k,l=b,t=a,p=a|m:a=b m:b=a m:w=a m:k=k l:a=b t:a=b alts=10
+73|Minnesota|7A0019 FFCC33|a/a/b,k=a|a/w/w|a/b/a,t=a;b/a/a,l=a,p=b;a/k/k,t=b,p=b|m:a=b m:b=a m:w=a m:k=k l:a=b t:a=b
 74|Nebraska|D00000|w/a/w,k=w|w/w/a|k/k/k,l=a,t=a,p=a;w/a/a;w/w/w|m:w=g m:k=k
 75|Northwestern|4E2A84|a/a/w,t=k,p=k,k=a|w/w/a,p=k|k/k/k,l=a,t=a,p=a;c/c/c,l=d,t=d,p=d;a/a/a,t=k,p=k;a/a/k,t=k|m:a=a m:w=a m:k=k m:c=k c=4E2A84 d=B79B5B
 76|Ohio State|BA0C2F A7B1B7|b/a/b,t=k,p=a,k=a|b/w/b,p=a|b/a/a,t=k,p=b;b/k/k,t=a,p=a;b/w/w;b/b/b,t=a,p=a|m=b l:b=a
 77|Penn State|041E42|w/a/w,k=w|w/w/w|w/a/w,t=w,l=a,p=a,m=g;w/w/a|m=a t:a=a
-78|Purdue|000000 CFB991|b/a/b,k=a|a/w/a|a/a/a,p=b;b/a/a,p=b;b/b/a,t=a;b/w/b;w/w/w,l=b,t=b|m:b=a m:a=a m:w=a l:b=a l:a=b t:a=b alts=10
-79|Rutgers|CC0033|a/a/w,k=w|a/w/a|k/k/k,l=a,t=a,p=a;a/a/a;w/w/w|m:a=w m:k=k m:w=a t:a=k alts=10
+78|Purdue|000000 CFB991|b/a/b,k=a|a/w/w|a/a/w,p=b;a/a/a,p=b;b/w/b|m:b=a m:a=a m:w=a l:b=a l:a=b t:a=b
+79|Rutgers|CC0033|a/a/w,k=w|w/w/w|w/a/a;k/k/k,l=a,t=a,p=a;a/w/a;a/w/w;w/a/w;k/w/k,p=a|m:a=w m:k=k m:w=a t:a=k
 80|Wisconsin|C5050C|w/a/w,k=w|w/w/w|w/w/a;c/a/a,l=w,t=s,p=s;w/a/a|m:w=g m:c=g c=C5050C
-130|Oregon|007030 FEE11A|a/a/a,l=b,p=b|w/w/w,l=a|b/b/b,l=a,t=a,p=a;k/k/k,l=b,t=b,p=b;a/a/b,l=b,p=a;a/b/a,l=b,t=a,p=b;w/a/w,l=a,p=a;b/a/b,l=a,p=a;a/w/a,l=b,t=a,p=b;b/w/b,l=a,t=a,p=a;w/b/w,l=a,t=a,p=a;k/w/k,l=b,t=a,p=b|m:a=a m:w=a m:b=a m:k=k t:a=b
+130|Oregon|007030 FEE11A|a/a/a,l=b,p=b|b/w/w,l=a,t=a,p=a|b/a/b,l=a,p=a;a/w/w,l=b,t=a,p=a;s/w/w,l=a,t=a,p=a;c/c/c,l=b,t=b,p=b;a/k/a,l=b,t=a,p=b;k/k/w,l=w,t=b;n/w/k,l=b,t=a,p=b;k/k/g,l=b,t=b,p=k;b/w/b,l=a,t=a,p=a;s/a/a,l=a,t=b,p=b|m:a=a m:w=a m:b=a m:k=k t:a=b m:s=a m:c=c m:n=n c=154733
 133|UCLA|2774AE F2A900|b/a/b,k=b|b/w/b|b/a/w,t=b;w/w/w,l=a,t=a;c/c/c,l=b,t=b,p=b|m:b=w m:w=a m:c=c c=0B2A4A l:b=a t:a=b
 134|USC|990000 FFC72C|a/a/b,k=k|a/w/b|a/a/a,p=b|m=g l:a=b t:a=b
-136|Washington|4B2E83 B7A57A|b/a/a,p=b,k=w|b/w/w|a/a/b,l=b;b/a/b;k/k/k,l=a,t=a,p=a,m=k;a/a/a,l=b,p=b;w/w/w,l=a|m:b=b m:a=a m:w=a l:b=a t:a=b alts=10
+136|Washington|4B2E83 B7A57A|b/a/b,k=w|b/w/w|b/a/w;k/k/k,l=b,t=b,p=b,m=k;b/a/a,p=b;b/w/a|m:b=b m:a=a m:w=a l:b=a t:a=b
 82|FIU|081E3F B6862C|a/a/a,p=b|w/w/w|c/a/c,l=a,t=d,p=a;a/a/b;a/w/a,l=b;w/a/w,t=b|m:a=a m:w=a m:c=a c=00B5E2 d=F8485E l:a=b t:a=b
 86|Middle Tennessee|0066CC|w/a/w,k=a|w/w/a|k/k/k,l=a,t=a,p=a;a/a/a;w/w/w;a/a/w|m:w=a m:a=w m:k=k
 94|Western Kentucky|B01E24|s/a/k,l=a,p=w,k=k|s/w/a,l=a|k/k/k,l=a,t=a,p=a;k/w/a,l=a;a/a/a;w/w/w|m:s=k m:k=k m:a=w m:w=a
@@ -100,24 +100,24 @@
 85|Marshall|00B140|w/a/w,k=w|w/w/w|k/k/k,l=a,t=a,p=a;w/a/a;c/w/w,l=w;a/a/a|m:w=a m:k=k m:c=c m:a=w c=00843D
 88|Old Dominion|003767 95999C|w/a/a,p=c,k=w|w/w/a|a/a/a;w/c/w,t=a,l=a,p=c;w/w/w;b/a/b,l=a|m:w=a m:a=a m:b=a c=92C1E9 t:a=c
 90|Southern Miss|000000 FFAB00|a/a/b,k=a|a/w/a,p=b|a/b/b,t=a;a/a/a,p=b;a/w/b;w/w/w,l=b,t=b|m:a=b m:w=a l:a=b t:a=b
-152|App State|000000 FFCC00|a/a/a,p=b|a/w/a,p=b|a/b/b,t=a;a/a/b;w/w/w,l=a,t=b;a/w/b|m:a=a m:w=a l:a=w t:a=b alts=10
+152|App State|000000 FFCC00|a/a/a,p=b|w/w/w,l=a,t=b|a/w/a,p=b;a/a/b;a/a/w,p=b;w/a/w,l=a|m:a=a m:w=a l:a=w t:a=b
 153|Arkansas State|CC092F|k/k/k,l=a,t=a,p=a|w/w/w|k/a/a,l=a,t=k,p=k;k/a/k,t=k,p=a;k/w/k,p=a;w/a/w|m:k=k m:w=a t:a=k
-154|Coastal Carolina|006F71 A27752|k/k/k,l=a,t=a,p=a|a/w/a|a/a/a;w/a/w;k/a/k,t=k,p=a;w/w/w|m:k=k m:a=k m:w=a t:a=b l:a=w alts=10
+154|Coastal Carolina|006F71 A27752|a/a/a|w/w/w|a/w/a;w/a/w;k/w/k,p=a;k/k/k,l=a,t=a,p=a|m:k=k m:a=k m:w=a t:a=b l:a=w
 155|Georgia Southern|041E42 A99260|a/a/w,k=w|a/w/a|a/a/a;a/w/w;a/a/b;w/w/w|m=g l:a=w t:a=w
 156|Georgia State|0039A6 CC0000|a/a/a,p=b|w/w/w|k/k/k,l=a,t=a,p=a;a/a/w;a/w/a;w/a/w|m:a=a m:w=a m:k=k t:a=b
 157|Louisiana|CE181E|a/a/a|w/w/w|k/k/k,l=a,t=a,p=a;a/w/a;w/a/w;a/a/w|m:a=w m:w=a m:k=k t:a=k
 158|UL Monroe|840029 FDB913|a/a/b,k=w|a/w/w|k/k/k,l=b,t=a,p=a;a/a/a,p=b;a/w/a;w/w/w|m:a=b m:k=k m:w=a l:a=b t:a=b
 159|South Alabama|00205B BF0D3E|w/a/w,t=b,l=a,p=b,k=w|w/w/w,t=b,p=b|a/a/a,p=b;w/b/w,t=a,l=b;a/b/a,t=a,l=b,p=b;a/w/a,p=b|m:w=a m:a=a t:a=b
 161|Troy|8A2432 B3B5B8|w/a/w,k=w|a/w/a|k/k/w,l=a,t=a;a/a/a;w/w/w;k/k/k,l=a,t=a,p=a|m:w=a m:a=w m:k=k
-162|James Madison|450084 B3A369|w/a/w,k=w|w/w/a|b/k/k,l=a,t=a,p=b;a/a/a,l=b,p=b;a/a/b,l=b;b/a/b,l=a|m:w=a m:a=a m:b=a t:a=b l:w=a alts=10
+162|James Madison|450084 B3A369|b/a/w,l=a,k=w|w/w/w|b/k/k,l=a,t=a,p=b;b/w/b,l=a;b/a/b,l=a;b/w/a,l=a;b/w/w,l=a;b/a/a,l=a,p=b;w/a/w|m:w=a m:a=a m:b=a t:a=b l:w=a
 92|UTEP|041E42 FF8200|b/b/b,l=a,t=a,p=a,k=w|w/w/w,l=b,t=b|b/a/a,l=a,p=b;a/a/b,l=b;a/w/b,l=b,t=b;c/b/w,l=b,t=c,p=c|m:b=a m:w=b m:a=b m:c=w c=6CACE4 t:a=b
 110|Northern Illinois|BA0C2F|k/k/w,l=a,t=a,p=a,k=w|k/w/k,l=a,p=a|k/a/a,l=a,t=k,p=k;k/k/k,l=a,t=a,p=a;w/w/w;k/a/k,t=k,p=a|m:k=k m:w=a
 114|Air Force|003087 8A8D8F|w/a/w,k=w|a/w/w|s/k/k,l=a,t=s,p=s;w/a/a;w/w/a;w/w/w;g/g/g,l=a,t=a,p=a|m:w=a m:a=w m:s=k m:g=a t:a=w
-118|Hawaii|024731|k/k/k,l=a,t=a,p=a|w/w/k,p=a|a/a/a;w/a/w;a/a/w,l=c,t=c,p=c;w/w/w|m:k=k m:w=k m:a=w c=FFB81C alts=10
+118|Hawaii|024731|k/k/k,l=a,t=a,p=a|w/w/w|w/w/k,p=a|m:k=k m:w=k m:a=w c=FFB81C
 119|Nevada|003366 A2AAAD|b/a/b,k=w|b/w/a|a/a/a;b/b/b,l=a,t=a,p=a;w/w/w;a/a/b|m:b=a m:a=a m:w=a l:b=a t:a=b
 120|New Mexico|BA0C2F A7A8AA|b/a/b,k=a|a/w/a|c/c/c,l=b,t=a,p=a;a/a/a;w/w/w;b/b/b,l=a,t=a,p=a|m:b=a m:a=b m:c=c m:w=a c=007A86 l:b=a t:a=b
 122|San Jose State|0055A2 E5A823|a/a/b,k=w|w/w/a|b/b/b,l=a,t=a,p=a;a/a/a,p=b;k/k/k,l=a,t=b,p=b;w/a/w,t=b|m:a=b m:w=a m:b=a m:k=k l:a=b t:a=b
-123|UNLV|CF0A2C CAC8C8|b/a/b,k=w|a/w/a|b/b/b,l=a,t=a,p=a;w/g/w,t=a;a/a/a;k/k/k,l=a,t=a,p=a|m:b=a m:a=a m:w=a m:k=k l:b=a t:a=b alts=10
+123|UNLV|CF0A2C CAC8C8|b/a/b,k=w|b/w/b|a/a/w;b/w/w;a/w/a;a/a/b;w/a/a;w/a/w;a/k/k,t=a,p=a|m:b=a m:a=a m:w=a m:k=k l:b=a t:a=b
 125|Wyoming|492F24 FFC425|w/a/b,k=w|w/w/b,l=a|w/b/a,t=a,p=b;w/a/a,p=b;w/a/w,t=b;a/a/b,l=b|m:w=a m:a=b t:a=b
 217|North Dakota State|0A5640 FFC72A|b/a/b,k=w|b/w/b|a/a/a,l=b,p=b;a/b/a,l=b,p=b;a/w/w,l=b,t=b,p=b;b/w/a,p=b;b/a/a,p=b|m:b=a m:a=a l:b=a t:a=b
 99|Notre Dame|0C2340 C99700|b/a/b,l=b,k=a|b/w/b,l=b|b/c/w,l=b,t=b,p=c;b/a/a,l=a,t=b,p=b;b/w/w,l=b;b/c/b,l=b,t=b|m=g c=00843D t:a=b
@@ -135,14 +135,14 @@
 112|Toledo|0B2240 FFCD00|a/a/b,k=a|a/w/a,p=b|b/b/a,t=a,p=b;n/n/n,l=b,t=b,p=b;a/a/a,p=b;w/w/w,t=b|m:a=a m:b=b m:n=b m:w=a l:a=b t:a=b
 113|Western Michigan|532E1F F1C500|w/a/a,p=b,k=w|w/w/w|w/b/b,t=a;k/k/k,l=b,t=a,p=a;k/w/k,l=b,t=a,p=b;a/a/b,l=b|m:w=a m:k=k m:a=b t:a=b
 178|Sacramento State|043927 C4B581|a/a/w,p=n,k=w|a/w/w|a/a/a;b/a/b;k/k/k,l=b,t=a,p=a;w/w/w|m:a=a m:b=a m:w=a m:k=k l:a=b t:a=b
-115|Boise State|0033A0 D64309|a/a/a,l=b,p=b|a/w/b,l=b,p=a|b/b/b,l=a,t=a,p=a;k/k/k,l=a,t=b,p=b;w/w/w,l=b,t=a;a/a/w,l=b,p=b;a/a/b,l=b|m:a=a m:b=a m:k=k m:w=a t:a=b alts=10
+115|Boise State|0033A0 D64309|a/a/a,l=b,p=b|a/w/a,l=b,p=b|w/a/w,l=b,p=b;a/w/w,l=b;w/w/w,l=b,t=a;w/w/a,l=b;k/k/k,l=a,t=b,p=b;b/a/b,l=a,p=a|m:a=a m:b=a m:k=k m:w=a t:a=b
 116|Colorado State|1E4D2B C8C372|a/a/b,k=a|a/w/b|a/c/a,l=b,t=a,m=c;a/a/a,p=b;a/a/w;w/w/w,l=a|m:a=b m:w=a c=D9782D l:a=b t:a=b
 117|Fresno State|C41230 13284C|a/a/a,p=b|w/w/w|w/a/w,t=b;w/b/b,t=a,p=a;k/k/k,l=a,t=a,p=a;a/a/w,p=b|m:a=w m:w=a m:k=k t:a=b
 121|San Diego State|A6192E|k/k/k,l=a,t=a,p=a|k/w/k,l=a,p=a|a/k/k,l=k,t=a,p=a;a/a/a,l=k,p=k;w/w/w;k/a/k,l=a,p=a|m:k=k m:a=k m:w=a t:a=k
 124|Utah State|0F2439 8A8D8F|a/a/a|w/w/w|w/k/k,l=a,t=a,p=a;a/a/w;w/a/a;b/b/b,l=a,t=a,p=a|m:a=a m:w=a m:b=a
-131|Oregon State|D73F09|k/k/k,l=a,t=a,p=a|w/w/w|k/a/a,l=a,t=k,p=k;k/a/k,l=a,t=k,p=a;k/w/k,l=a,p=a;a/a/w,l=k,p=k|m:k=k m:w=k m:a=k l:w=a alts=10
-137|Washington State|A60F2D 5E6A71|c/a/c,k=a|a/w/a|b/b/b,l=a,t=a,p=a;a/a/a;w/w/w;a/a/w|m:c=a m:a=c m:b=b m:w=a c=A7A9AC l:c=a t:a=c l:a=w alts=10
-160|Texas State|501214 AC9155|b/a/b,k=a|b/w/w|b/k/k,l=a,t=b,p=b;a/a/a,l=b,p=b;w/a/w;b/w/b|m:b=a m:a=b m:w=a l:b=a t:a=b alts=10
+131|Oregon State|D73F09|a/a/a,l=k,p=k|w/w/w|w/k/k,t=a,p=a;w/w/k,p=a;a/w/a,l=k,p=k;k/k/k,l=a,t=a,p=a;w/k/w,t=a|m:k=k m:w=k m:a=k l:w=a
+137|Washington State|A60F2D 5E6A71|c/a/c,k=a|a/w/a|w/w/w;w/a/a;c/c/c,t=a,p=a;w/w/c,p=a;c/w/c,p=a;a/a/a;w/w/a|m:c=a m:a=c m:b=b m:w=a c=A7A9AC l:c=a t:a=c l:a=w
+160|Texas State|501214 AC9155|b/a/b,k=a|w/w/w|b/a/a,p=b;w/w/a;w/a/w;b/w/w;k/k/k,l=b,t=b,p=b|m:b=a m:a=b m:w=a l:b=a t:a=b
 # Championship Subdivision
 163|Austin Peay|C41E3A|a/a/w|w/w/w|k/k/k;a/a/a|
 164|Central Arkansas|582C83 7C878E|b/a/b|w/w/a|a/a/a;k/k/k|
