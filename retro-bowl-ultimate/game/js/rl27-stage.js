@@ -142,6 +142,23 @@
     g.beginPath(); g.moveTo(-17, -15); g.quadraticCurveTo(-4, -28, -5, -58); g.lineTo(5, -58); g.quadraticCurveTo(4, -28, 17, -15); g.closePath(); g.fill();
     g.save(); g.translate(0, -74); g.rotate(-0.42); g.beginPath(); g.moveTo(-27, 0); g.quadraticCurveTo(0, -29, 27, 0); g.quadraticCurveTo(0, 29, -27, 0); g.closePath(); g.fill(); g.strokeStyle = a[2]; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-9, -5); g.lineTo(9, -5); [-6, -2, 2, 6].forEach(function (n) { g.moveTo(n, -8); g.lineTo(n, -2); }); g.stroke(); g.restore(); g.restore();
   }
+  // The trophy that was really won. t: {kind, name}. The game's own pictures come first (conference, national, Heisman);
+  // a picture you put in html5game/trophies wins: rose-bowl.png, nfl.png, hs.png, iron-bowl-trophy.png (small letters, dashes). A bowl gets a gold stand with that bowl's picture. Else: the RL 27 trophy.
+  var CUPS = [['conf', /^(atlantic coast|acc)\b/, 'acc'], ['conf', /^big 12\b/, 'big12'], ['conf', /^big ten\b/, 'big10'], ['conf', /^sun belt\b/, 'sunbelt'], ['conf', /^pac-?\s?12\b/, 'pac12'], ['conf', /^(southeastern|sec)\b/, 'sec'], ['conf', /^mountain west\b/, 'mw'], ['conf', /^(conference usa|c-?usa)\b/, 'cusa'], ['conf', /^(mid-american|mac)\b/, 'mac'], ['conf', /^american\b/, 'american'], ['nat', /^(?!.*(fcs|division|d2|naia))/, 'ncaa'], ['heis', /./, 'heisman']], cups = {};
+  function cupFile(t) {
+    var n = String(t && t.name || '').toLowerCase().trim(), k = t && t.kind, hit = CUPS.filter(function (c) { return c[0] === k && c[1].test(n); })[0]; return hit ? hit[2] : '';
+  }
+  // The names your own file could have for this trophy.
+  function ownCups(t) { var B = root.RL27Bowls, sl = B && B.slug, k = t && t.kind, r = k === 'bowl' && bowlFor(t.name), n = sl ? sl(t && t.name).replace(/^the-/, '') : ''; return (k === 'bowl' && r ? [sl(r.w.join(' '))] : k === 'nfl' || k === 'hs' ? [k] : k === 'rivalry' ? [n, n.replace(/-trophy$/, '')] : k === 'nat' && !cupFile(t) ? ['fcs-championship'] : k === 'nat' ? ['national-championship'] : []).filter(Boolean); }
+  function cup(name) { if (!cups[name]) { cups[name] = new root.Image(); cups[name].src = 'html5game/trophies/' + encodeURIComponent(name) + '.png'; } return cups[name]; }
+  function bowlFor(name) { var B = root.RL27Bowls, n = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), f; if (!B) return null; f = Object.keys(B.fields).filter(function (k) { var w = B.fields[k].w.join('').replace(/[^A-Z0-9]/g, ''); return /BOWL$/.test(w) && n.indexOf(w) >= 0; })[0]; return f ? B.fields[f] : null; }
+  function prize(t, x, y, h) { // base at x, y
+    var f = cupFile(t), im = ownCups(t).map(cup).filter(function (q) { return q.complete && q.naturalWidth; })[0] || f && cup(f); if (im && im.complete && im.naturalWidth) { var w = h * im.naturalWidth / im.naturalHeight; g.save(); g.imageSmoothingEnabled = h < im.naturalHeight; g.drawImage(im, x - w / 2, y - h, w, h); g.restore(); return; }
+    var r = t && t.kind === 'bowl' && bowlFor(t.name), k = h / 100; if (!r) return trophy(x, y, h, t && t.kind === 'conf');
+    g.save(); g.translate(x, y); g.scale(k, k); var l = g.createLinearGradient(-30, 0, 30, 0); l.addColorStop(0, '#7a5212'); l.addColorStop(0.4, '#fff2b8'); l.addColorStop(1, '#8a5f18');
+    g.fillStyle = '#231a14'; g.fillRect(-26, -16, 52, 16); g.fillStyle = l; g.fillRect(-26, -18, 52, 3); g.fillRect(-15, -11, 30, 6); g.beginPath(); g.moveTo(-18, -18); g.quadraticCurveTo(-4, -26, -5, -38); g.lineTo(5, -38); g.quadraticCurveTo(4, -26, 18, -18); g.fill();
+    g.beginPath(); g.arc(0, -68, 33, 0, 7); g.fill(); g.fillStyle = r.c1; g.beginPath(); g.arc(0, -68, 29, 0, 7); g.fill(); g.translate(0, -68); g.scale(0.78, 0.78); root.RL27Bowls.art[r.art](g, r); g.restore();
+  }
   // Little players in a team's colors, from the touchdown dances' own artist.
   var squads = {};
   function man(pose, kit, scale, x, y) {
@@ -228,5 +245,5 @@
     raw = root.ds_map_find_value(t, key); try { return raw && JSON.parse(raw) || {}; } catch (_) { return {}; }
   };
   Object.assign(S, {num: num, clamp: clamp, span: span, out: out, smooth: smooth, pop: pop, rgb: rgb, css: css, mix: mix, floor: floor, word: word, wrap: wrap, fade: fade, hall: hall, lights: lights, stadium: stadium, crowd: crowd, plate: plate, pic: pic, badge: badge,
-    shirt: shirt, trophy: trophy, man: man, cheer: cheer, confetti: confetti, crest: crest, club: club, face: face, stranger: stranger, kits: loadKits, sound: sound, resting: resting});
+    shirt: shirt, trophy: trophy, prize: prize, cupFile: cupFile, bowlFor: bowlFor, man: man, cheer: cheer, confetti: confetti, crest: crest, club: club, face: face, stranger: stranger, kits: loadKits, sound: sound, resting: resting});
 })(typeof window !== 'undefined' ? window : globalThis);

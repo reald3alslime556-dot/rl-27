@@ -1,0 +1,53 @@
+Put your own trophy pictures in this folder as .png files with these exact names:
+
+national-championship.png
+rose-bowl.png
+sugar-bowl.png
+peach-bowl.png
+orange-bowl.png
+fiesta-bowl.png
+cotton-bowl.png
+citrus-bowl.png
+alamo-bowl.png
+gasparilla-bowl.png
+reliaquest-bowl.png
+holiday-bowl.png
+texas-bowl.png
+las-vegas-bowl.png
+gator-bowl.png
+dukes-mayo-bowl.png
+sun-bowl.png
+music-city-bowl.png
+pinstripe-bowl.png
+liberty-bowl.png
+independence-bowl.png
+cure-bowl.png
+cactus-bowl.png
+military-bowl.png
+quick-lane-bowl.png
+armed-forces-bowl.png
+fenway-bowl.png
+hawaii-bowl.png
+birmingham-bowl.png
+first-responder-bowl.png
+la-bowl.png
+new-mexico-bowl.png
+camellia-bowl.png
+lendingtree-bowl.png
+bahamas-bowl.png
+famous-idaho-potato-bowl.png
+arizona-bowl.png
+myrtle-beach-bowl.png
+new-orleans-bowl.png
+boca-raton-bowl.png
+frisco-bowl.png
+68-ventures-bowl.png
+pop-tarts-bowl.png
+puerto-rico-bowl.png
+poinsettia-bowl.png
+celebration-bowl.png
+fcs-championship.png
+division-ii-championship.png
+nfl.png  (NFL title)
+hs.png  (high school state title)
+iron-bowl.png  (any rivalry: its name, small letters and dashes)

@@ -12,11 +12,24 @@
     'ice-sleeves': {name:'ICE SLEEVES', price:450, slot:'sleeves', rgb:[.35,.76,.96]},
     'tint': {name:'SMOKE VISOR', price:400, slot:'mask', rgb:[.15,.16,.22]},
     'clear': {name:'CLEAR VISOR', price:150, slot:'mask', rgb:[.7,.9,.98]},
-    'high-socks': {name:'HIGH WHITE SOCKS', price:100, slot:'socks', rgb:[.96,.96,.96]},
-    'low-socks': {name:'BLACK ANKLE SOCKS', price:125, slot:'socks', rgb:[.10,.10,.10]},
+    'high-socks': {name:'HIGH WHITE SOCKS', price:100, slot:'socks', rgb:[.96,.96,.96], high:true},
+    'low-socks': {name:'BLACK ANKLE SOCKS', price:125, slot:'socks', rgb:[.10,.10,.10], ankle:true},
+    // RL 27. ankle: the calf above the sock is bare skin. cover: how much of the
+    // arm the sleeve takes (full by default). legs: from the knee to the sock.
+    'white-ankle': {name:'WHITE ANKLE SOCKS', price:125, slot:'socks', rgb:[.96,.96,.96], ankle:true},
+    'red-ankle': {name:'RED ANKLE SOCKS', price:150, slot:'socks', rgb:[.86,.16,.18], ankle:true},
+    'high-black': {name:'HIGH BLACK SOCKS', price:100, slot:'socks', rgb:[.10,.10,.10], high:true},
+    'white-quarter': {name:'WHITE QUARTER SLEEVES', price:200, slot:'sleeves', rgb:[.95,.95,.95], cover:'quarter'},
+    'black-quarter': {name:'BLACK QUARTER SLEEVES', price:200, slot:'sleeves', rgb:[.12,.12,.12], cover:'quarter'},
+    'red-quarter': {name:'RED QUARTER SLEEVES', price:250, slot:'sleeves', rgb:[.86,.16,.18], cover:'quarter'},
+    'white-legs': {name:'WHITE LEG SLEEVES', price:300, slot:'legs', rgb:[.95,.95,.95]},
+    'black-legs': {name:'BLACK LEG SLEEVES', price:300, slot:'legs', rgb:[.12,.12,.12]},
+    'red-legs': {name:'RED LEG SLEEVES', price:350, slot:'legs', rgb:[.86,.16,.18]},
+    'blue-legs': {name:'BLUE LEG SLEEVES', price:350, slot:'legs', rgb:[.16,.36,.80]},
+    'gold-legs': {name:'GOLD LEG SLEEVES', price:450, slot:'legs', rgb:[.93,.68,.20]},
   };
   // 'mask' is the saved visor slot. The team always owns the facemask.
-  var uniforms={sleeves:null,cleats:'Cleats',mask:null,socks:'Socks'};
+  var uniforms={sleeves:null,cleats:'Cleats',mask:null,socks:'Socks',legs:'Socks_b'};
   var palette=[null,[245,245,245],[31,31,40],[238,174,50],[207,47,42]];
   var gloves=palette.map(c=>c&&c.map(v=>v/255));
 
@@ -87,7 +100,7 @@
 
   // Only the isolated blue pixels change. The team's mask, jersey trim
   // and the player's exposed skin keep their native shader colors.
-  var pending=null;
+  var pending=null,KNEE=['Pants','Pants_b','Stripe'];
   if(root.window===root&&typeof root.draw_sprite_ext==='function'&&typeof root.draw_sprite_part_ext==='function'){
     R.hook('window.draw_sprite_ext','career/career-gear',function(native){
       return function(inst,spr,index,x,y,xs,ys,angle,color,alpha){
@@ -104,12 +117,17 @@
           for(var slot in inks){
             if(!parts[slot]?.length)continue;
             root.shader_set_uniform_f(root.global.gmlreplaceSkin,...inks[slot]);
+            // The knee is painted in the pants' own marker colors.
+            if(slot==='knee')for(const k of KNEE)root.shader_set_uniform_f(root.global['gmlreplace'+k],...inks[slot]);
             for(const [u,v,w,h] of parts[slot]){
               root.draw_sprite_part_ext(inst,spr,index,u,v,w,h,left+u*xs,top+v*ys,xs,ys,color,alpha);
             }
           }
         }finally{
           root.shader_set_uniform_f(root.global.gmlreplaceSkin,inst.gmlcol_skin_r,inst.gmlcol_skin_g,inst.gmlcol_skin_b);
+          if(inks.knee)[inst.gmlpants,inst.gmlpants_b,inst.gmlstripe].forEach(function(c,i){
+            if(c?.length===3)root.shader_set_uniform_f(root.global['gmlreplace'+KNEE[i]],c[2],c[1],c[0]);
+          });
         }
         return result;
       };
@@ -133,11 +151,13 @@
         if (item?.slot!==slot) return;
         if(!uniforms[slot]){
           if(!inks)inks={};
-          inks[slot]=item.rgb;
+          inks[item.cover||slot]=item.rgb;
           return;
         }
         root.shader_set_uniform_f(root.global['gmlreplace'+uniforms[slot]],...item.rgb);
-        if(id==='high-socks')root.shader_set_uniform_f(root.global.gmlreplaceSocks_b,...item.rgb);
+        if(item.high)root.shader_set_uniform_f(root.global.gmlreplaceSocks_b,...item.rgb);
+        if(item.ankle)root.shader_set_uniform_f(root.global.gmlreplaceSocks_b,inst.gmlcol_skin_r,inst.gmlcol_skin_g,inst.gmlcol_skin_b);
+        if(slot==='legs'){if(!inks)inks={};inks.knee=item.rgb;}
       });
       if(inks)pending={inst:inst,inks:inks};
       return result;

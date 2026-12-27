@@ -437,6 +437,8 @@
         var score=D.passReadScore.call(this,read,cont);
         return score+receiverPreference(read,cont);
       };
+      // Calling for the ball (rl27-callball.js).
+      RBC27.modifiers('cpu.careerPasser').apply(cpu,{cont:c,ball:b});
     }
     var state=Number(b.gmlstate);
     if(b.gmlis_dead)return handled;

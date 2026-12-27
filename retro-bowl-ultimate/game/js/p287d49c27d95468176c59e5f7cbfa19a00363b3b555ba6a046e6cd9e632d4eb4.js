@@ -299,8 +299,8 @@
 
   // ---- Official visits ------------------------------------------------------
   // The pitch, each 1-5 stars: playing time (you vs their best QB), NIL, prestige, coach stability.
-  // row.nilUp (0-1) is what big games in front of a school, its camp and talking money have added (rl27-hs.js).
-  function nil(row, st, k) { return Math.round(k.crSrNil * row.stars * (0.5 + st.stars / 5) * (1 + clamp(num(row.nilUp, 0), 0, 1)) / 50) * 50; }
+  // row.nilUp (0-1, up to 1.6 in a bidding war) is what big games in front of a school, its camp and talking money have added (rl27-hs.js).
+  function nil(row, st, k) { return Math.round(k.crSrNil * row.stars * (0.5 + st.stars / 5) * (1 + clamp(num(row.nilUp, 0), 0, 1.6)) / 50) * 50; }
   // Freeze the school's offer at signing. Its roster and your grade may
   // still change before opening day, so projected starts are estimates.
   function projection(row,st,k) {

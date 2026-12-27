@@ -106,6 +106,18 @@
         ? (setting("touchStick") ? (featureOn("runControls") ? "DRAG TO RUN is ON, kick and punt returns too." : "DRAG TO RUN is ON (OPTIONS > GAMEPLAY).") : "Want to steer? Turn on DRAG TO RUN in OPTIONS > GAMEPLAY.")
         : i === "keys" && featureOn("runControls") ? "I J K L steer kick and punt returns too." : "Jukes in a row get weaker. Save them for a close defender.",
     },
+    {
+      topic: "offense", title: "ASK FOR THE BALL",
+      rows: (i) => {
+        const how = i === "touch" ? "Tap the button on the right" : i === "pad" ? "Press Y" : "Press G";
+        return [
+          ["HANDOFF", "Running back career: " + how.charAt(0).toLowerCase() + how.slice(1) + " before the snap and the play is a run to you. Five a game."],
+          ["CALL FOR IT", "Backs, receivers and tight ends: " + how.charAt(0).toLowerCase() + how.slice(1) + " while the QB has the ball. Once a play."],
+          ["CAREFUL", "He may throw it even if you are covered. If it is picked off, coach, team and fans blame you, and he trusts you less."],
+        ];
+      },
+      note: "Make catches to win his trust back.",
+    },
   ];
 
   const DEFENSE = [

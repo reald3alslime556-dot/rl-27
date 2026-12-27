@@ -144,8 +144,9 @@
       out += ui.logo(uid, 171 + i * 100, 53, 24) + T(r ? r.name : '', 198 + i * 100, 56, 70, 18, 7);
     });
     if (watch.length) out += T('Play big: more NIL and maybe a promised role.', 171, 80, 292, 12, 7, muted);
-    out += B(163, 99, 309, 45) + T('LAST GAME', 171, 101, 200, 12, 7, gold);
-    if (d.news.length) d.news.slice(0, 2).forEach(function (n, i) { out += T(n[0], 171, 114 + i * 14, 292, 13, 8, n[1] > 0 ? green : n[1] < 0 ? red : '#fff'); });
+    var war = root.RL27Bidding ? root.RL27Bidding.button(x, 163, 99, 309, 45) : '';
+    out += war || B(163, 99, 309, 45) + T('LAST GAME', 171, 101, 200, 12, 7, gold);
+    if (war) ; else if (d.news.length) d.news.slice(0, 2).forEach(function (n, i) { out += T(n[0], 171, 114 + i * 14, 292, 13, 8, n[1] > 0 ? green : n[1] < 0 ? red : '#fff'); });
     else out += T('Nobody has watched you yet.', 171, 116, 292, 13, 8, muted);
     var n = unread(x), got = chosen ? K.joined(d, chosen.uid).length : 0;
     [['RANKINGS', 'WHERE EVERYBODY STANDS', 'hsRanks', 0], ['COACH TEXTS', n ? n + ' WAITING ON YOU' : 'TALK TO SCHOOLS', 'hsMail', n], ['CAMPS', d.camps.left + ' LEFT', 'hsCamps', 0],

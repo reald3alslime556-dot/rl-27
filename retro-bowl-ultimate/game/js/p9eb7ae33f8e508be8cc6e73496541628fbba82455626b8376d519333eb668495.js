@@ -17,7 +17,7 @@
   var extras=[
     ['left','LEFT SLEEVE'],['right','RIGHT SLEEVE'],['gloves','GLOVES',gloveColors],['band','WRISTBANDS'],
     ['play','PLAY CARD'],['warmer','HAND WARMER'],['towel','TOWEL'],['collar','NECK ROLL'],
-    ['vest','UNDERSHIRT'],['socks','LEG SLEEVES'],['brace','KNEE BRACE'],['fit','JERSEY FIT',['STANDARD','TUCKED','LONG']]
+    ['vest','UNDERSHIRT'],['socks','SOCK TRIM'],['brace','KNEE BRACE'],['fit','JERSEY FIT',['STANDARD','TUCKED','LONG']]
   ];
   function cycle(value,n){return ((Math.floor(Number(value)||0)%n)+n)%n;}
   function defaults(s,p){
@@ -115,7 +115,12 @@
   // Blue is shared by the face, hands, arms and legs. Split the original
   // frame into small clips that the preview and the field shader can share.
   function gearRegions(pixels,w,h){
-    const parts={mask:[],sleeves:[],gloves:[]},arms=armBand(pixels,w,h);
+    const parts={mask:[],sleeves:[],gloves:[],quarter:[],knee:[]},arms=armBand(pixels,w,h);
+    // The knee: pants touching the top of the sock, where a leg sleeve starts.
+    const is=(x,y,...sets)=>{const i=(y*w+x)*4;return x>=0&&y>=0&&x<w&&y<h&&pixels[i+3]>0&&sets.some(q=>pixels[i]===q[0]&&pixels[i+1]===q[1]&&pixels[i+2]===q[2]);};
+    const PANTS=[[255,0,255],[128,0,128],[0,0,128]],CALF=[[0,128,0],[0,127,0]];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+      if(is(x,y,...PANTS)&&(is(x,y+1,...CALF)||is(x-1,y,...CALF)||is(x+1,y,...CALF))||is(x,y,[0,0,255])&&is(x,y+1,...CALF))parts.knee.push([x,y,1,1]);
     function blue(x,y){
       const i=(y*w+x)*4;
       return pixels[i+3]&&pixels[i]===0&&pixels[i+1]===0&&pixels[i+2]===255;
@@ -150,6 +155,8 @@
           const last=clips.at(-1);
           if(last&&last[1]===y&&last[0]+last[2]===u)last[2]++;
           else clips.push([u,y,1,1]);
+          // A quarter sleeve stops above the elbow: the first row of the arm.
+          if(y===arms.top&&!glove)parts.quarter.push([u,y,1,1]);
         }
         x=right;
       }
@@ -258,11 +265,13 @@
       return item?item.rgb.map(function(v){return Math.round(255*v);}):fallback;
     }
     var shirt=colors.shirt,pants=colors.pants,trim=colors.trim,sleeve=rgb('sleeves',null);
+    var skin=[[93,51,36],[217,160,102],[238,195,154]][a.skin],sock=G.items[worn.socks];
+    var calf=rgb('legs',sock?.ankle?skin:sock?.high?rgb('socks',colors.socks2):colors.socks2);
     var kit={
       '255,0,0':trim,'128,0,0':colors.logo,'158,158,158':colors.mask,'128,128,255':shirt,
       '128,128,128':colors.sleeve,'255,0,255':pants,'128,0,128':pants,'0,0,128':colors.stripe,
-      '0,255,0':rgb('socks',colors.socks1),'0,128,0':rgb('socks',colors.socks2),'0,127,0':rgb('socks',colors.socks2),
-      '0,0,255':[[93,51,36],[217,160,102],[238,195,154]][a.skin],'255,255,0':rgb('cleats',[35,35,40])};
+      '0,255,0':rgb('socks',colors.socks1),'0,128,0':calf,'0,127,0':calf,
+      '0,0,255':skin,'255,255,0':rgb('cleats',[35,35,40])};
     var image=c.getImageData(0,0,source.width,source.height),pixels=image.data;
     var eyeLine=0;
     var gear=pose&&gearRegions(pixels,source.width,source.height);
@@ -300,7 +309,7 @@
       if(value)pixels.set(value,i);
     }
     if(gear){
-      const inks={mask:rgb('mask',null),sleeves:sleeve,gloves:palette[a.gloves]};
+      const inks={mask:rgb('mask',null),[G.items[worn.sleeves]?.cover||'sleeves']:sleeve,gloves:palette[a.gloves],knee:rgb('legs',null)};
       for(const slot of Object.keys(inks)){
         if(!inks[slot])continue;
         for(const [x,y,w] of gear[slot]){
@@ -416,10 +425,10 @@
     var ui=H.ui,g=G.wardrobe(x.s),count=Object.keys(g.equipped).length;
     var look=defaults(x.s,x.p),glove=look.gloves||0;
     var out=stage(x,'spr_player_edit_co','HOME UNIFORM')+ui.box(180,34,290,90)+
-      ui.text('ON FIELD',188,39,118,21,9,gold)+ui.text((count+(glove?1:0))+' / 5 EQUIPPED',300,39,160,21,8,mint,'right');
-    ['mask','sleeves','cleats','socks'].forEach(function(slot,i){
+      ui.text('ON FIELD',188,39,118,21,9,gold)+ui.text((count+(glove?1:0))+' / 6 EQUIPPED',300,39,160,21,8,mint,'right');
+    ['mask','sleeves','cleats','socks','legs'].forEach(function(slot,i){
       var item=G.items[g.equipped[slot]];
-      out+=ui.text(item?.name||(slot==='mask'?'NO VISOR':'TEAM '+slot.toUpperCase()),189+139*(i%2),62+19*Math.floor(i/2),134,19,8,item?'#fff':dim);
+      out+=ui.text(item?.name||(slot==='mask'?'NO VISOR':slot==='legs'?'NO LEG SLEEVES':'TEAM '+slot.toUpperCase()),189+139*(i%2),62+19*Math.floor(i/2),134,19,item?.name.length>18?7:8,item?'#fff':dim);
     });
     out+=H.button('FIELD STORE',180,129,143,31,function(){H.open('wardrobe');},'j-primary')+
       H.button('PRESETS',327,129,143,31,function(){H.open('profiles');})+
@@ -432,7 +441,7 @@
     return {title:'LOCKER',extra:out};
   });
   H.page('wardrobe',function(x){
-    var ui=H.ui,g=G.wardrobe(x.s),state=H.frame(),slots=['sleeves','mask','cleats','socks'];
+    var ui=H.ui,g=G.wardrobe(x.s),state=H.frame(),slots=['sleeves','legs','socks','cleats','mask'];
     state.tab=state.tab||0;
     var slot=slots[state.tab],ids=Object.keys(G.items).filter(function(id){return G.items[id].slot===slot;});
     var id=ids.includes(state.item)?state.item:ids[0],item=G.items[id],owned=g.owned.includes(id),worn=g.equipped[slot]===id;
@@ -441,15 +450,19 @@
       s.gear={owned:g.owned.concat(id),equipped:{...g.equipped,[slot]:id}};
       return {...x,s:s};
     }
-    var out=tabs(slots.map(function(k){return k==='mask'?'VISOR':k.toUpperCase();}),10,34,460,state)+
+    var out=tabs(slots.map(function(k){return k==='mask'?'VISOR':k==='legs'?'LEG SLEEVES':k.toUpperCase();}),10,34,460,state)+
       ui.box(10,65,149,166)+portrait(tryOn(id),14,68,140,'spr_player_edit_co')+
       ui.text(worn?'EQUIPPED':'FIELD PREVIEW',14,204,140,24,8,mint,'center');
-    ids.forEach(function(key,i){
+    // Three to a page; the page follows the picked item until you turn it.
+    var pages=Math.ceil(ids.length/3);
+    if(state.shown!==slot){state.shown=slot;state.page=Math.floor(ids.indexOf(id)/3);}
+    state.page=Math.max(0,Math.min(pages-1,state.page||0));
+    ids.slice(state.page*3,state.page*3+3).forEach(function(key,i){
       var it=G.items[key],l=166+i*102;
       out+=ui.box(l,65,100,137,id===key?'#514370':'#281e3c')+
         portrait(tryOn(key),178+i*102,65,76,'spr_player_edit_co')+
         ui.text(g.equipped[slot]===key?'EQUIPPED':g.owned.includes(key)?'OWNED':'$'+it.price,l+2,144,96,19,8,gold,'center')+
-        H.button(it.name.replace(/ (SLEEVES|CLEATS|SOCKS|VISOR)$/,''),l+2,168,96,31,function(){state.item=key;},key===id?'j-selected':'j-tab');
+        H.button(it.name.replace(/( LEG)? (SLEEVES|CLEATS|SOCKS|VISOR)$/,''),l+2,168,96,31,function(){state.item=key;},key===id?'j-selected':'j-tab');
     });
     out+=ui.text(item.name,166,205,151,26,8)+ui.text('CASH $'+Number(x.s.money||0).toLocaleString('en-US'),320,205,150,26,8,gold,'right');
     var blocked=!owned&&!(x.s.money>=item.price);
@@ -462,7 +475,8 @@
       }else Object.assign(x.s,next);
       H.toast(item.name+(worn?' REMOVED':' EQUIPPED'));
     }
-    return {title:'FIELD STORE',extra:out,footer:H.button(blocked?'NEED $'+item.price:worn?'REMOVE':owned?'EQUIP':'BUY + EQUIP $'+item.price,
+    function turn(n){return function(){state.page=(state.page+n+pages)%pages;};}
+    return {title:'FIELD STORE',extra:out,footer:(pages>1?H.button('<',166,237,28,29,turn(-1),'j-tab')+ui.text((state.page+1)+'/'+pages,195,237,42,29,8,gold,'center')+H.button('>',238,237,28,29,turn(1),'j-tab'):'')+H.button(blocked?'NEED $'+item.price:worn?'REMOVE':owned?'EQUIP':'BUY + EQUIP $'+item.price,
       269,237,201,29,blocked?null:buy,'j-primary')};
   });
   H.page('profiles',function(x){

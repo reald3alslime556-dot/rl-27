@@ -1,0 +1,2 @@
+# One file name a line, for example: rosebowl.png
+# Each picture must be 1300 x 237 and sit in this folder.

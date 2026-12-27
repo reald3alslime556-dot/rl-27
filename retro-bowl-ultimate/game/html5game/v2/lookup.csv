@@ -298,9 +298,9 @@ bowl:5006	Las Vegas Bowl	lasvegas.png					2
 bowl:5007	Gator Bowl	gatorbowl.png					2		
 bowl:5008	Duke's Mayo Bowl	duke.png					1		
 bowl:5009	Sun Bowl	tony.png					1		
-bowl:5010	Music City Bowl	musiccity.png					3		
+bowl:5010	Music City Bowl	musiccity.png					1		
 bowl:5011	Pinstripe Bowl	pinstripe.png					1		
-bowl:5012	Liberty Bowl	liberty.png					2		
+bowl:5012	Liberty Bowl	liberty.png					1		
 bowl:5013	Independence Bowl	independence.png					2		
 bowl:5014	Cure Bowl	curebowl.png					2		
 bowl:5015	Guaranteed Rate Bowl	cactus.png					1		
@@ -335,7 +335,7 @@ bowl:5044	Frisco Bowl	frisco.png					1
 bowl:5045	Poinsettia Bowl	ponsettia.png					1		
 bowl:6002	Big Ten Conference Championship Game	bigten.png							
 neutral	Neutral Site	_basic.png							
-bowl:4000	NCAA FCS Championship								
+bowl:4000	NCAA FCS Championship	fcs.png					1		
 bowl:6000	American Athletic Conference Championship Game								
 bowl:6001	Atlantic Coast Conference Championship Game	acc.png							
 bowl:6003	Big 12 Conference Championship Game	big12.png							
@@ -346,10 +346,10 @@ bowl:6007	Pac-12 Conference Championship Game
 bowl:6008	Southeastern Conference Championship Game	sec.png							
 bowl:6009	Sun Belt Conference Championship Game								
 bowl:7000	Southwestern Athletic Conference Championship Game								
-bowl:8000	Army-Navy Game	Army-Navy.png					2		
-rivalry:50:96	Army vs Navy (neutral-site rivalry)	Army-Navy.png					2		
-rivalry:141:142	Florida vs Georgia (neutral-site rivalry)	florida_georgia.png					2		
-rivalry:61:64	Oklahoma vs Texas (Red River Rivalry)	oklahoma_texas.png					2
+bowl:8000	Army-Navy Game	Army-Navy.png					1		
+rivalry:50:96	Army vs Navy (neutral-site rivalry)	Army-Navy.png					1		
+rivalry:141:142	Florida vs Georgia (neutral-site rivalry)	florida_georgia.png					1		
+rivalry:61:64	Oklahoma vs Texas (Red River Rivalry)	oklahoma_texas.png					1
 299	Bluefield State	d2/bluefield_state.png		d2/bluefield-state.png	13294B	Big Blues		B9975B	
 300	Bowie State	d2/bowie_state.png		d2/bowie-state.png	010101	Bulldogs		EAAA00	
 301	Elizabeth City State	d2/elizabeth_city_state.png		d2/elizabeth-city-state.png	0039A6	Vikings		FFFFFF	
@@ -514,5 +514,5 @@ bowl:4101	D2 Super Region 1 Playoff	_basic.png					0
 bowl:4102	D2 Super Region 2 Playoff	_basic.png					0		
 bowl:4103	D2 Super Region 3 Playoff	_basic.png					0		
 bowl:4104	D2 Super Region 4 Playoff	_basic.png					0		
-bowl:4100	NCAA Division II Football National Championship	_basic.png					0
+bowl:4100	NCAA Division II Football National Championship	d2title.png					1
 bowl:990001	CFPA Title Game	CFPA_National_TITLE.png					4		

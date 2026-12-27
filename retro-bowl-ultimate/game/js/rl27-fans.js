@@ -108,8 +108,8 @@
   function press(x) { var w = x && x.s && x.s.journey && x.s.journey.wall27; return !!(w && w.c && !(w.press && w.press.done)); }
 
   // ---- Drawing ----------------------------------------------------------------------------------------
-  var COLOR = {writer: '#3f6fc2', hot: '#c24747', fan: '#3c9a5b', crowd: '#d88a35', kid: '#3e9fb0', troll: '#666a78', poll: '#b3952e', scout: '#7c4fb0', round: '#3f6fc2', promise: '#c2477e', me: '#5a3d86', story: '#3f6fc2'};
-  function face(p, l, y, n) { return B(l, y, n, n, COLOR[p.kind] || '#666a78') + T(p.kind === 'poll' ? '#' : String(p.who).replace('@', '').charAt(0).toUpperCase(), l, y, n, n, Math.round(n * 0.5), '#fff', 'center'); }
+  var COLOR = {writer: '#3f6fc2', hot: '#c24747', fan: '#3c9a5b', crowd: '#d88a35', kid: '#3e9fb0', troll: '#666a78', poll: '#b3952e', scout: '#7c4fb0', round: '#3f6fc2', promise: '#c2477e', case: '#2f7f8f', me: '#5a3d86', story: '#3f6fc2'};
+  function face(p, l, y, n) { if (p.kind === 'case') return ui.logo(p.uid, l, y, n); return B(l, y, n, n, COLOR[p.kind] || '#666a78') + T(p.kind === 'poll' ? '#' : String(p.who).replace('@', '').charAt(0).toUpperCase(), l, y, n, n, Math.round(n * 0.5), '#fff', 'center'); }
   function named(p, l, y, w, size) { return T(p.who + (p.check ? ' ✓' : ''), l, y, w, size + 5, size, p.check ? blue : gold); }
   function tierColor(rep) { return rep >= 68 ? green : rep >= 45 ? gold : red; }
   function result(r) { return [['FOLLOWERS', r.fans], ['REPUTATION', r.rep], ['TEAM', r.team]].filter(function (q) { return q[1]; }); }
@@ -151,10 +151,11 @@
     if (!p) return {title: 'SNAPGRAM', extra: T('That post is gone.', 20, 110, 440, 20, 8, muted, 'center'), footer: foot};
     var out = B(8, 32, 464, 66) + face(p, 15, 39, 34) + named(p, 57, 36, 260, 9) + T(p.tag, 320, 36, 145, 14, 7, muted, 'right') + ui.para(p.text, 57, 52, 406, 3, 9);
     if (p.r) {
-      out += (p.r.me ? ui.bubble(p.r.me, 150, 104, 318, 38, true, undefined, 8) : '') + ui.bubble(p.r.back, 12, p.r.me ? 148 : 110, 318, 38, false, undefined, 8) + (p.r.flop ? T('THAT DID NOT LAND', 336, p.r.me ? 158 : 120, 134, 16, 8, red, 'center') : '') + effects(p.r, 198);
+      out += (p.r.me ? ui.bubble(p.r.me, 150, 104, 318, 38, true, undefined, 8) : '') + ui.bubble(p.r.back, 12, p.r.me ? 148 : 110, 318, 38, false, undefined, 8) + (p.r.flop ? T('THAT DID NOT LAND', 336, p.r.me ? 158 : 120, 134, 16, 8, red, 'center') : '') + (p.r.note ? T(p.r.note, 8, 190, 464, 14, 8, p.r.flop ? red : green, 'center') : '') + (p.r.note && !result(p.r).length ? '' : effects(p.r, p.r.note ? 205 : 198));
     } else if (p.old) out += T('That was weeks ago. Everybody has moved on.', 8, 130, 464, 18, 8, muted, 'center');
     else if (answerable(p)) {
-      out += T('HOW DO YOU ANSWER?', 8, 104, 464, 16, 8, gold, 'center') + choices(K.options(p, c), 123, function (t) {
+      out += T('HOW DO YOU ANSWER?', 8, 104, 464, 16, 8, gold, 'center') + choices(p.kind === 'case' && root.RL27Bidding ? root.RL27Bidding.options() : K.options(p, c), 123, function (t) {
+        if (p.kind === 'case') { var b = root.RL27Bidding.answer(x, p, t, function (n) { return K.shares(n, c.fans); }); if (b) { apply(x.s, b, master(x)); H.save(); } return H.refresh(); }
         var r = K.reply(w, p, t, c, rnd); if (r) { apply(x.s, r.effect, master(x)); H.save(); } H.refresh();
       }) + H.button('LEAVE IT ALONE', 164, 203, 152, 27, H.back, 'j-quiet');
     }
@@ -216,5 +217,5 @@
     posts.slice().reverse().forEach(function (p) { w.posts.unshift(Object.assign({id: ++w.n, w: w.c ? w.c.week : 0, t: num(w.turn, 0), likes: Math.round(30 + num(d.fans, 100) * (0.05 + rnd() * 0.1))}, p)); });
     w.posts = w.posts.slice(0, K.MAX);
   }
-  root.RL27Fans = {add: add, unread: unread, press: press, wall: wall, game: game, count: function (h) { return h && h.journey ? unread({s: h}) : 0; }};
+  root.RL27Fans = {add: add, apply: apply, shares: K.shares, unread: unread, press: press, wall: wall, game: game, count: function (h) { return h && h.journey ? unread({s: h}) : 0; }};
 })(typeof window !== 'undefined' ? window : globalThis);

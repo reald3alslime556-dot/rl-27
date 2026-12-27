@@ -64,7 +64,7 @@
     return B(8, 34, 142, 197) + ui.logo(team.uid, 50, 40, 56) + T(team.name, 12, 100, 134, 16, 9, gold, 'center') +
       T('COACH TRUST', 16, 122, 90, 12, 7, muted) + T(Math.round(trust), 106, 122, 36, 12, 8, '#fff', 'right') + ui.bar(16, 136, 126, 6, trust, 100, trust <= 35 ? red : green) +
       T('SEASONS LEFT', 16, 152, 90, 14, 7, muted) + T(left, 106, 152, 36, 14, 9, '#fff', 'right') + T('TRANSFERS USED', 16, 170, 90, 14, 7, muted) + T((s.transfers || 0) + '/' + C.knob('crTransferMax'), 106, 170, 36, 14, 9, '#fff', 'right') +
-      T(mine(s) ? 'IN THE PORTAL' : 'NOT IN THE PORTAL', 12, 206, 134, 16, 8, mine(s) ? green : muted, 'center');
+      (root.RL27Bidding ? root.RL27Bidding.button(x, 14, 186, 130, 20) : '') + T(mine(s) ? 'IN THE PORTAL' : 'NOT IN THE PORTAL', 12, 206, 134, 16, 8, mine(s) ? green : muted, 'center');
   }
   H.page('transfer', function (x) {
     if (!live(x)) return {title: 'TRANSFER PORTAL', extra: B(60, 80, 360, 60) + ui.para('The transfer portal is for college players.', 78, 98, 326, 2, 8)};

@@ -139,7 +139,7 @@
     raise(row, out.nil);
     return out;
   }
-  function raise(row, n) { var was = row.nilUp || 0; row.nilUp = Math.round(clamp(was + n, 0, K.nilCap) * 100) / 100; return row.nilUp > was; }
+  function raise(row, n) { var was = row.nilUp || 0; row.nilUp = Math.round(clamp(was + n, 0, Math.max(K.nilCap, was)) * 100) / 100; return row.nilUp > was; }
 
   // ---- Coaches texting you ------------------------------------------------------------------
   // {S} school  {N} your first name  {P} position  {R} national rank  {M} a teammate

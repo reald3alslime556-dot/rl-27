@@ -1,7 +1,7 @@
 /*
  * RL 27 championship celebration: win a title and the confetti comes down.
  *
- * Works for a conference or national title (coach or player), a state title in
+ * Works for a bowl win, a conference or national title (coach or player), a state title in
  * high school and the NFL title (career or coaching a club), played or
  * simulated. The trophy goes up, the final score is read out and the best
  * player of the game is named MVP. Shown once, on the hub right after.
@@ -36,9 +36,9 @@
     if (!m || !m.gmlteamlist || root.global.gmlexhibition || R.online()) return null;
     var hs = root.RBC27HighSchools; if (hs && hs.active && hs.active()) return null;
     var f = root.gml_Script_s_get_human_fixture_by_week(m, m, week); if (!exists(f) || String(get(f, 'human_win')) !== 'win') return null;
-    var g = K.gameKind({cat: get(f, 'cat'), mid: get(f, 'mid'), name: named(m, get(f, 'cid'))}); if (g.kind !== 'title') return null;
+    var g = K.gameKind({cat: get(f, 'cat'), mid: get(f, 'mid'), name: named(m, get(f, 'cid'))}); var bowl = g.kind !== 'title' && !!S.bowlFor(g.name); if (g.kind !== 'title' && !bowl) return null;
     var home = num(get(f, 'home_team')) === num(m.gmlmyteam_id), foe = num(get(f, home ? 'away_team' : 'home_team')), t = root.gml_Script_s_get_team_by_id(m, m, foe), y = num(m.gmlyear, 1);
-    var a = num(get(f, 'home_score')), b = num(get(f, 'away_score')), row = {id: 'c' + y + '.' + week, y: y, kind: String(get(f, 'cat')).toLowerCase() === 'cc' ? 'conf' : 'nat', name: g.name, us: home ? a : b, them: home ? b : a, uid: num(m.gmlmyteam_id), opp: exists(t) ? String(get(t, 'name')) : '', mvp: best(men || roster(m))};
+    var a = num(get(f, 'home_score')), b = num(get(f, 'away_score')), row = {id: 'c' + y + '.' + week, y: y, kind: bowl ? 'bowl' : String(get(f, 'cat')).toLowerCase() === 'cc' ? 'conf' : 'nat', name: g.name, us: home ? a : b, them: home ? b : a, uid: num(m.gmlmyteam_id), opp: exists(t) ? String(get(t, 'name')) : '', mvp: best(men || roster(m))};
     add(m, row); return row;
   }
   function named(m, cid) { try { var c = root.gml_Script_s_get_competition(m, m, cid); return c && c !== -4 ? String(root.yyInst(m, m, c).gmlname || '') : ''; } catch (_) { return ''; } }
@@ -67,9 +67,9 @@
     function scene1(t0) {
       var g = S.g, f = S.H - 62, k = S.out(S.span(t0, 200, 700)), top = Math.max(17, S.H * 0.08), i, base = S.H - 12; S.stadium(kit.shirt, t0); S.badge(crest.img, W / 2, f - 40, 130, 0.22);
       for (i = 0; i < 9; i++) if (i !== 4) S.man(S.cheer(t0, i), Object.assign({skin: ['#8a5a3c', '#e0ac84', '#5b3a28'][i % 3]}, kit), 1.5, 60 + i * 45, base - (i % 2 ? 0 : 13));
-      var lift = S.smooth(S.span(t0, 900, 900)), bob = lift === 1 ? Math.sin(t0 / 210) * 2 : 0; S.man({k: 'up' + (lift > 0.5), p: up(lift > 0.5)}, Object.assign({skin: '#8a5a3c'}, kit), 2.1, W / 2, base); S.trophy(W / 2 + 1, base - 14 - 24 * lift + bob, 34 + 14 * lift, t.kind === 'conf');
-      S.fade(k, function () { S.word(TITLE[t.kind] || 'CHAMPIONS', W / 2, top + (1 - k) * -20, 24, '#ffe08a', 'center', 350); S.word(String(name).toUpperCase(), W / 2, top + 21, 12, '#fff', 'center', 340); });
-      if (t.us != null) S.fade(S.span(t0, 800, 400), function () { S.word('FINAL     ' + t.us + ' - ' + t.them + (t.opp ? '     OVER ' + String(t.opp).toUpperCase() : ''), W / 2, top + 37, 9, '#fff', 'center', 380); if (t.name && t.kind !== 'hs') S.word(String(t.name).toUpperCase(), W / 2, top + 50, 7, '#cfd8ff', 'center', 340); });
+      var lift = S.smooth(S.span(t0, 900, 900)), bob = lift === 1 ? Math.sin(t0 / 210) * 2 : 0; S.man({k: 'up' + (lift > 0.5), p: up(lift > 0.5)}, Object.assign({skin: '#8a5a3c'}, kit), 2.1, W / 2, base); S.prize(t, W / 2 + 1, base - 14 - 24 * lift + bob, 44 + 34 * lift);
+      S.fade(k, function () { S.word(TITLE[t.kind] || (t.kind === 'bowl' ? String(t.name).toUpperCase().replace(/ (GAME|CLASSIC)$/, '') + ' ' : '') + 'CHAMPIONS', W / 2, top + (1 - k) * -20, 24, '#ffe08a', 'center', 350); S.word(String(name).toUpperCase(), W / 2, top + 21, 12, '#fff', 'center', 340); });
+      if (t.us != null) S.fade(S.span(t0, 800, 400), function () { S.word('FINAL     ' + t.us + ' - ' + t.them + (t.opp ? '     OVER ' + String(t.opp).toUpperCase() : ''), W / 2, top + 37, 9, '#fff', 'center', 380); if (t.name && t.kind !== 'hs' && t.kind !== 'bowl') S.word(String(t.name).toUpperCase(), W / 2, top + 50, 7, '#cfd8ff', 'center', 340); });
       S.fade(1 - S.span(t0, 0, 350), function () { g.fillStyle = '#fff'; g.fillRect(0, 0, W, S.H); });
     }
     var scenes = [{hold: 1900, sound: 'win', enter: function () { S.confetti([kit.shirt, kit.pants, '#ffe08a', '#ffffff'], 140); }, draw: scene1}];
