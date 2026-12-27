@@ -118,5 +118,5 @@
   });
   // NFL games are set up in one go and watched by a timer, so the show comes first.
   var M = root.RBC27FranchiseMatch, kick = M && M.play;
-  if (kick) M.play = function (s, clubs, done, o) { var me = this, args = arguments, x = null; try { if (api.enabled && R.on(ID) && !R.online() && !root.global.gmlexhibition) x = pro(s, clubs); if (!due(x)) x = null; } catch (e) { console.warn('[RL27] pregame', e); x = null; } if (!x) return kick.apply(me, args); play(x, function () { kick.apply(me, args); }); };
+  if (kick) M.play = function (s, clubs, done, o) { var me = this, args = arguments, x = null; root.RL27League = s; try { if (api.enabled && R.on(ID) && !R.online() && !root.global.gmlexhibition) x = pro(s, clubs); if (!due(x)) x = null; } catch (e) { console.warn('[RL27] pregame', e); x = null; } if (!x) return kick.apply(me, args); play(x, function () { kick.apply(me, args); }); };
 })(typeof window !== 'undefined' ? window : globalThis);

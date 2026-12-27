@@ -113,6 +113,18 @@
         }
       }
       out = K.gameKind(info);
+      // stage: what the recorded booth calls it (rl27-voice.js). NFL and high
+      // school games have no college fixture, so their own schedules are asked.
+      var L = root.RL27League, h = root.global.rbCareerHS, cat = String(info.cat || '').toLowerCase();
+      if (!root.global.gmlexhibition && ua >= 900000 && ub >= 900000 && L && root.RBC27FranchiseMatch && root.RBC27FranchiseMatch.active()) {
+        var wk = num(L.week, 0);
+        out = wk >= 22 ? {kind: 'title', name: 'Super Bowl', stage: 'super'} : wk === 21 ? {kind: 'semi', name: 'Conference Championship', stage: 'semi'} : wk >= 19 ? {kind: 'playoff', name: 'NFL Playoffs', stage: 'playoff'} : {kind: '', name: ''};
+      } else if (h && h.stage === 'game') {
+        var hf = h.schedule && h.schedule[(h.week || 1) - 1], po = String(hf && hf.playoff || '');
+        if (po) out = /TITLE/i.test(po) ? {kind: 'title', name: 'State Championship', stage: 'state'} : {kind: 'playoff', name: 'State Playoffs', stage: 'playoff'};
+      } else if (out.kind === 'title') out.stage = cat === 'cc' ? 'conf' : 'natl';
+      else if (/^(semi|playoff|bowl)$/.test(out.kind)) out.stage = out.kind;
+      if (out.stage && info.name) out.bowl = (/^(rose|sugar|orange|cotton|fiesta|peach) bowl/i.exec(info.name) || ['', ''])[1].toLowerCase();
     } catch (e) { warn('match context', e); }
     return out;
   }
@@ -146,7 +158,7 @@
   // ---- Building an event ---------------------------------------------------
   function event(type, side, who, extra) {
     var c = s.c, p = points(c), margin = p[side] - p[1 - side];
-    return Object.assign({type: type, kind: s.game.kind, game: s.game.name, side: side,
+    return Object.assign({type: type, kind: s.game.kind, game: s.game.name, stage: s.game.stage || '', bowl: s.game.bowl || '', side: side,
       team: name(c, side), other: name(c, 1 - side), spoken: spoken(c, side), spokenOther: spoken(c, 1 - side), player: who ? who.name : '', mine: !!(who && who.mine),
       late: late(c), clock: K.clock(seconds(c)), margin: margin, close: Math.abs(margin) <= 8,
       score: p[side] + '-' + p[1 - side]}, extra);

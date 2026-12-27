@@ -1,0 +1,19 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
+const G = path.join(__dirname, '../retro-bowl-ultimate/game'); global.window = global;
+global.RL27CommentaryCore = require(G + '/js/rl27-commentary-core.js'); require(G + '/js/rl27-voice.js');
+const V = global.RL27Voice, Cups = require(G + '/js/rl27-cups.js');
+test('each big game has its own welcome', () => {
+  for (const s of ['super', 'natl', 'conf', 'semi', 'playoff', 'state']) assert.match(V.special({type: 'open', stage: s}, V.STAGES), new RegExp('^sp-' + s));
+  assert.equal(V.special({type: 'open', stage: ''}, V.STAGES), '');
+  assert.deepEqual(V.named({type: 'open', stage: 'playoff', bowl: 'rose', spoken: 'Texas', spokenOther: 'Utah'}, 'sp-playoff-open'), ['sp-rose', 'sp-playoff-open', 't-texas', 't-utah']);
+  assert.deepEqual(V.named({type: 'open', stage: 'bowl', bowl: 'cotton'}, 'sp-bowl-open'), ['sp-cotton']);
+});
+test('a touchdown gets the special call once, then the usual ones', () => {
+  const e = {type: 'td', stage: 'super', kind: 'title'}; assert.equal(V.special(e, V.STAGES), 'sp-super-td'); assert.equal(V.special(e, V.STAGES), '');
+  assert.equal(V.special({type: 'td', stage: 'natl', late: true, swing: 'goahead'}, V.STAGES), '');
+});
+test('every rivalry trophy has its picture', () => {
+  for (const k in Cups.CUPS) { assert.match(k, /^\d+:\d+$/); assert.ok(fs.existsSync(G + '/html5game/trophies/rivalry/' + Cups.CUPS[k][0] + '.png'), k); }
+  assert.equal(Cups.cup(71, 73).name, Cups.cup(73, 71).name); assert.equal(Cups.cup(1, 2), null);
+});
