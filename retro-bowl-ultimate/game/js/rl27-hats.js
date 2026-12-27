@@ -37,5 +37,5 @@
       if (!S.open({label: 'Signing Day', scenes: scenes, done: done})) done();
     });
   }
-  root.RL27Hats = {waiting: waiting, show: show, hats: hats};
+  root.RL27Hats = {waiting: waiting, show: show, hats: hats, hat: hat};
 })(typeof window !== 'undefined' ? window : globalThis);
