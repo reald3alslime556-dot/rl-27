@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turns tools/college-uniforms.txt into the uniform files the game reads.
 
-Every college team gets a home, a road and its alternates. Teams missing from
+Every college team gets a home, a road and the alternates it really wore. Teams missing from
 the list (most of Division II) are built from their two real colors.
 """
 import colorsys, csv, glob, json, os, re
@@ -63,16 +63,16 @@ def goldless(value):
 
 
 def from_colors(a, b):
-    """home, away, alternates, extras for a team known only by its colors"""
+    """home, away, extras for a team known only by its colors (no invented alternates)"""
     if goldish(b):
-        return 'a/a/b,p=a', 'a/w/a,p=b', 'a/a/a,p=b;b/b/a,p=b', 'l:a=b t:a=b'
+        return 'a/a/b,p=a', 'a/w/a,p=b', 'l:a=b t:a=b'
     if b == '000000':
-        return 'a/a/w,p=k', 'a/w/k,p=a', 'k/k/k;a/a/k,p=a', 'l:a=k t:a=k'
+        return 'a/a/w,p=k', 'a/w/k,p=a', 'l:a=k t:a=k'
     if plain(b):
-        return 'a/a/w', 'w/w/a', 'a/a/a;k/k/k' if a != '000000' else 'a/a/a;w/w/w', ''
+        return 'a/a/w', 'w/w/a', ''
     if a == '000000':
-        return 'a/a/a,p=b', 'w/w/a,t=b,p=b', 'b/b/a,t=a,p=b;b/b/b,t=a', 'l:a=b l:w=b t:a=b'
-    return 'a/a/w,p=b', 'w/w/a,t=b,p=b', 'b/b/b,t=a,p=a;a/a/a,p=b', 'l:a=b l:w=a t:a=b'
+        return 'a/a/a,p=b', 'w/w/a,t=b,p=b', 'l:a=b l:w=b t:a=b'
+    return 'a/a/w,p=b', 'w/w/a,t=b,p=b', 'l:a=b l:w=a t:a=b'
 
 
 PALETTES = {}
@@ -137,7 +137,7 @@ def build():
         else:
             row = lookup[uid]
             colors = [row['color'], row['color2'] or 'FFFFFF']
-            home, away, alts, extra = from_colors(*map(clean, colors))
+            (home, away, extra), alts = from_colors(*map(clean, colors)), ''
         colors = list(map(clean, colors))
         team, pal = pairs(extra), dict(SHARED)
         pal['a'] = colors[0]
@@ -151,7 +151,7 @@ def build():
         try:
             looks = {'home': make_kit(home, 'home', team, pal), 'away': make_kit(away, 'away', team, pal)}
             alts = [a for a in alts.split(';') if a]
-            assert 1 <= len(alts) <= MAX_ALTS
+            assert len(alts) <= MAX_ALTS
             for i, alt in enumerate(alts, 1):
                 looks['alt%d' % i] = make_kit(alt, 'alt', team, pal)
         except (KeyError, ValueError, AssertionError) as error:

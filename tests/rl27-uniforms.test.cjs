@@ -4,9 +4,9 @@ const file = path.join(__dirname, '../retro-bowl-ultimate/game/html5game/v2/unif
 const lines = fs.readFileSync(file, 'utf8').replace(/\r/g, '').trim().split('\n').map((l) => l.split('\t'));
 const keys = lines[0], teams = lines.slice(1).map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i] || ''])));
 const parts = ['helmet', 'mask', 'logo', 'shirt', 'sleeve', 'pants', 'stripe', 'socks1', 'socks2'];
-test('every college team has a full home, road and alternate uniform', () => {
+test('every college team has a full home and road uniform', () => {
   assert.equal(teams.length, 427);
-  for (const t of teams) for (const kit of ['home', 'away', 'alt1']) for (const p of parts)
+  for (const t of teams) for (const kit of ['home', 'away']) for (const p of parts)
     assert.match(t[`${kit}_${p}`], /^\$[0-9a-f]{6}$/, `${t.name} ${kit} ${p}`);
 });
 test('home and road jerseys never look alike', () => {
@@ -42,4 +42,5 @@ test('alternates are written out by hand, never filled in by mixing pieces', () 
   assert.doesNotMatch(list + fs.readFileSync(path.join(__dirname, '../tools/build-college-uniforms.py'), 'utf8'), /alts=\d|def mix/);
   const look = (n) => { const t = teams.find((x) => x.name === n); return ['home', 'away', ...Array.from({ length: 10 }, (_, i) => `alt${i + 1}`)].filter((k) => t[`${k}_helmet`]).length; };
   assert.equal(look('Oregon'), 12); assert.equal(look('Tennessee'), 4);
+  for (const n of ['Alabama', 'Texas', 'Penn State', 'USC', 'LSU', 'Auburn']) assert.equal(look(n), 2, n); // no alternate worn in 2026
 });
