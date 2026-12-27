@@ -978,7 +978,7 @@
   function userSign(m, list, year, moved) {
     var done = [];
     list.forEach(function (x) {
-      if (root.ds_list_size(m.gmlroster) >= D.cap) return;
+      if (root.ds_list_size(m.gmlroster) >= D.cap && !x.extra) return;
       var mv = x.kind === 'T' ? moved[x.ref] : null;
       if (x.kind === 'T' && !mv) return;
       var age = mv ? Number(mv.age) || x.age : 18;
@@ -1115,10 +1115,42 @@
     removeMovers(m, gone);
     return true;
   }
+  function seasonKeys() { return typeof root.rb_dynasty_stat_keys === 'function' ? root.rb_dynasty_stat_keys() : CAREER; }
+  // RL 27: a trade (rl27-find.js). One of theirs for one or more of yours, same
+  // players on both sides. Everything is checked before either roster changes.
+  function swap(m, from, ref, give) {
+    var year = Number(m.gmlyear) || 1, me = Number(m.gmlmyteam_id), t = teamById(m, from), theirs = exists(t) && root.rb_dynasty_from_team(t);
+    if (!Array.isArray(theirs) || Number(from) === me) return false;
+    var mv = theirs.filter(function (p) { return p && String(p.id) === String(ref); })[0], mine = {}, going = {};
+    if (!mv) return false;
+    rosterOf(m, m.gmlmyteam).forEach(function (p) { if (p.ref && give.indexOf(p.ref) >= 0) mine[p.ref] = p; });
+    if (!give.length || give.some(function (r) { return !mine[r]; })) return false;
+    var i, n, r, k;
+    for (i = 0; i < root.ds_list_size(m.gmlroster); i++) {
+      n = root.ds_list_find_value(m.gmlroster, i); r = exists(n) && nativeRef(n);
+      if (!r || !mine[r] || going[r]) continue;
+      going[r] = cpuFromNative(m, n, mine[r], year); going[r].transferred = year;
+      seasonKeys().forEach(function (c) { var v = Number(get(n, 'stat_' + c)); if (v) going[r].stats[c] = v; });
+    }
+    if (give.some(function (g) { return !going[g]; }) || theirs.length - 1 + give.length > D.cap || root.ds_list_size(m.gmlroster) + 1 - give.length > D.cap) return false;
+    var before = root.ds_list_size(m.gmlroster), moved = {}, gone = {}, bar = function (key, d) { return function (b) { return Number(mv[key + b]) || d; }; };
+    var x = {id: 0, kind: 'T', ref: String(ref), from: Number(from), pos: mv.pos, stars: clamp(Math.round(mv.stars), 1, 5), age: mv.age, name: mv.name, bars: BARS.map(bar('rb', 3)), pots: BARS.map(bar('rbMax', 6)), extra: 1};
+    moved[x.ref] = mv;
+    if (!userSign(m, [x], year, moved).length) return false;
+    n = root.ds_list_find_value(m.gmlroster, before);
+    for (k in mv.stats || {}) if (Number(mv.stats[k]) && seasonKeys().indexOf(k) >= 0) set(n, 'stat_' + k, Number(mv.stats[k]));
+    gone[me] = {}; give.forEach(function (g) { gone[me][g] = 1; });
+    removeMovers(m, gone);
+    theirs = theirs.filter(function (p) { return p !== mv; }).concat(give.map(function (g) { return going[g]; }));
+    if (typeof root.rb_dynasty_reserve_depth === 'function') root.rb_dynasty_reserve_depth(theirs);
+    theirs.sort(function (a, b) { return SLOTS.indexOf(a.pos) - SLOTS.indexOf(b.pos) || b.stars - a.stars; });
+    root.rb_dynasty_save_roster(t, theirs, year);
+    return true;
+  }
   function rosterRoom(m) { return Math.max(0, D.cap - root.ds_list_size(m.gmlroster)); }
 
   root.RBC27Recruiting = {
-    moveOne: moveOne, rosterRoom: rosterRoom,
+    moveOne: moveOne, swap: swap, rosterOf: rosterOf, coachDynasty: coachDynasty, rosterRoom: rosterRoom,
     active: active, ensure: ensure, pool: function () { var m = RBC27.master(); return m ? mine(m) : null; },
     schools: schools, options: options, userOptions:userOptions, budget: budgetFor, runWeek: runWeek, gameOf: gameOf,
     round: round, signingDay: signingDay, portalOn: portalOn, portalOpen: portalOpen, portalWeek: portalWeek, entrants: entrants, finish: finish, openOfferRoster: openOfferRoster, offerRosterOpen: function () { return !!offerRoster; },

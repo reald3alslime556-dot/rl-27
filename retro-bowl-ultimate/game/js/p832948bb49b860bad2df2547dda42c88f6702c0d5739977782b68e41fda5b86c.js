@@ -926,11 +926,15 @@
       award: state.rbAwards?.[state.year] || null};
   }
   function careerOffers(p) {
-    return state.teams.map(function (roster, club) {
+    var cut = state.rbPlayerCareer?.cut;
+    var list = state.teams.map(function (roster, club) {
       var peers = C.lineup(state, club).filter(function (q) { return q.pos === p.pos; });
-      return {club: club, fits: C.fits(roster.concat(p), C.ceiling(state, club)),
+      return {club: club, fits: C.fits(roster.concat(p), C.ceiling(state, club)), room: roster.length < C.limit ? C.room(state, club) : 0,
         gap: peers.length ? p.ovr - Math.min.apply(null, peers.map(function (q) { return q.ovr; })) : 99};
-    }).filter(function (offer) { var cut = state.rbPlayerCareer?.cut; return offer.fits && !(cut && cut.year === state.year && cut.club === offer.club); }).sort(function (a, b) { return b.gap - a.gap || a.club - b.club; }).slice(0, 3);
+    }).filter(function (offer) { return !(cut && cut.year === state.year && cut.club === offer.club); });
+    var full = list.filter(function (offer) { return offer.fits; }).sort(function (a, b) { return b.gap - a.gap || a.club - b.club; }).slice(0, 3);
+    // RL 27: nobody can pay his price. The clubs with the most room still call; he has to negotiate (rl27-contract.js).
+    return full.length ? full : list.filter(function (offer) { return offer.room >= 1; }).sort(function (a, b) { return b.room - a.room || b.gap - a.gap; }).slice(0, 3).map(function (offer) { offer.low = true; return offer; });
   }
   function careerSign(m, club) {
     var info = careerStatus(m);
@@ -1033,6 +1037,36 @@
       state.market.push(C.freeAgent(state, found.player));
       state.rbPlayerCareer.cut = {club: found.club, year: state.year}; // they do not sign you right back
     });
+  }
+  // RL 27: contract talks (rl27-contract.js). What the league says a deal of
+  // this length is worth, and what the club can still spend on him.
+  function careerTerms(m, years, club) {
+    var info = careerStatus(m);
+    if (!info || !info.player || info.retired || !(club >= 0) || (state.phase !== 'season' && state.phase !== 'renew')) return null;
+    var p = careerPlayer(info.entry.ref).player, counted = info.club === club && p.years > 0 ? p.salary : 0;
+    var better = state.teams[club].filter(function (q) { return q.id !== p.id && !q.retired && q.ovr > p.ovr; }).length;
+    return {market: C.veteranSalary(state, p, Math.max(1, Math.min(4, years))), room: C.room(state, club) + counted + (info.club === club ? 0 : C.needs(state.teams[club]).indexOf(p.pos) >= 0 ? 1 : 0), rank: better + 1};
+  }
+  function careerContract(m, deal, club) {
+    var info = careerStatus(m), years = Math.floor(num(deal.years, 0)), salary = Math.floor(num(deal.salary, 0));
+    if (!info || !info.player || info.retired || years < 1 || years > 4 || salary < 1) return false;
+    var home = club == null ? info.club : club, t = careerTerms(m, years, home);
+    if (!t || (club == null ? info.club < 0 : !info.offers.some(function (o) { return o.club === club; }))) return false;
+    if (salary > t.room) throw Error('That does not fit under the salary cap');
+    var prior = state;
+    try {
+      state = JSON.parse(JSON.stringify(state));
+      var p = careerPlayer(info.entry.ref).player;
+      if (club != null) {
+        state.market.splice(state.market.indexOf(p), 1); p.years = years;
+        p.rbSignedWeek = state.year * 100 + state.week; state.teams[club].push(p);
+        if (state.teams[club].length > C.limit) throw Error('Their roster is full');
+      } else p.years = Math.max(0, num(p.years, 0)) + years;
+      p.salary = salary;
+      C.validate(state);
+      if (!writeDynasty()) throw Error('Could not save the contract');
+      return true;
+    } catch (error) { state = prior; throw error; }
   }
   // Keep the player through the CPU contract market, which normally drops
   // unsigned players outside its shortlist. Never overwrite another starter.
@@ -2214,6 +2248,6 @@
     franchise: openFranchise, you: function () { return state && state.rbYou || null; }, pickClub: pickClub,
     headlines: function () { return collegeHeadlines(RBC27.master()); },
     carouselMoves: carouselMoves,
-    careerDraft: careerDraft, careerStatus: careerStatus, careerWeek: careerWeek, careerSign: careerSign, careerRenew:careerRenew, careerPractice:careerPractice, careerDeals: careerDeals, careerTrade: careerTrade, careerRelease: careerRelease,
+    careerDraft: careerDraft, careerStatus: careerStatus, careerWeek: careerWeek, careerSign: careerSign, careerTerms: careerTerms, careerContract: careerContract, careerRenew:careerRenew, careerPractice:careerPractice, careerDeals: careerDeals, careerTrade: careerTrade, careerRelease: careerRelease,
     offseason: function (candidates) { var m = RBC27.master(); return dynasty(m) && state ? offseason(m, num(m.gmlyear, 1), candidates || []) : null; }};
 })(typeof window !== 'undefined' ? window : null);

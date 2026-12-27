@@ -692,17 +692,23 @@
   // The HTML5 startup clears gmlmobile_device for every browser, bypassing
   // the original second-finger bullet toggle. Restore that native branch
   // only for a live touch aim, not for menus, kicking or desktop mouse input.
-  var touchAim=false,secondaryReleased=false,primaryTouch=null;
+  // RL 27: a phone reports one lift twice, pointerup (the engine's release) and then
+  // touchend (ours). A frame between the two used to count the tap twice, which skipped
+  // the bullet. Each press of the second finger may change the pass type once.
+  // Only fingers on the field count: the ROLL stick (rl27-rollout.js) has its own.
+  var touchAim=false,secondaryReleased=false,primaryTouch=null,secondPress=0,secondUsed=0;
   var canvas=root.document&&root.document.getElementById('canvas');
   if(canvas&&canvas.addEventListener){
     canvas.addEventListener('touchstart',function(e){
-      if(primaryTouch===null&&e.touches.length){
-        primaryTouch=e.touches[0].identifier;secondaryReleased=false;
+      var on=Array.from(e.targetTouches||e.touches||[]);
+      if(on.length&&!on.some(function(t){return t.identifier===primaryTouch;})){
+        primaryTouch=on[0].identifier;secondaryReleased=false;
       }
-      touchAim=e.touches.length>0;
+      if(on.length>1)secondPress++;
+      touchAim=on.length>0;
     },true);
     canvas.addEventListener('touchend',function(e){
-      var remaining=Array.from(e.touches||[]);
+      var remaining=Array.from(e.targetTouches||e.touches||[]);
       if(remaining.some(function(t){return t.identifier===primaryTouch;})&&
          Array.from(e.changedTouches||[]).some(function(t){return t.identifier!==primaryTouch;}))
         secondaryReleased=true;
@@ -752,16 +758,21 @@
         var mouseRelease=root.mouse_check_button_released;
         var queued=touchInput&&secondaryReleased,cycled=false;
         if(touchInput)secondaryReleased=false;
+        if(touchInput&&secondUsed===secondPress)queued=false;
         function consumeCycle(){
           if(!cycled){cycleTouchPassMode(ball);cycled=true;}
           return false; // Native must not also toggle the bullet flag.
         }
         try{
           if(touchInput)g.gmlmobile_device=true;
-          if((queued||newCycle)&&typeof release==='function')
+          if((touchInput||newCycle)&&typeof release==='function')
             root.device_mouse_check_button_released=function(device,button){
               var secondary=device===1&&button===1;
               var released=secondary&&queued?true:release.apply(this,arguments);
+              if(secondary&&released&&touchInput){
+                if(secondUsed===secondPress)return false; // this tap already counted
+                secondUsed=secondPress;
+              }
               return newCycle&&secondary&&released?consumeCycle():released;
             };
           if(newCycle&&typeof mouseRelease==='function')

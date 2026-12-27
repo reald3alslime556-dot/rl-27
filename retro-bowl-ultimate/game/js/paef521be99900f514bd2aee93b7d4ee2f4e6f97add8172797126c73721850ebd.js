@@ -45,6 +45,7 @@
       var b = e.target.closest('[data-act]');
       if (!b) return;
       var act = b.getAttribute('data-act');
+      if (act === 'ceremony') { root.RL27Heisman.play(master()); return; }
       if (act === 'back') return close();
       view = act; draw();
     });
@@ -162,6 +163,7 @@
       view === 'fresh' ? teamView(a, 'freshman', 'FRESHMAN ALL-AMERICA', function (p) { return p.pos; }) :
       view === 'coach' ? coachView(a) : pastView();
     h += UI.icon('back', {label: 'Back', attrs: {'data-act': 'back', style: at(5, 230, 32, 31)}});
+    if (view === 'heisman' && a && a.winner && root.RL27Heisman && root.RL27Heisman.ready(m)) h += UI.button('WATCH THE CEREMONY', {cls: 'rbc-ui-sel', attrs: {'data-act': 'ceremony', style: at(140, 120, 200, 34)}});
     var x = 64, list5 = tabs(), gap = list5.length > 4 ? 6 : 8;
     if (list5.length > 4) x = 50;
     list5.forEach(function (t) {

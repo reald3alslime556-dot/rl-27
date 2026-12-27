@@ -195,8 +195,8 @@
     var a = answer(), h = root.RBC27UI.header('TRADE CENTER', {badges: false, right: 'DEADLINE WK ' + T().RULES.deadline});
     h += text('YEAR ' + v.s.year + '  WK ' + v.s.week, 6, 4, 110, 22);
     h += sidePane('give', 8, a.result && a.result.mine) + sidePane('get', 244, a.result && a.result.theirs);
-    h += back() + button('TRADE BLOCK', 'block', 45, 232, 100, 31);
-    h += text(v.msg || a.text, 151, 227, 217, 38, v.msg ? 'rbc-ui-gold' : a.cls);
+    h += back() + button('TRADE BLOCK', 'block', 45, 232, 88, 31) + button('FIND PLAYER', 'find', 138, 232, 88, 31);
+    h += text(v.msg || a.text, 231, 227, 140, 38, v.msg ? 'rbc-ui-gold' : a.cls);
     return h + button('REVIEW', 'propose', 375, 232, 97, 31, a.ok ? '' : 'rbc-ui-off');
   }
   function teamPicker() {
@@ -297,6 +297,18 @@
       return;
     }
     if (v.s.phase !== 'season' || v.s.week > T().RULES.deadline) return;
+    // RL 27: pick any player in the league and see what his club wants (rl27-find.js).
+    if (a === 'find') {
+      if (root.RL27Find) root.RL27Find.nfl({s: v.s, T: T(), code: code, team: team, choose: function (deal) {
+        if (!v) return;
+        v.club = deal.club; v.deal = deal; v.at.get = v.at.give = 0; v.tab.get = v.tab.give = 'deal';
+        if (!deal.give.length && !deal.givePicks.length) v.tab.give = 'players';
+        v.view = 'build'; v.msg = '';
+        if (answer().ok) v.pending = JSON.parse(JSON.stringify(deal));
+        draw();
+      }});
+      return;
+    }
     if (a === 'teams' || a === 'block') v.view = a;
     else if (p[0] === 'choose') {
       var club = Number(p[1]);

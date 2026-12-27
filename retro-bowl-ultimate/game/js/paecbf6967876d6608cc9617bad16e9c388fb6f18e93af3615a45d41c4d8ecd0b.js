@@ -63,6 +63,7 @@
         t(race&&!tab?(race.place===1?'You lead the race':(race.leader-race.pts)+' points behind the leader'):
         tab===4?'CAREER HONORS':winner?'FINAL RESULTS':'WEEK '+m.gmlweek+'    WATCH LIST',155,237,313,28,8,muted,'right');
     }
+    if(!tab&&winner&&root.RL27Heisman?.ready(m))footer=H.button('WATCH THE CEREMONY',265,237,205,28,()=>root.RL27Heisman.play(m),'j-primary');
     return {title:'COLLEGE AWARDS',extra:out,footer};
   });
 })(typeof window!=='undefined'?window:globalThis);

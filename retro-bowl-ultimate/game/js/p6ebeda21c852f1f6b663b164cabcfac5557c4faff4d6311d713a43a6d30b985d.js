@@ -230,8 +230,8 @@
     if(o)return {title:'SIGN CONTRACT?',back:reset,extra:b(9,35,462,139,ink)+logo(o.club,27,57,91,true)+
       t(team(o.club),139,47,314,25,14,gold)+t(term(q)+'    '+salary(q)+' / YEAR',139,81,310,19,10)+
       t(o.gap>=0?'Projected starter':'Compete for a roster spot',139,108,310,18,9,mint)+
-      t('Accepting closes all other offers.',139,136,310,19,8,muted)+
-      btn('CANCEL',reset,80,187,154,38)+btn('SIGN CONTRACT',()=>sign(x,o),244,187,158,38,'j-primary')};
+      t(o.low?'They only have $'+o.room+'M of cap room. Work out a deal.':'Accepting closes all other offers.',139,136,320,19,8,o.low?gold:muted)+
+      btn('CANCEL',reset,9,187,130,38)+(root.RL27Contract?.live(x)?btn('NEGOTIATE',()=>root.RL27Contract.with(o.club),145,187,160,38,o.low?'j-primary':'j-tab'):'')+(o.low?'':btn('SIGN CONTRACT',()=>sign(x,o),311,187,160,38,'j-primary'))};
     let out=t('ASKING PRICE',12,36,112,19,9,gold)+t(salary(q)+' / YEAR    '+term(q),129,36,198,19,9)+
       t(x.pos+'   '+(q.rating??root.RBC27CareerBuilder.grade(x.s))+' OVR',337,36,130,19,9,mint,'right')+
       t('CLUB',16,60,91,16,8,muted)+t('ROLE',169,60,94,16,8,muted)+t('OVR EDGE',294,60,76,16,8,muted);
@@ -257,8 +257,9 @@
       out+=t('SEASON COMPLETE',214,39,253,21,11,gold)+
         t(q.years>0?term(q)+' left on your deal':'Your contract has expired.',214,70,253,19)+
         t(q.years>0?'Report for another season.':'Return or test the market.',214,93,253,20,8,muted)+
-        btn('NEXT SEASON',()=>renew(x,false),213,133,256,38,'j-primary');
-      if(q.years<=0)out+=btn('TEST FREE AGENCY',()=>renew(x,true),213,180,256,36);
+        btn('NEXT SEASON',()=>renew(x,false),213,118,256,34,'j-primary');
+      if(root.RL27Contract?.live(x))out+=btn('NEGOTIATE A NEW DEAL','contractTalk',213,157,256,34);
+      if(q.years<=0)out+=btn('TEST FREE AGENCY',()=>renew(x,true),213,196,256,34);
     }else{
       // An NFL week reads like a college one: the matchup across the top,
       // the player and the deal on the left, the week's choices on the right.
@@ -288,8 +289,8 @@
       t(fmt(pay(q))+' per regular season week',214,91,252,16)+
       t(free?q.offers?.length+' offers available':paid+' / 18 pay weeks elapsed',214,113,251,16,8,muted)+
       bar(214,133,250,7,free?0:paid,18)+
-      t(free?'Compare teams before signing.':'When your deal expires you can',214,151,252,16)+
-      t(free?'': 'return or test free agency.',214,168,252,16)+
+      (root.RL27Contract?.live(x)&&(!free||q.offers?.length)?btn(free?'NEGOTIATE A DEAL':'NEGOTIATE A NEW DEAL','contractTalk',213,150,256,36,'j-primary'):
+        t('Compare teams before signing.',214,151,252,16))+
       t('PRO PAY   '+fmt(x.j.proEarnings),214,198,251,19,9,gold);
     return {title:'CONTRACT',extra:out,footer:btn('ENDORSEMENTS','nil',151,238,127,28)+
       btn('LEGACY','legacy',283,238,87,28,'j-flat')+btn(free?'OFFERS':'TEAM','pros',375,238,94,28,'j-tab')};

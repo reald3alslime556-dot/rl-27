@@ -174,7 +174,7 @@
       title=x.pro?'PRO LEAGUE':'COLLEGE LEAGUE';
       detail=x.pro?'Follow the standings and your club.':'Follow the standings and season news.';
       primary=['VIEW LEAGUE','league'];
-      links=x.pro?[['CONTRACT','Review your pay and years remaining','contractInfo'],['PRO TEAM','Team screen and season decisions','pros']]:[];
+      links=x.pro?[['CONTRACT','Your pay, years left and new deals','contractInfo'],['PRO TEAM','Team screen and season decisions','pros']]:[];
     }else{
       title=role(x,p);
       detail=root.RBC27CareerPractice.gapLine(x,r);
@@ -182,6 +182,7 @@
       primary=['VIEW DEPTH CHART','depth'];
       links=[['COACHES','Talk to your staff','coaches'],['PROMISES','See what the team committed to','promises']];
       if(!x.pro)links.push(['SCOUTING','Check your draft stock','scouting']);
+      if(!x.pro&&root.RL27Contract?.live(x))links.push(['CONTRACT',root.RL27Contract.line(x),'contractTalk']);
       if(root.RL27Transfer?.live(x))links.push(['TRANSFER PORTAL',root.RL27Transfer.rows(x.s)?'Your name is in':root.RL27Transfer.status(x)==='open'?'The window is open':'Look at other schools','transfer']);
     }
     const club=team(x);
@@ -192,8 +193,8 @@
       btn(primary[0],primary[1],17,188,192,35,'rbc-ui-pick');
     if(section==='schedule')out+=nextGame(x,225,75,245);
     links.forEach(([label,description,id],i)=>{
-      const y=(section==='schedule'?123:74)+i*39;
-      out+=H.rowLink(label,description,()=>H.open(id),225,y,245,38);
+      const step=links.length>4?32:39,y=(section==='schedule'?123:74)+i*step;
+      out+=H.rowLink(label,description,()=>H.open(id),225,y,245,step-1);
     });
     return {title:'FOOTBALL',extra:out,destinations:true,unread:inbox.unread};
   });
