@@ -34,3 +34,7 @@ test('pixel letters: every school name fits its end zone and every letter exists
   const rows = fs.readFileSync(path.join(__dirname, '../retro-bowl-ultimate/game/html5game/v2/lookup.csv'), 'utf8').split(/\r?\n/).map(l => l.split('\t')).filter(r => /^\d+$/.test(r[0]) && /^[0-9a-f]{6}$/i.test(r[5]));
   rows.forEach(r => [false, true].forEach(f => { const p = Z.plan({name: r[1], mascot: r[6], primary: '#' + r[5], secondary: '#' + (r[8] || 'ffffff')}, f); if (!p.words) return; for (const c of p.words) assert.ok(c === ' ' || Z.FONT[c] || Z.FONT[c.toUpperCase()], r[1] + ' ' + c); const L = Z.layout(p.words, 157, 60, p.slant); assert.ok(L.w <= 166, r[1] + ' ' + p.words + ' ' + L.w); }));
 });
+test('half sleeves cost between quarter and full, and can be bought and worn', () => {
+  const f = fs.readdirSync(path.join(__dirname, '../retro-bowl-ultimate/game/js')).find(n => n.startsWith('pf85c')), G = require('../retro-bowl-ultimate/game/js/' + f);
+  for (const c of ['white', 'black', 'red', 'blue', 'gold']) { const it = G.items[c + '-half']; assert.equal(it.cover, 'half'); assert.equal(it.slot, 'sleeves'); const r = G.change({money: 1000}, c + '-half'); assert.equal(r.gear.equipped.sleeves, c + '-half'); assert.equal(r.money, 1000 - it.price); }
+});

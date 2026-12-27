@@ -115,7 +115,7 @@
   // Blue is shared by the face, hands, arms and legs. Split the original
   // frame into small clips that the preview and the field shader can share.
   function gearRegions(pixels,w,h){
-    const parts={mask:[],sleeves:[],gloves:[],quarter:[],knee:[],oneLeg:[]},arms=armBand(pixels,w,h);
+    const parts={mask:[],sleeves:[],gloves:[],quarter:[],half:[],knee:[],oneLeg:[]},arms=armBand(pixels,w,h);
     // The knee: pants touching the top of the sock, where a leg sleeve starts.
     const is=(x,y,...sets)=>{const i=(y*w+x)*4;return x>=0&&y>=0&&x<w&&y<h&&pixels[i+3]>0&&sets.some(q=>pixels[i]===q[0]&&pixels[i+1]===q[1]&&pixels[i+2]===q[2]);};
     const PANTS=[[255,0,255],[128,0,128],[0,0,128]],CALF=[[0,128,0],[0,127,0]];
@@ -188,6 +188,14 @@
       }
       previous=row;
     }
+    // A half sleeve stops at the elbow, midway between quarter and full: the
+    // upper row, then the next row from the pixel farthest from the hand.
+    const flat=list=>list.flatMap(([x,y,n])=>Array.from({length:n},(_,i)=>[x+i,y]));
+    const hands=flat(parts.gloves),arm=flat(parts.sleeves);
+    const reach=([x,y])=>Math.min(99,...hands.map(q=>Math.hypot(q[0]-x,q[1]-y)));
+    const upper=arm.filter(q=>q[1]===arms.top),next=arm.filter(q=>q[1]===arms.top+1).sort((p,q)=>reach(q)-reach(p)||p[0]-q[0]);
+    const want=Math.ceil((upper.length+arm.length)/2);
+    for(const [x,y] of upper.concat(next.slice(0,Math.max(0,want-upper.length))))parts.half.push([x,y,1,1]);
     return parts;
   }
   var gearCache=new WeakMap();
