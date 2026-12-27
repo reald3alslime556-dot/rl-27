@@ -126,7 +126,7 @@
         [rows[3],'CALENDAR','tick','#c24747'],[rows[4],'MOOD','attitude','#2d2a5c',0,ui.face(m.morale)],[rows[5],'COACHES','details','#2c7f83'],
         [rows[6],'DATING','heart','#e06b7f',Number(a.incoming?.read===false)+a.due.filter(v=>v.partner&&!v.read).length],
         [rows[7],'HOME','home','#d88a35'],[rows[8],'NEWS','info','#666a78',root.RL27Fans?.press(x)?1:0],
-        [rows[9],'PHOTOS','cup','#3e9fb0'],[{go:nav('lifestyle')},'WALLET','store','#7c4fb0'],[{go:nav('nil')},x.pro?'DEALS':'NIL','star_b','#b3952e']
+        [rows[9],'PHOTOS','cup','#3e9fb0'],[{go:nav('lifestyle')},'WALLET','store','#7c4fb0'],[{go:nav(x.pro&&root.RL27Endorse?.live(x)?'endorse':'nil')},x.pro?'DEALS':'NIL','star_b','#b3952e',root.RL27Endorse?.unread(x)]
       ];
       // RL 27: friends on other teams (rl27-recruit.js), college only.
       if (x.setup && root.RL27Hs) apps[9]=[{go:nav('hsHub')},'RECRUITING','cup','#a8472f',root.RL27Hs.unread(x)];
@@ -407,7 +407,7 @@
       return screen('CALENDAR',out+opts.html,footer+opts.foot+btn('MOOD',153,237,82,28,nav('mood'),'j-quiet'));
     }
 
-    const deals = x.pro?'ENDORSEMENTS':'NIL DEALS';
+    const deals = x.pro?'SIDE JOBS':'NIL DEALS';
     const icons = {shoes:'jacket',console:'gamepad_any',film:'details',dog:'heart',gym:'training',
       trophy:'jacket',car:'spanner',loft:'home',coupe:'spanner',house:'home',clinic:'training',villa:'home'};
     const activity = {console:'Game night',dog:'Walk the dog',gym:'Home workout',car:'Road trip',

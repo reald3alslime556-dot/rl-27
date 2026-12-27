@@ -272,7 +272,8 @@
         t(x.pos+'   AGE '+q.age,84,113,112,12,7,muted)+t(q.player.start?'STARTER':'BACKUP',84,127,112,14,9,q.player.start?mint:gold)+
         t(q.club>=0?salary(q)+' / YEAR':'NO CONTRACT',16,166,180,14,9,'#fff')+t(q.club>=0?term(q)+' LEFT':'',16,182,180,12,7,muted)+
         t(pre?'Camp score 85 earns the start.':playNow?'Ready for kickoff.':'Simulate to advance the league.',16,200,180,24,7,mint);
-      out+=(ui.tile?ui.tile('PRACTICE','cone',206,92,130,62,()=>H.open('practice'))+ui.tile(pre?'PRESEASON':'DEPTH CHART','details',340,92,130,62,()=>H.open(pre?'camp':'depth')):
+      out+=(ui.tile?root.RL27Endorse?.live(x)?ui.tile('PRACTICE','cone',206,92,85,62,()=>H.open('practice'))+ui.tile(pre?'PRESEASON':'DEPTH CHART','details',295,92,86,62,()=>H.open(pre?'camp':'depth'))+ui.tile('DEALS','star_b',385,92,85,62,()=>H.open('endorse'),root.RL27Endorse.unread(x)||0):
+        ui.tile('PRACTICE','cone',206,92,130,62,()=>H.open('practice'))+ui.tile(pre?'PRESEASON':'DEPTH CHART','details',340,92,130,62,()=>H.open(pre?'camp':'depth')):
         btn('PRACTICE','practice',206,92,130,62)+btn(pre?'PRESEASON':'DEPTH CHART',pre?'camp':'depth',340,92,130,62));
       if(playNow)out+=btn(x.preview?'TEST GAME':'PLAY GAME',actions.play,206,160,264,40,'j-primary');
       if(actions)out+=btn('SIM WEEK',actions.sim,206,playNow?204:160,264,playNow?27:71,playNow?'j-tab':'j-primary');
@@ -293,7 +294,7 @@
       (root.RL27Contract?.live(x)&&(!free||q.offers?.length)?btn(free?'NEGOTIATE A DEAL':'NEGOTIATE A NEW DEAL','contractTalk',213,150,256,36,'j-primary'):
         t('Compare teams before signing.',214,151,252,16))+
       t('PRO PAY   '+fmt(x.j.proEarnings),214,198,251,19,9,gold);
-    return {title:'CONTRACT',extra:out,footer:btn('ENDORSEMENTS','nil',151,238,127,28)+
+    return {title:'CONTRACT',extra:out,footer:btn('ENDORSEMENTS',root.RL27Endorse?.live(x)?'endorse':'nil',151,238,127,28)+
       btn('LEGACY','legacy',283,238,87,28,'j-flat')+btn(free?'OFFERS':'TEAM','pros',375,238,94,28,'j-tab')};
   });
   H.page('proStats',x=>{

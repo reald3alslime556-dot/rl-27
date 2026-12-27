@@ -477,7 +477,7 @@
   H.page('wardrobe',function(x){
     var ui=H.ui,g=G.wardrobe(x.s),state=H.frame(),slots=['sleeves','legs','socks','cleats','mask'];
     state.tab=state.tab||0;
-    var slot=slots[state.tab],ids=Object.keys(G.items).filter(function(id){return G.items[id].slot===slot;});
+    var slot=slots[state.tab],ids=Object.keys(G.items).filter(function(id){return G.items[id].slot===slot&&(!G.items[id].deal||g.owned.includes(id));});
     var id=ids.includes(state.item)?state.item:ids[0],item=G.items[id],owned=g.owned.includes(id),worn=g.equipped[slot]===id;
     function tryOn(id){
       var s=copy(x);

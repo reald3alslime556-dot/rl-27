@@ -9,6 +9,9 @@
     'white-cleats': {name:'WHITE CLEATS', price:350, slot:'cleats', rgb:[.95,.95,.95]},
     'gold-cleats': {name:'GOLD CLEATS', price:600, slot:'cleats', rgb:[.93,.68,.20]},
     'red-cleats': {name:'RED CLEATS', price:350, slot:'cleats', rgb:[.86,.16,.18]},
+    // Only from a cleat deal in the NFL (rl27-endorse.js).
+    'stride-cleats': {name:'STRIDE CLEATS', price:0, slot:'cleats', rgb:[.96,.45,.12], deal:true},
+    'voltic-cleats': {name:'VOLTIC CLEATS', price:0, slot:'cleats', rgb:[.72,.95,.15], deal:true},
     'ice-sleeves': {name:'ICE SLEEVES', price:450, slot:'sleeves', rgb:[.35,.76,.96]},
     'tint': {name:'SMOKE VISOR', price:400, slot:'mask', rgb:[.15,.16,.22]},
     'clear': {name:'CLEAR VISOR', price:150, slot:'mask', rgb:[.7,.9,.98]},
@@ -63,7 +66,7 @@
       if (gear.equipped[item.slot] === id) delete gear.equipped[item.slot];
       else gear.equipped[item.slot] = id;
     } else {
-      if (balance < item.price) return null;
+      if (item.deal || balance < item.price) return null;
       balance -= item.price;
       gear.owned.push(id);
       gear.equipped[item.slot] = id;

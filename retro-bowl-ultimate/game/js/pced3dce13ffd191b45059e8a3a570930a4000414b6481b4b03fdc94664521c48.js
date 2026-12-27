@@ -302,6 +302,12 @@
     if (cost) bank(s,d,-cost,label || 'GEAR',false);
     return true;
   }
+  // Money from outside these pages, with its own line in the bank (RL 27).
+  function earn(s,amount,label) {
+    var d = social(s);
+    reconcile(s,d);
+    bank(s,d,Math.max(0,Number(amount) || 0),label || 'INCOME',true);
+  }
   // High school advances on the recruiting board, including simmed games.
   // Opening a page, reloading or changing settings must never advance a week.
   function seniorWeek(m,h,week) {
@@ -326,7 +332,7 @@
     d.used = {};
     d.balance = life.money || 0;
   }
-  root.RBC27CareerSocial = {mood,trust,coachStyle,practice,breach,purchase,seniorWeek,signing,coachName:s => social(s).coach,
+  root.RBC27CareerSocial = {mood,trust,coachStyle,practice,breach,purchase,earn,seniorWeek,signing,coachName:s => social(s).coach,
     training:s => Number(!!social(s).inventory.film) + Number(!!social(s).inventory.gym)};
 
   page('social',(x,d,s) => panel('PHONE',x.time + ' TIME   ' + d.fans + ' FOLLOWERS   ' + cash(s.money || 0),[
@@ -876,7 +882,7 @@
     return '';
   }
   function deal(d,i) { return d.contracts.find(c => c.id === i); }
-  page('nil',(x,d,s) => panel(x.pro ? 'ENDORSEMENTS' : 'NIL DEALS','FAME ' + Math.round(s.clout || 0) + ' / REP ' + d.rep + ' / ' + d.contracts.length + ' OF 2 SIGNED',
+  page('nil',(x,d,s) => panel(x.pro ? 'SIDE JOBS' : 'NIL DEALS','FAME ' + Math.round(s.clout || 0) + ' / REP ' + d.rep + ' / ' + d.contracts.length + ' OF 2 SIGNED',
     catalog(x,d).map((b,i) => {
       var c = deal(d,i);
       var status = c ? (c.done ? 'Delivered' : 'Due / ' + b[6] + ' time') + ' / ' + cash(c.pay) + ' x ' + c.left :
@@ -947,7 +953,8 @@
   };
   page('lifestyle',(x,d,s) => panel('LIFESTYLE',cash(s.money || 0) + ' AVAILABLE / ' + cash(bills(d)) + ' WEEKLY BILLS',[
     link('BANKING','Balance, income and expenses','banking'),
-    link(x.pro ? 'ENDORSEMENTS' : 'NIL DEALS',d.contracts.filter(c => !c.done).length + ' jobs due / ' + cash(forecast(d)),'nil'),
+    x.pro && root.RL27Endorse?.live(x) ? link('ENDORSEMENTS',root.RL27Endorse.book(x).deals.length + ' deals / ' + root.RL27Endorse.unread(x) + ' offers','endorse') :
+      link(x.pro ? 'SIDE JOBS' : 'NIL DEALS',d.contracts.filter(c => !c.done).length + ' jobs due / ' + cash(forecast(d)),'nil'),
     link('MARKETPLACE','Cars, homes, gear and more','marketplace'),
     link('MY STUFF',owned(d).length + ' owned / sell for 65%','inventory'),
     link('PLANS','Activities unlocked by purchases','calendar')
