@@ -129,7 +129,7 @@
   }
   function heat(n) { f.g.heat = K.clamp(f.g.heat + n, 0, 100); var o = f.g.o; if (o && o.note) o.note.heat = f.g.heat; }
   function settle(who) { // what it does to your career
-    var o = f.g.o, k = f.choice, s = o.s, F2 = root.RL27Fans, e = K.cost(k, f.won, who === 'us'), fans = F2 ? F2.shares(e.fans, num(o.j.social && o.j.social.fans)) : 0; if (k === 'swing') f.g.swings++; heat(k === 'walk' ? -8 : k === 'shove' ? 8 : 15); if (F2) { F2.apply(s, {fans: fans, rep: e.rep, team: e.team}, null); F2.add(s, K.after({the: !!o.pro, last: o.last, rival: o.rival, handle: o.handle, us: o.us, them: o.them}, k, f.won, who === 'us', rnd)); }
+    var o = f.g.o, k = f.choice, s = o.s, F2 = root.RL27Fans, e = K.cost(k, f.won, who === 'us'), fans = F2 ? F2.shares(e.fans * 25, num(o.j.social && o.j.social.fans)) : 0; if (k === 'swing') f.g.swings++; heat(k === 'walk' ? -8 : k === 'shove' ? 8 : 15); if (F2) { F2.apply(s, {fans: fans, rep: e.rep, team: e.team}, null); F2.add(s, K.after({the: !!o.pro, last: o.last, rival: o.rival, handle: o.handle, us: o.us, them: o.them}, k, f.won, who === 'us', rnd)); }
     B.trust(s, e.coach); var r = o.rival && o.j.rival27; if (r) { r.heat = K.clamp(num(r.heat) + (k === 'walk' ? 3 : 12), 0, 100); r.log.unshift(k === 'walk' ? 'You walked away from him' : k === 'shove' ? 'You two shoved at midfield' : f.won ? 'You dropped him in a fight' : 'He dropped you in a fight'); r.log = r.log.slice(0, 8); } B.save(o);
     return [['COACH', e.coach], ['TEAM', e.team], ['REPUTATION', e.rep], ['FOLLOWERS', fans]].filter(function (q) { return q[1]; }).map(function (q) { return q[0] + ' ' + (q[1] > 0 ? '+' : '') + Math.round(q[1]).toLocaleString('en-US'); });
   }

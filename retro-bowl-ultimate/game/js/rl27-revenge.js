@@ -46,7 +46,7 @@
   });
   if (R.matchEnd) R.matchEnd.listen('rl27/revenge', {before: function () { try { var c = R.controller(), g = c && c.rl27Bad, o = g && g.o, h; if (!o || !o.ex || !o.s) return; h = num(c.gmlhuman_team); var q = {o: o, w: num(c.gmlteam_score[h]) - num(c.gmlteam_score[1 - h])}; root.setTimeout(function () { try { settle(q); } catch (e) { console.warn('[RL27] revenge', e); } }, 60); } catch (_) {} }});
   function settle(q) {
-    if (!q || !q.o || !q.w) return; var s = q.o.s, F2 = root.RL27Fans, won = q.w > 0, e = K.find(s.journey.ex27, q.o.pro, q.o.b); if (!F2) return; F2.apply(s, {fans: F2.shares(won ? 0.05 : 0, num(s.journey.social && s.journey.social.fans)), rep: won ? 3 : -1}, null);
+    if (!q || !q.o || !q.w) return; var s = q.o.s, F2 = root.RL27Fans, won = q.w > 0, e = K.find(s.journey.ex27, q.o.pro, q.o.b); if (!F2) return; F2.apply(s, {fans: F2.shares(won ? 1.25 : 0, num(s.journey.social && s.journey.social.fans)), rep: won ? 3 : -1}, null);
     F2.add(s, [{kind: 'crowd', mood: won ? 'win' : 'loss', who: won ? '@nachos_n_stats' : '@' + String(q.o.them).replace(/[^A-Za-z]/g, '') + 'Forever', tag: '', text: K.say(won ? 'win' : 'loss', {last: q.o.last, them: q.o.them}, rnd())}]); if (e) e[won ? 'w' : 'l'] = num(e[won ? 'w' : 'l']) + 1;
   }
   api.settle = settle;

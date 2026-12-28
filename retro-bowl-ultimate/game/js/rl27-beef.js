@@ -91,7 +91,7 @@
     }).catch(function (e) { console.warn('[RL27] rivalry week', e); if (done) done(); }); return true;
   }
   function answer(o, p, k) {
-    var n = record(o), F = root.RL27Fans; record(o, {heat: K.clamp(n.heat + p.heat, 5, 100), said: k}); if (!o.s) return; if (F) F.apply(o.s, {fans: F.shares(p.fans, num(o.j.social && o.j.social.fans)), rep: p.rep}); trust(o.s, p.coach);
+    var n = record(o), F = root.RL27Fans; record(o, {heat: K.clamp(n.heat + p.heat, 5, 100), said: k}); if (!o.s) return; if (F) F.apply(o.s, {fans: F.shares(p.fans * 25, num(o.j.social && o.j.social.fans)), rep: p.rep}); trust(o.s, p.coach);
     if (o.rival && o.j.rival27) o.j.rival27.heat = K.clamp(num(o.j.rival27.heat) + (k === 'talk' ? 8 : k === 'quiet' ? -4 : 2), 0, 100); save(o);
   }
   function trust(s, n) { try { var T = root.RBC27CareerSocial; if (T && T.trust) T.trust(s); var d = s.journey && s.journey.social; if (d && n && Number.isFinite(Number(d.hc))) d.hc = K.clamp(Number(d.hc) + n, 0, 100); } catch (_) {} }
