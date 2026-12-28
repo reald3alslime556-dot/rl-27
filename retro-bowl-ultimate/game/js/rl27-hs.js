@@ -155,7 +155,7 @@
       out += H.button(ui.cell(T(b[0], 8, 4, 136, 16, 9, '#fff') + T(b[1], 8, 21, 136, 13, 7, b[3] ? '#fff' : muted) + (b[3] ? B(132, 5, 15, 12, '#e0485e') + T(b[3], 132, 5, 15, 12, 7, '#fff', 'center') : '')),
         l, y, 153, 39, nav(b[2]), b[3] ? 'rbc-ui-pick' : 'j-tab', true, {'aria-label': b[0]});
     });
-    var foot = [root.RL27Rival && ['RIVAL', nav('rival')], root.RL27Season && ['TEAM RANKS', nav('hsTeams')], root.RL27Season && ['PLAYOFFS', nav('hsBracket')], root.RL27OT7Page && ['OT7 7 ON 7', function () { root.RL27OT7Page.open(h); }]].filter(Boolean), wide = 316 / foot.length;
+    var foot = [root.RL27Rival && ['RIVAL', nav('rival')], root.RL27Season && ['TEAM RANKS', nav('hsTeams')], root.RL27Season && ['PLAYOFFS', nav('hsBracket')], root.RL27OT7Page && ['OT7 7 ON 7', function () { root.RL27OT7Page.open(h); }], root.RL27OwnPlay && root.RL27OwnPlay.show(x) && ['MY PLAY', nav('ownPlay')]].filter(Boolean), wide = 316 / foot.length;
     return {extra: out, footer: foot.map(function (b, i) { return H.button(b[0], 156 + i * wide, 237, wide - 4, 28, b[1], 'j-tab'); }).join('')};
   });
 

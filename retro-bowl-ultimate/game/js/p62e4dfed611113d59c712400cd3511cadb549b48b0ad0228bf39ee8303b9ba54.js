@@ -127,7 +127,8 @@
     route_dig1:1, route_dig2:1, route_dig3:1, route_streak:1, route_post:1, route_corner:1,
     route_spacing_sit:1, route_seam:1, route_deep_over:1, route_wheel:1,
     route_switch_inside:1, route_switch_outside:1, route_fade:1,
-    route_angle:1, route_bender:1, route_china:1
+    route_angle:1, route_bender:1, route_china:1,
+    route_own_swing:1, route_own_tunnel:1, route_own_block:1 // rl27-ownplay.js
   };
   function customRoutePoints(p,name,cont) {
     if (!customRouteNames[name]) return null;
@@ -154,6 +155,14 @@
       return outRoom>=12 ? sy-inside*Math.min(amount,outRoom) : sy+inside*amount;
     }
     switch(name) {
+      // Screens stay behind the line: these points skip add(), which never goes back.
+      case 'route_own_swing':
+        var swing=plan&&plan.own?plan.own.side:-inside, mid27=Number(cont.gmly_scrim)||300;
+        points.push([scrim-dir*62-sx,(fieldY(mid27+swing*70)-sy)/inside],[scrim-dir*34-sx,(fieldY(mid27+swing*104)-sy)/inside]); break;
+      case 'route_own_tunnel':
+        points.push([scrim-dir*36-sx,(inward(26)-sy)/inside],[scrim-dir*30-sx,(inward(46)-sy)/inside]); break;
+      case 'route_own_block':
+        add(1.6,sy); break;
       case 'route_deep_over':
         add(4.5,sy); add(7,inward(52)); add(9.5,far); break;
       case 'route_wheel':
@@ -407,6 +416,7 @@
   // to a run through 'offense.call'. 'auto' (the default, and always for the
   // CPU) keeps the situational mix below.
   var callModifiers = root.RBC27 && root.RBC27.modifiers('offense.call');
+  var ownModifiers = root.RBC27 && root.RBC27.modifiers('offense.ownPlay');
   var CALL_MIX = {short:[1,0,0], medium:[0,1,0], long:[0,0,1]};
   var END_ZONE_ROUTE = /^route_(corner|fade|post|seam|streak|wheel)$/;
   var RUN_FORMATIONS = ['I-Form Flex (TE as FB)','Pistol Sniffer','Ace / Singleback','Pistol H-Back'];
@@ -717,6 +727,16 @@
   function makePlan(cont) {
     var mid = fieldY(Number(cont.gmly_scrim) || 300);
     var converted = Math.random() < 0.5 ? 8 : 10;
+    // Your own special play (rl27-ownplay.js): formation, routes and jobs are given.
+    var own=ownModifiers?ownModifiers.apply(null,{cont:cont,mid:mid}):null;
+    if(own){
+      var special={name:own.form,convertedWrSlot:own.conv,teSlot:own.te,wideRB:false,serial:(Number(cont.rbOffenseSerial)||0)+1,mid:mid,
+        hashShift:mid>300?-36:mid<300?36:0,wideSide:hashSide(mid),strongSide:own.side,leadBlock:false,call:own.call,concept:'own',routes:own.routes,own:own,
+        wrs:[own.slots.w1,own.slots.w2,own.slots.w3]};
+      if(own.kind==='routes')separateRouteLanes(special,cont);
+      cont.rbOffenseSerial=special.serial;cont.rbOffensePlan=special;
+      return special;
+    }
     var call=offenseCall(cont);
     var concept=weightedConcept(cont, call);
     var plan = {
@@ -775,7 +795,7 @@
     var strong = Number(plan.strongSide) || wideSide;
     var lineX = scrim - dir * 10;
     var points = Object.create(null);
-    var wrs = [9, 11, Number(plan.convertedWrSlot)];
+    var wrs = plan.wrs || [9, 11, Number(plan.convertedWrSlot)];
     var qDepth = 80, qbX, rbX, rbY;
     for (var i = 0; i < 5; i++)
       setPoint(points, i + 3, lineX, mid + (i - 2) * 15);
@@ -883,6 +903,7 @@
       var receiverPoint = points[wrs[wj]];
       if (receiverPoint) receiverPoint.y = fieldY(receiverPoint.rawY + shiftY);
     }
+    if (plan.own && root.RL27OwnPlayCore) root.RL27OwnPlayCore.place(plan.own, dir, scrim, mid, function (slot, x, y) { setPoint(points, slot, x, clamp(y, FIELD_Y_MIN + 14, FIELD_Y_MAX - 14)); });
     return points;
   }
   function constrainRoute(p) {
@@ -1037,6 +1058,7 @@
     // The native setup built the RB path before this formation moved him.
     // Rebase that path now so he does not run back to the old random spot.
     if ((slot === 1 || slot === 2) && p.gmlmy_route) rebaseRoute(p);
+    if (slot === 2 && plan.own && plan.own.kind !== 'jet' && plan.routes[2]) assignRoute(p, plan.routes[2], cont);
     if (slot === 2 && plan.wideRB) assignRoute(p, plan.routes[2] || 'route_flat');
     // Defensive formation generation can precede the last WR/TE spawn.
     // Once all five targets have been placed, rebuild its match assignments

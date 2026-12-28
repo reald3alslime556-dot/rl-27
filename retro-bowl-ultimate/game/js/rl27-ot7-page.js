@@ -22,8 +22,8 @@
   }
   function light(x) { var n = parseInt(x, 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000; }
   function ink(t) { return light(t.primary) > 140 ? '#0b0c10' : '#ffffff'; }
-  // A team's badge: its short letters on its own color.
-  function badge(id, x, y, s) { var t = K.TEAMS[id]; return box(x, y, s, s, '#' + t.primary, '#' + t.secondary) + '<div style="position:absolute;display:flex;align-items:center;justify-content:center;' + U.at(x, y, s, s) + ';font-size:' + U.gp(s * (t.badge.length > 2 ? 0.29 : 0.43)) + ';color:' + (Math.abs(light(t.primary) - light(t.secondary)) > 60 ? '#' + t.secondary : ink(t)) + '">' + t.badge + '</div>'; }
+  // A team's own mark.
+  function badge(id, x, y, s) { return '<img alt="" draggable="false" src="' + L.mark(id) + '" style="position:absolute;image-rendering:pixelated;' + U.at(x, y, s, s) + '">'; }
   function wl(r) { return r.w + '-' + r.l; }
 
   function open(career) {

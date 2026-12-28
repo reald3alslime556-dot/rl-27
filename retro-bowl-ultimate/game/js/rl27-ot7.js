@@ -25,6 +25,11 @@
     get live() { return !!run && !run.over; }, get coaching() { return !!run && !run.h; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
   // The league mark for midfield, twice its size so every pixel stays square.
   var mark = null, art = new root.Image(); art.onload = function () { mark = root.document.createElement('canvas'); mark.width = mark.height = 104; var g = mark.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, 104, 104); }; art.src = 'html5game/ot7/logo.png';
+  // The clubs' own marks, no backdrop: html5game/ot7/team<id>.png, 54x54 with a thin edge where the mark would vanish on a dark page or its own color.
+  var marks = {};
+  api.mark = function (id) { return 'html5game/ot7/team' + id + '.png'; };
+  api.logo = function (uid) { return marks[Number(uid) - K.TEAMS[0].uid] || null; };
+  K.TEAMS.forEach(function (t) { var im = new root.Image(); im.onload = function () { var c = root.document.createElement('canvas'), g; c.width = c.height = 108; g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 108, 108); marks[t.id] = c; }; im.src = api.mark(t.id); });
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function room() { try { return root.room_get_name(root.g_pBuiltIn.get_current_room()); } catch (_) { return ''; } }
 

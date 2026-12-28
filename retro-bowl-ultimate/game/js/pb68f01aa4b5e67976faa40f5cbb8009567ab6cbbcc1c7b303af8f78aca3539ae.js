@@ -163,8 +163,8 @@
       detail='Run a position drill or join the team session.';
       status='PLAYBOOK '+(x.s.playbook||0);
       primary=['FIELD WORK','practice'];
-      links=[['POSITION BATTLE','Compete for your starting job','battle'],['FILM ROOM','Learn the playbook','film'],
-        ['WEIGHT ROOM','Spend blocks on training','work'],['WORK LOG','Review recent sessions','worklog']];
+      links=(root.RL27OwnPlay?.show(x)?[['YOUR OWN PLAY',root.RL27OwnPlay.line(x),'ownPlay']]:[]).concat([['POSITION BATTLE','Compete for your starting job','battle'],['FILM ROOM','Learn the playbook','film'],
+        ['WEIGHT ROOM','Spend blocks on training','work'],['WORK LOG','Review recent sessions','worklog']]);
     }else if(section==='schedule'){
       title='SEASON SCHEDULE';
       detail='Check your opponents and results.';

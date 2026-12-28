@@ -187,6 +187,7 @@
   }
   // Shared initials and pixel lettering, with distinct field and broadcast palettes.
   function midfieldLogo(team){
+    var club=root.RL27OT7&&root.RL27OT7.logo&&root.RL27OT7.logo(team.uid); if(club)return club;
     var p=palette(team);
     return lettering(team.badge||initials(team.name),92,53,p.primary,p.secondary,false);
   }
@@ -210,6 +211,7 @@
   }
   function menuReady(){return ready().then(function(){menuFontReady=true;});}
   function scorebugLogo(team){
+    var club=root.RL27OT7&&root.RL27OT7.logo&&root.RL27OT7.logo(team.uid); if(club)return club;
     var p=palette(team);
     return lettering(team.badge||initials(team.name),92,53,p.secondary,null,false);
   }
