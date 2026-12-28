@@ -38,9 +38,9 @@
   }
   function close() { if (el) { el.style.display = 'none'; el.innerHTML = ''; } }
   function note(s) { if (root.RBC27Journey && root.RBC27Journey.toast) root.RBC27Journey.toast(s); else if (root.RBC27Home) root.RBC27Home.toast(s); }
-  function shell(title, body, back) { acts = acts || []; el.innerHTML = '<div class="rbc-ui-stage">' + box(0, 0, 480, 26, '#000') + '<img alt="" src="html5game/ot7/logo.png" style="position:absolute;image-rendering:pixelated;' + U.at(6, 2, 22, 22) + '">' + T(title, 34, 7, 330, 11, NEON) + box(0, 26, 480, 1.5, NEON) + body + B('BACK', 418, 4, 56, 19, back || close, {size: 7}) + '</div>'; }
+  function shell(title, body, back) { acts = acts || []; el.innerHTML = '<div class="rbc-ui-stage">' + box(0, 0, 480, 26, '#000') + '<img alt="" src="html5game/ot7/logo.png" style="position:absolute;image-rendering:pixelated;' + U.at(6, 2, 22, 22) + '">' + T(title, 34, 7, 330, 11, NEON) + box(0, 26, 480, 1.5, NEON) + body + B('BACK', 418, 4, 56, 19, back || close, {size: 7}) + '</div>'; if (U.loadTeamLogos) U.loadTeamLogos(el); }
   function go(v) { return function () { view = v; draw(); }; }
-  function draw() { acts = []; var s = season(); if (view === 'pick' || !s) return picker(); if (view === 'table') return tables(s); if (view === 'bracket') return bracket(s); if (view === 'games') return games(s); if (view === 'squad') return squad(s); home(s); }
+  function draw() { acts = []; var s = season(); if (view === 'pick' || !s) return picker(); if (view === 'table') return tables(s); if (view === 'bracket') return bracket(s); if (view === 'games') return games(s); if (view === 'squad') return squad(s); if (view === 'posts') return posts(s); home(s); }
 
   // ---- Pick a team ----------------------------------------------------------------
   function picker() {
@@ -61,7 +61,7 @@
   // ---- Your next game ------------------------------------------------------------------
   function home(s) {
     var g = K.next(s), me = K.TEAMS[s.me], out = '', rec = K.record(s, s.me), nav = '';
-    [['TABLE', 'table'], ['BRACKET', 'bracket'], ['RESULTS', 'games']].concat(hs() && s.squad ? [['SQUAD', 'squad']] : []).forEach(function (b, i) { nav += B(b[0], 8 + i * 80, 239, 76, 26, go(b[1]), {size: 7.5}); });
+    [['TABLE', 'table'], ['BRACKET', 'bracket'], ['RESULTS', 'games']].concat(hs() && s.squad ? [['SQUAD', 'squad'], ['POSTS', 'posts']] : []).forEach(function (b, i, l) { var w = l.length > 4 ? 72 : 80; nav += B(b[0], 8 + i * w, 239, w - 4, 26, go(b[1]), {size: l.length > 4 ? 7 : 7.5, fill: b[1] === 'posts' && s.buzz ? '#6b8a00' : null}); });
     if (g) {
       var them = K.TEAMS[g.a === s.me ? g.b : g.a], theirs = K.record(s, them.id), lose = g.stage === 'conf' ? K.record(s, s.me, 'conf').l : 0;
       out += T(K.title(s, g), 0, 34, 480, 9, '#fff', 'center');
@@ -70,9 +70,10 @@
       out += T(me.name, 100, 72, 108, me.name.length > 11 ? 9 : 12) + T(me.city, 100, 88, 108, 6.5, DIM) + T(wl(rec), 100, 100, 108, 10, NEON);
       out += T(them.name, 272, 72, 108, them.name.length > 11 ? 9 : 12, '#fff', 'right') + T(them.city, 272, 88, 108, 6.5, DIM, 'right') + T(wl(theirs), 272, 100, 108, 10, NEON, 'right');
       var line = g.stage === 'conf' ? (g.day <= 2 ? lose ? 'LOSE AND YOUR SPRING IS OVER' : 'ONE LOSS AND YOU DROP TO THE ELIMINATION BRACKET' : 'YOU ARE IN THE FINALS. THIS IS FOR THE CONFERENCE.') : g.stage === 'group' ? 'TOP TWO IN EACH GROUP GO THROUGH' : g.stage === 'semi' ? 'WIN AND PLAY FOR THE TROPHY' : g.stage === 'final' ? 'ONE GAME FOR THE TROPHY' : 'FOUR GAMES SEED THE CONFERENCE TOURNAMENT';
-      if (s.rival && s.rival.team === them.id) out += T('YOUR RIVAL ' + s.rival.name.toUpperCase() + ' PLAYS FOR ' + them.name, 12, 122, 456, 7.5, '#ffb35c', 'center');
-      out += T(line, 12, 138, 456, 7, lose && g.day <= 2 ? '#ff7a6b' : '#d9dee6', 'center');
-      out += B('PLAY', 150, 163, 118, 32, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: 13}) + B('SIM', 274, 163, 56, 32, function () { var q = K.simNext(s); after(s, q); }, {size: 9});
+      if (s.rival && s.rival.team === them.id) out += T('YOUR RIVAL ' + s.rival.name.toUpperCase() + ' PLAYS FOR ' + them.name, 12, 119, 456, 7.5, '#ffb35c', 'center');
+      var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s) : []; if (seen.length) out += T('WATCHING:  ' + seen.map(function (p) { return p.name.toUpperCase() + ' (' + String(root.RL27Buzz.club(p.uid).mascot).toUpperCase() + ')'; }).join(',  '), 12, 145, 456, 6.5, '#ffd86b', 'center');
+      out += T(line, 12, seen.length ? 132 : 138, 456, 7, lose && g.day <= 2 ? '#ff7a6b' : '#d9dee6', 'center');
+      out += B('PLAY', 150, 163, 118, 32, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: 13}) + B('SIM', 274, 163, 56, 32, function () { var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s).slice() : [], q = K.simNext(s); after(s, q, null, seen); }, {size: 9});
     } else out += over(s);
     if (last) { var mine = last.a === s.me, us = mine ? last.sa : last.sb, th = mine ? last.sb : last.sa, o = K.TEAMS[mine ? last.b : last.a]; out += T((us > th ? 'WIN  ' : 'LOSS  ') + us + '-' + th + '  ' + o.name, 8, 203, 464, 9, us > th ? NEON : '#ff7a6b', 'center'); }
     else if (g) out += T('4 SECONDS TO THROW.  ONE HAND TOUCH.  NO KICKS.  START ON THE 40.', 8, 214, 464, 6.5, DIM, 'center');
@@ -93,15 +94,17 @@
 
   // ---- Playing it ----------------------------------------------------------------------------
   function playGame(s, g, them) {
-    var career = h, ok = L.play({us: s.me, them: them, home: g.b === s.me, stage: g.stage, h: h, done: function (score, line) {
+    var career = h, seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s).slice() : [];
+    function begin() { var ok = L.play({us: s.me, them: them, home: g.b === s.me, stage: g.stage, h: h, done: function (score, line) {
       open(career); if (!score) { last = null; draw(); return; }
-      var q = K.finish(s, score[0], score[1], line ? numbers(line) : {}); after(s, q, line);
+      var q = K.finish(s, score[0], score[1], line ? numbers(line) : {}); after(s, q, line, seen);
     }});
-    if (ok) close(); else note('OT7 COULD NOT START');
+    if (ok) close(); else note('OT7 COULD NOT START'); }
+    if (seen.length) root.RL27Buzz.intro(seen, begin); else begin();
   }
   function numbers(line) { var o = {}; Object.keys(line).forEach(function (k) { if (k !== 'us' && k !== 'them' && k !== 'g' && typeof line[k] === 'number') o[k] = line[k]; }); return o; }
-  function after(s, g, line) {
-    last = g; try { if (hs() && s.squad) X.after(h, s, g, line); } catch (e) { console.warn('[RL27] OT7 scouts', e); } if (!K.next(s) && s.phase !== 'done') K.watchOut(s);
+  function after(s, g, line, seen) {
+    last = g; try { if (hs() && s.squad) X.after(h, s, g, line, seen); } catch (e) { console.warn('[RL27] OT7 scouts', e); } if (!K.next(s) && s.phase !== 'done') K.watchOut(s);
     var d = L.load(h); d.season = s;
     if (s.phase === 'done' && !s.closed) {
       s.closed = 1; if (s.champ === s.me) d.titles.push({year: s.year, team: s.me});
@@ -142,6 +145,23 @@
       put(of(1, 'l'), 8, 172, 26); put(of(2, 'l'), 102, 172, 26); put(of(3, 'l'), 196, 185, 0); put(of(4, 'l'), 290, 185, 0); if (of(5, 'f').length) out += T('CONFERENCE FINAL', 380, 118, 92, 5.6, '#ffd86b');
     }
     shell('OT7   BRACKET', out, go('home'));
+  }
+  // ---- Who posted you -------------------------------------------------------------
+  var post = null, ROLE = {FAN: '#74e5bd', RIVAL: '#ff7a6b', COACH: '#8fc7ff', TEAMMATE: '#ffd86b'};
+  function big(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : n; }
+  function mark(p, x, y, z) { if (p.kind === 'nfl') return U.teamLogo('nfl', p.uid - 900000, 'position:absolute;' + U.at(x, y, z, z) + ';object-fit:contain;image-rendering:pixelated;pointer-events:none'); var g = root.RL27BuzzCore.PAGES[p.page]; return box(x, y, z, z, g.color) + T(g.mark, x, y + z * 0.3, z, z * (g.mark.length > 2 ? 0.32 : 0.42), '#fff', 'center'); }
+  function posts(s) {
+    s.buzz = 0; var F = root.RL27Fans, list = F ? F.wall(h).posts.filter(function (p) { return p.kind === 'nfl' || p.kind === 'page'; }).slice(0, 5) : [], out = '', p = post && list.filter(function (q) { return q.id === post; })[0];
+    if (p) {
+      p.seen = 1; out += box(8, 34, 464, 50, '#1a1d24') + mark(p, 14, 40, 36) + T(p.who.toUpperCase(), 58, 41, 280, 10, '#8fc7ff') + T(p.tag, 330, 42, 136, 7, DIM, 'right') + T(p.text, 58, 58, 408, 7.5) + T(big(p.likes) + ' LIKES', 330, 71, 136, 7, '#ffd86b', 'right');
+      p.re.forEach(function (q, i) { var y = 90 + i * 27; out += box(8, y, 464, 25, i % 2 ? '#14161c' : '#1a1d24') + T(q.role, 14, y + 8, 60, 7, ROLE[q.role]) + T(q.who, 78, y + 8, 116, 7) + T(q.text, 198, y + 8, 268, 7.5); });
+      if (p.r) out += T('YOU: ' + p.r.me, 8, 206, 464, 7.5, NEON) + T((p.r.fans ? (p.r.fans > 0 ? '+' : '') + p.r.fans + ' FANS   ' : '') + (p.r.rep ? (p.r.rep > 0 ? '+' : '') + p.r.rep + ' REPUTATION' : ''), 8, 219, 464, 8, p.r.flop ? '#ff7a6b' : '#74e5bd');
+      else if (!p.old) F.options(p).forEach(function (o, i) { out += B(o.label, 8 + i * 116, 203, 112, 26, function () { F.reply(h, p, o.id); L.save(L.load(h), h); draw(); }, {size: 7}); });
+      shell('OT7   POSTS', out, function () { post = null; draw(); }); return;
+    }
+    if (!list.length) out += T('NOBODY HAS POSTED YOU YET', 0, 100, 480, 13, '#fff', 'center') + T('PLAY WELL. NFL PLAYERS IN THE CROWD, ESPN, OVERTIME AND BLEACHER REPORT ARE WATCHING.', 0, 124, 480, 7, DIM, 'center');
+    list.forEach(function (q, i) { var y = 34 + i * 40; out += B('', 8, y, 464, 37, function () { post = q.id; draw(); }, {fill: q.seen ? '#14161c' : '#2f3d08', label: q.who}) + '<div style="pointer-events:none">' + mark(q, 14, y + 6, 25) + T(q.who.toUpperCase(), 46, y + 6, 220, 8.5, '#8fc7ff') + T(big(q.likes) + ' LIKES   ' + q.re.length + ' COMMENTS', 290, y + 7, 174, 6.5, DIM, 'right') + T(q.text, 46, y + 21, 418, 7) + '</div>'; });
+    shell('OT7   POSTS', out, go('home'));
   }
   // ---- The recruits on your club -------------------------------------------------------------
   function squad(s) {

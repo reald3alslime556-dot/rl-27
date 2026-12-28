@@ -146,6 +146,7 @@
       scout: post.mood === 'poor' ? ['own', 'sure', 'blame', 'calm'] : ['credit', 'sure', 'thanks', 'joke'],
       round: post.mood === 'out' ? ['thanks', 'own', 'credit', 'blame'] : post.mood === 'champion' ? ['credit', 'thanks', 'sure', 'joke'] : ['credit', 'promise', 'sure', 'calm'],
       promise: post.mood === 'broke' ? ['own', 'joke', 'blame', 'clap'] : ['sure', 'credit', 'thanks', 'promise'],
+      nfl: ['thanks', 'credit', 'sure', 'joke'], page: ['thanks', 'credit', 'clap', 'joke'],
       press: post.tones
     }[post.kind] || ['thanks', 'credit', 'joke', 'calm'];
     return list.filter(function (t) { return t !== 'promise' || c.next; }).map(function (t) { return {id: t, label: TONES[t].label, risky: TONES[t].risk > 0 || t === 'promise' || t === 'clap'}; });

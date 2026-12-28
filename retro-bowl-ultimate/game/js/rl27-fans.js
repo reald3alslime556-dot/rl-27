@@ -37,6 +37,8 @@
     // Two weeks to answer; after that people have moved on.
     w.turn = num(w.turn, 0) + 1;
     w.posts.forEach(function (p) { p.seen = 1; if (!p.r && num(p.t, 0) < w.turn - 1) p.old = 1; });
+    // ESPN, Overtime and Bleacher Report post your best nights (rl27-buzz.js).
+    try { var hot = root.RL27Buzz && root.RL27Buzz.extra(s, c); if (hot && hot.posts.length) { hot.posts.forEach(function (p) { p.id = ++w.n; p.w = c.week; }); posts = hot.posts.concat(posts); var more = K.shares(hot.fans, d.fans); apply(s, {fans: more}, m); e.fans += more; } } catch (x) { C.warn('highlights', x); }
     posts.forEach(function (p) { p.t = w.turn; });
     w.posts = posts.concat(w.posts).slice(0, K.MAX);
     w.c = c; w.press = null; w.week = {fans: e.fans, rep: num(e.rep, 0)};
@@ -109,7 +111,7 @@
 
   // ---- Drawing ----------------------------------------------------------------------------------------
   var COLOR = {writer: '#3f6fc2', hot: '#c24747', fan: '#3c9a5b', crowd: '#d88a35', kid: '#3e9fb0', troll: '#666a78', poll: '#b3952e', scout: '#7c4fb0', round: '#3f6fc2', promise: '#c2477e', case: '#2f7f8f', me: '#5a3d86', story: '#3f6fc2'};
-  function face(p, l, y, n) { if (p.kind === 'case') return ui.logo(p.uid, l, y, n); return B(l, y, n, n, COLOR[p.kind] || '#666a78') + T(p.kind === 'poll' ? '#' : String(p.who).replace('@', '').charAt(0).toUpperCase(), l, y, n, n, Math.round(n * 0.5), '#fff', 'center'); }
+  function face(p, l, y, n) { if (p.kind === 'nfl') return ui.logo(p.uid - 900000, l, y, n, true); if (p.kind === 'page') { var g = root.RL27BuzzCore.PAGES[p.page]; return B(l, y, n, n, g.color) + T(g.mark, l, y, n, n, Math.round(n * (g.mark.length > 2 ? 0.34 : g.mark.length > 1 ? 0.42 : 0.6)), '#fff', 'center'); } if (p.kind === 'case') return ui.logo(p.uid, l, y, n); return B(l, y, n, n, COLOR[p.kind] || '#666a78') + T(p.kind === 'poll' ? '#' : String(p.who).replace('@', '').charAt(0).toUpperCase(), l, y, n, n, Math.round(n * 0.5), '#fff', 'center'); }
   function named(p, l, y, w, size) { return T(p.who + (p.check ? ' ✓' : ''), l, y, w, size + 5, size, p.check ? blue : gold); }
   function tierColor(rep) { return rep >= 68 ? green : rep >= 45 ? gold : red; }
   function result(r) { return [['FOLLOWERS', r.fans], ['REPUTATION', r.rep], ['TEAM', r.team]].filter(function (q) { return q[1]; }); }
@@ -128,7 +130,7 @@
     w.posts.slice(f.at * per, f.at * per + per).forEach(function (p, i) {
       var y = 32 + i * 51, can = answerable(p), fresh = !p.seen; p.seen = 1;
       out += H.button(ui.cell(B(0, 0, 317, 48, fresh ? '#382a55' : 'var(--j-pane,#281e3c)') + face(p, 5, 5, 22) + named(p, 33, 2, 128, 8) + T(p.tag, 164, 2, 86, 13, 6, muted) + T('♥ ' + big(p.likes || 0), 254, 2, 58, 13, 7, muted, 'right') +
-        ui.para(p.text, 33, 15, 216, 2, 7) + (can ? T('REPLY ›', 254, 22, 58, 16, 8, gold, 'right') : p.r ? T(plus(p.r.fans) + ' FANS', 246, 17, 66, 13, 7, p.r.fans < 0 ? red : green, 'right') + (p.r.rep ? T(plus(p.r.rep) + ' REP', 246, 30, 66, 13, 7, p.r.rep < 0 ? red : green, 'right') : '') : '')),
+        ui.para(p.text, 33, 15, 216, 2, 7) + (p.re && !p.r ? T(p.re.length + ' COMMENTS', 236, 34, 76, 12, 6, muted, 'right') : '') + (can ? T('REPLY ›', 254, p.re ? 18 : 22, 58, 16, 8, gold, 'right') : p.r ? T(plus(p.r.fans) + ' FANS', 246, 17, 66, 13, 7, p.r.fans < 0 ? red : green, 'right') + (p.r.rep ? T(plus(p.r.rep) + ' REP', 246, 30, 66, 13, 7, p.r.rep < 0 ? red : green, 'right') : '') : '')),
         155, y, 317, 48, p.kind === 'story' ? null : function () { open = p.id; H.open('snapThread'); }, 'j-quiet', true, {'aria-label': p.who});
     });
     H.save();
@@ -150,6 +152,7 @@
     var w = wall(x.s), p = w.posts.filter(function (q) { return q.id === open; })[0], foot = H.button('ALL POSTS', 366, 237, 104, 28, H.back, 'j-tab'), c = ctx(x);
     if (!p) return {title: 'SNAPGRAM', extra: T('That post is gone.', 20, 110, 440, 20, 8, muted, 'center'), footer: foot};
     var out = B(8, 32, 464, 66) + face(p, 15, 39, 34) + named(p, 57, 36, 260, 9) + T(p.tag, 320, 36, 145, 14, 7, muted, 'right') + ui.para(p.text, 57, 52, 406, 3, 9);
+    if (p.re) return {title: 'SNAPGRAM', extra: out + thread(p, x, w, c), footer: foot};
     if (p.r) {
       out += (p.r.me ? ui.bubble(p.r.me, 150, 104, 318, 38, true, undefined, 8) : '') + ui.bubble(p.r.back, 12, p.r.me ? 148 : 110, 318, 38, false, undefined, 8) + (p.r.flop ? T('THAT DID NOT LAND', 336, p.r.me ? 158 : 120, 134, 16, 8, red, 'center') : '') + (p.r.note ? T(p.r.note, 8, 190, 464, 14, 8, p.r.flop ? red : green, 'center') : '') + (p.r.note && !result(p.r).length ? '' : effects(p.r, p.r.note ? 205 : 198));
     } else if (p.old) out += T('That was weeks ago. Everybody has moved on.', 8, 130, 464, 18, 8, muted, 'center');
@@ -161,6 +164,15 @@
     }
     return {title: 'SNAPGRAM', extra: out, footer: foot};
   });
+
+  // A highlight: the comments under it, then your answer.
+  var ROLE = {FAN: green, RIVAL: red, COACH: blue, TEAMMATE: gold};
+  function thread(p, x, w, c) {
+    var out = p.re.slice(0, 4).map(function (q, i) { var y = 101 + i * 25; return B(8, y, 464, 23, i % 2 ? '#281e3c' : '#30244a') + T(q.role, 14, y, 58, 23, 7, ROLE[q.role] || muted) + T(q.who, 74, y, 118, 23, 7, '#fff') + T(q.text, 196, y, 270, 23, 7.5, '#fff'); }).join('');
+    if (p.r) return out + T('YOU: ' + p.r.me, 8, 203, 464, 13, 7.5, gold) + T((p.r.fans ? plus(p.r.fans) + ' FANS   ' : '') + (p.r.rep ? plus(p.r.rep) + ' REPUTATION   ' : '') + (p.r.team ? plus(p.r.team) + ' TEAM' : ''), 8, 217, 464, 14, 8, p.r.flop ? red : green);
+    if (p.old) return out + T('That was weeks ago. Everybody has moved on.', 8, 208, 464, 16, 8, muted, 'center');
+    return out + K.options(p, c).map(function (o, i, l) { var wide = 464 / l.length; return H.button(o.label, 8 + i * wide, 204, wide - 4, 27, function () { var r = K.reply(w, p, o.id, c, rnd); if (r) { apply(x.s, r.effect, master(x)); H.save(); } H.refresh(); }, 'j-tab'); }).join('');
+  }
 
   H.page('snapPost', function (x) {
     var w = wall(x.s), c = ctx(x), used = w.posted === num(w.turn, 0), out = B(8, 32, 464, 24) + T(used ? 'You already posted this week. Play a game first.' : 'One post a week. Costs 1 time. What do you want to say?', 16, 32, 448, 24, 8, used ? muted : gold);
@@ -217,5 +229,5 @@
     posts.slice().reverse().forEach(function (p) { w.posts.unshift(Object.assign({id: ++w.n, w: w.c ? w.c.week : 0, t: num(w.turn, 0), likes: Math.round(30 + num(d.fans, 100) * (0.05 + rnd() * 0.1))}, p)); });
     w.posts = w.posts.slice(0, K.MAX);
   }
-  root.RL27Fans = {add: add, apply: apply, shares: K.shares, unread: unread, press: press, wall: wall, game: game, count: function (h) { return h && h.journey ? unread({s: h}) : 0; }};
+  root.RL27Fans = {add: add, apply: apply, shares: K.shares, unread: unread, press: press, wall: wall, game: game, reply: function (s, p, tone) { var w = wall(s), d = social(s), c = Object.assign({first: s.fname, last: s.lname, win: true, grade: 12, next: ''}, w.c, {fans: d.fans, rep: d.rep}), r = K.reply(w, p, tone, c, rnd); if (r) apply(s, r.effect, null); return r; }, options: function (p) { return K.options(p, {win: true, grade: 12}); }, count: function (h) { return h && h.journey ? unread({s: h}) : 0; }};
 })(typeof window !== 'undefined' ? window : globalThis);

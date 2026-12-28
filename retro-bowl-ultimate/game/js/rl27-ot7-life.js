@@ -54,7 +54,8 @@
 
   // ---- After a game ----------------------------------------------------------------
   // g = the game, line = your numbers when you played it (null when simulated).
-  function after(h, s, g, line) {
+  function after(h, s, g, line, list) {
+    var hot = [];
     var mine = g.a === s.me, us = mine ? g.sa : g.sb, them = mine ? g.sb : g.sa, won = us > them, news = [], st = board(), HK = root.RL27HsCore, Sr = root.RBC27CareerSenior, foe = mine ? g.b : g.a;
     var grade = line && Number.isFinite(line.g) ? line.g : null; if (grade != null) s.grades.push(grade); bond(h, s, won);
     if (st && HK && Sr) {
@@ -66,6 +67,7 @@
         var w = grade != null ? HK.impress(row, grade, rnd) : null, name = HK.title(row.name).toUpperCase();
         news.push(w && w.promise ? [name + ' SAW THAT. THEY PROMISED YOU A BIGGER ROLE.', 1] : fresh ? [name + ' CAME TO SEE YOU FOR THE FIRST TIME.', 1] : [name + ' WAS WATCHING.  INTEREST ' + (up < 0 ? '' : '+') + up, up > 0 ? 1 : 0]);
       });
+      try { hot = root.RL27Buzz ? root.RL27Buzz.game(h, s, g, line, list) : []; } catch (e) { console.warn('[RL27] highlights', e); }
       var k = C.knobs(); if (h.schedule && h.schedule.length) k.crSrWeeks = h.schedule.length;
       Sr.offers(st, k).forEach(function (n) { news.unshift(['OFFER!  ' + HK.title(n).toUpperCase() + ' WANTS YOU.', 2]); });
     }
@@ -73,7 +75,7 @@
       s.rival.met++; s.rival[won ? 'me' : 'him'] = num(s.rival[won ? 'me' : 'him']) + 1; var r = h.journey.rival27;
       if (r && root.RL27RivalCore) root.RL27RivalCore.met(r, us, them); news.unshift([won ? 'YOU BEAT ' + s.rival.name.toUpperCase() + '. HE IS NOT GOING TO FORGET IT.' : s.rival.name.toUpperCase() + ' GOT THE BETTER OF YOU THIS TIME.', won ? 1 : -1]);
     }
-    s.news = news.slice(0, 2);
+    s.news = hot.concat(news).slice(0, 2); s.buzz = hot.length ? 1 : 0;
   }
   // The season is over: the trophy and the award go in the book.
   function close(h, s) {
