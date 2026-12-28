@@ -348,7 +348,10 @@
       (!p.gmloffense && (pos===8 || pos===9) && playerIsCPU(p,cont) ? cpuDBFactor(cont) : 1);
     // DL are 20% faster than the previous 50%-speed tune while remaining
     // 40% slower than their original baseline. Never modify saved ratings.
-    if (!p.gmloffense && pos === 6) speedBuff *= 0.60;
+    // RL 27: ends are quicker than tackles, and your own edge rusher
+    // (rl27-edge.js) runs almost like a linebacker.
+    var edge = !p.gmloffense && pos === 6 && !!root.RL27Edge && root.RL27Edge.mine(p);
+    if (!p.gmloffense && pos === 6) speedBuff *= edge ? 0.95 : Number(p.gmlinum) === 3 || Number(p.gmlinum) === 4 ? 0.72 : 0.60;
     // CPU pass catchers (WR and TE) run 10% slower, including their live
     // velocity cap; the user's receiving corps and roster stats are untouched.
     if (p.gmloffense && (pos === 3 || pos === 4) && playerIsCPU(p,cont))
@@ -362,7 +365,7 @@
     var bands = {1:[0.055,0.006],2:[0.072,0.009],3:[0.065,0.008],
       4:[0.075,0.009],5:[0.035,0.0038],6:[0.045,0.006],
       7:[0.060,0.009],8:[0.075,0.009],9:[0.075,0.009],10:[0.055,0.006]};
-    var band = bands[pos];
+    var band = edge ? [0.060,0.0086] : bands[pos];
     p.rbGameplaySpeed = runSpeed;
     p.rbQbRunRated = false;
     p.rbScrambleBurst = null;

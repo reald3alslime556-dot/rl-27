@@ -1298,7 +1298,7 @@
     if (nflPreview) return nflPreview;
     const pro=proScorebug(controller);
     if (pro) return pro;
-    if (highSchoolMatch(controller)) return 'cbs';
+    if (highSchoolMatch(controller)) return window.RL27OT7?.live ? window.RL27OT7.finals ? 'nbc' : 'ot7' : 'cbs'; // the OT7 Finals were on NBC
     // Playoff branding takes priority even if a network was already assigned.
     if (!state.cfp.loadError && cfp?.isPlayoff(controller, manager, mapGet)) return 'cfp';
     if (forced && forced !== 'cfp' && !offlineNFL(forced)) return forced;
@@ -1408,7 +1408,7 @@
     }
     const onlineRemaining=onlineTimeouts(c);
     let sideTimeouts=onlineRemaining;
-    if (!sideTimeouts && (scorebug==='cfp' || scorebug==='nbc' || scorebug==='tnt' || scorebug==='usa' || fcsStyle(scorebug) || hdNFL(scorebug))) {
+    if (!sideTimeouts && (scorebug==='cfp' || scorebug==='nbc' || scorebug==='tnt' || scorebug==='ot7' || scorebug==='usa' || fcsStyle(scorebug) || hdNFL(scorebug))) {
       const second = cpuRemaining ?? Math.max(0, Math.min(3, Math.floor(numeric(c.gmltimeouts_p2, 0))));
       sideTimeouts = humanTeam && !window.RBC27.bothHuman()
         ? [second, humanTimeouts] : [humanTimeouts, second];
@@ -1437,7 +1437,7 @@
       nbcTimeouts:scorebug==='nbc'?sideTimeouts:undefined,
       usaTimeouts:scorebug==='usa'?sideTimeouts:undefined,
       usaConference:scorebug==='usa'?window.RBC27TeamCards?.conferenceCode?.(mapGet(teams[1],'conference')):undefined,
-      tntTimeouts:scorebug==='tnt'?sideTimeouts:undefined,
+      tntTimeouts:scorebug==='tnt'||scorebug==='ot7'?sideTimeouts:undefined,
       fcsTimeouts:fcsStyle(scorebug)?sideTimeouts:undefined,
       fcsConference:scorebug==='flosports'?window.RBC27TeamCards?.conferenceCode?.(mapGet(teams[1],'conference')):undefined,
       homeConference:scorebug==='tnt' || scorebug==='flosports'?numeric(mapGet(teams[1],'conference'),-1):undefined,
@@ -3531,7 +3531,7 @@
       if (!state.cfp.loaded) return;
       advanceScoreRolls(now);
       cfp.draw(state, now, {makeCanvas, rgb, font, drawText, drawLogo, drawScore});
-    } else if (selected === 'tnt' || selected === 'usa' || fcsStyle(selected)) {
+    } else if (selected === 'tnt' || selected === 'ot7' || selected === 'usa' || fcsStyle(selected)) {
       advanceScoreRolls(now);
       const colors=[state.current.away,state.current.home].map(collegePanelColor);
       const conferenceLogo=state.current.homeConference>0?leagueLogo(state.current.homeConference):null;
@@ -3539,6 +3539,7 @@
         drawLogo,conferenceLogo,crest:nflCrest,arrow:nflPixelArrow};
       if (selected==='usa') usa.draw(state,now,tools,possessionStrip(now));
       else if (selected==='tnt') tnt.draw(state,now,tools);
+      else if (selected==='ot7') window.RL27OT7Bug.draw(state,now,tools);
       else fcs.draw(state,now,tools);
     } else if (selected === 'cw') drawCW(now);
     else if (selected === 'abc') drawABC(now);
@@ -3558,6 +3559,7 @@
     const selected = str(state.current?.scorebug).toLowerCase();
     if (selected === 'cfp') return cfp.size;
     if (selected === 'tnt') return tnt.size;
+    if (selected === 'ot7') return window.RL27OT7Bug.size;
     if (selected === 'usa') return usa.size;
     if (fcsStyle(selected)) return fcs.sizes[selected];
     if (selected === 'abc') return [ABC_RENDER_W, RENDER_H];
@@ -3594,7 +3596,7 @@
     // Keep position, mobile caps and the size setting in logical pixels.
     const isTNT=state.current.scorebug==='tnt';
     const isFCS=fcsStyle(state.current.scorebug);
-    const density=isFCS?fcs.density:isTNT?tnt.density:state.current.scorebug==='usa'?usa.density:
+    const density=isFCS?fcs.density:isTNT||state.current.scorebug==='ot7'?2:state.current.scorebug==='usa'?usa.density:
       state.current.scorebug==='nbc'?2:hdNFL(state.current.scorebug)?NFL_HD_SCALE:1;
     state.element.style.imageRendering = state.current.scorebug === 'cfp' || density>1 ? 'auto' : 'pixelated';
     if (state.element.width !== nativeWidth*density || state.element.height !== nativeHeight*density) {
@@ -3687,7 +3689,7 @@
     const selectedStyle = str(state.current.scorebug).toLowerCase();
     if (selectedStyle !== 'cfp') state.cfp.fade = null;
     if (!possessionStripStyle(selectedStyle) || state.possessionStrip?.style!==selectedStyle) state.possessionStrip=null;
-    if (!fcsStyle(selectedStyle) && !['cw', 'abc', 'espn', 'fox', 'cbs', 'nbc', 'nflespn', 'nflfox', 'nflnbc', 'nfltnf', 'nflnetflix', 'cfp', 'tnt', 'usa'].includes(selectedStyle)) {
+    if (!fcsStyle(selectedStyle) && !['cw', 'abc', 'espn', 'fox', 'cbs', 'nbc', 'nflespn', 'nflfox', 'nflnbc', 'nfltnf', 'nflnetflix', 'cfp', 'tnt', 'usa', 'ot7'].includes(selectedStyle)) {
       state.element.style.display = 'none';
       trackScoreChanges(state.current, performance.now());
       return;

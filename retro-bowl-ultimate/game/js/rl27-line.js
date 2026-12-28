@@ -6,12 +6,12 @@
  *
  * The lineman you control gets that speed back: BOOST on his top speed and
  * acceleration, still slower than a linebacker, and only while you have him.
- * Your own edge rusher (rl27-edge.js) gets a little more: EDGE.
+ * Your own edge rusher (rl27-edge.js) is already fast before you take him.
  * Offline only. Load after rl27-hits. Off: RL27Line.enabled = false
  */
 (function (root) {
   'use strict';
-  var R = root.RBC27, D = root.RBDefense, ID = 'rl27Line', BOOST = 1.45, EDGE = 1.58;
+  var R = root.RBC27, D = root.RBDefense, ID = 'rl27Line', BOOST = 1.45, EDGE = 1.05;
   if (!R || !D || root.RL27Line) return;
   var api = root.RL27Line = {enabled: true, BOOST: BOOST, on: function () { return api.enabled && !R.online(); }}, had = null;
   function line(p) { return !!p && !p.gmloffense && Number(p.gmlposition) === 6; }

@@ -45,6 +45,8 @@
     boat: function (c, b) { var r = 44; c.moveTo(b.x, b.y); c.lineTo(b.x + b.w, b.y); c.quadraticCurveTo(b.x + b.w - 10, b.y + b.h - 6, b.x + b.w - r, b.y + b.h); c.lineTo(b.x + r, b.y + b.h); c.quadraticCurveTo(b.x + 10, b.y + b.h - 6, b.x, b.y); c.closePath(); },
     // The foot rises toward the middle.
     bow: function (c, b) { c.moveTo(b.x + 5, b.y); c.lineTo(b.x + b.w - 5, b.y); c.lineTo(b.x + b.w, b.y + 5); c.lineTo(b.x + b.w, b.y + b.h); c.quadraticCurveTo(b.x + b.w / 2, b.y + b.h - 11, b.x, b.y + b.h); c.lineTo(b.x, b.y + 5); c.closePath(); },
+    // Corners cut off square.
+    cut: function (c, b) { var k = 9; c.moveTo(b.x + k, b.y); c.lineTo(b.x + b.w, b.y); c.lineTo(b.x + b.w, b.y + b.h - k); c.lineTo(b.x + b.w - k, b.y + b.h); c.lineTo(b.x, b.y + b.h); c.lineTo(b.x, b.y + k); c.closePath(); },
     // A strip of paper with torn ends.
     torn: function (c, b) { var i, n = 8; c.moveTo(b.x, b.y); c.lineTo(b.x + b.w, b.y); for (i = 1; i <= n; i++) c.lineTo(b.x + b.w - (i % 2 ? 7 : 0) - rand(i) * 3, b.y + b.h * i / n); for (i = n; i > 0; i--) c.lineTo(b.x + (i % 2 ? 7 : 0) + rand(i + 9) * 3, b.y + b.h * i / n); c.closePath(); }
   };
@@ -249,6 +251,16 @@
       edge: function (c, s, b, t) { box(c, css(s.pal.accent), b.x, b.y, b.w, 2); box(c, 'rgb(232,206,140)', b.x, b.y + b.h - 2.6, b.w, 2.6); c.save(); c.beginPath(); c.rect(b.x + 116, b.y, 18, b.h); c.clip(); slashes(c, '#fff', b.x + 98 + (Math.floor(t / 120) % 4) * 3, b.y, b.h, 4, 12, 4, 12); c.restore(); },
       wipe: function (c, s, t, W, H) { var p = s.pal, n = 18, w = W / n; for (var i = 0; i < n; i++) { var d = Math.abs(i - 8.5) / 8.5, a = span(t, d * 90, 300), b = smooth(span(t, 610 + (1 - d) * 120, 250)), jump = Math.sin(a * Math.PI * 3) * 0.2 * (1 - a), k = clamp(smooth(a) + jump, 0, 1) * (1 - b), h = (H / 2 + 0.6) * k; box(c, css(i % 2 ? p.base : p.dark), i * w, 0, w + 0.6, h); box(c, css(i % 2 ? p.dark : p.base), i * w, H - h, w + 0.6, h); box(c, css(p.accent), i * w, h - 4, w + 0.6, 4 * Math.min(1, k * 4)); box(c, css(p.accent), i * w, H - h, w + 0.6, 4 * Math.min(1, k * 4)); } }
     },
+    // OT7: black and neon green, cut corners, big slabs that lock together.
+    ot7: {exit: 'down', layout: 'std', type: 'slam', swap: 'left', shape: 'cut', open: 'slabs', w: 448, h: 60, inset: 6,
+      face: function (c, s, b, t) { var p = s.pal; box(c, 'rgb(12,13,17)', b.x, b.y, b.w, b.h); poly(c, css(p.base), [[b.x, b.y], [b.x + 196, b.y], [b.x + 160, b.y + b.h], [b.x, b.y + b.h]]); poly(c, css(mix(p.base, p.lit, 0.4)), [[b.x + 196, b.y], [b.x + 208, b.y], [b.x + 172, b.y + b.h], [b.x + 160, b.y + b.h]]);
+        for (var i = 0; i < 7; i++) { var x = b.x + 80 + ((t * 0.09 + i * 56) % 300); poly(c, 'rgba(198,255,0,.10)', [[x + 26, b.y], [x + 40, b.y], [x + 6, b.y + b.h], [x - 8, b.y + b.h]]); } },
+      edge: function (c, s, b) { frame(c, this, b, '#c6ff00', 1.6); },
+      wipe: function (c, s, t, W, H) { var p = s.pal, neon = [198, 255, 0], n = 4, w = (W + 160) / n;
+        // Slabs drop in from above and below in turn, meet, and slide apart.
+        for (var i = 0; i < n; i++) { var q = inOut(t, i, 40), up = i % 2 ? 1 : -1, x = -80 + i * w, y = up * (H + 20) * (1 - q.a) - up * (H + 20) * q.b;
+          poly(c, css(neon), [[x + 84, y - 4], [x + w + 90, y - 4], [x + w + 6, y + H + 4], [x, y + H + 4]]); poly(c, css(i % 2 ? p.base : [16, 17, 22]), [[x + 88, y - 4], [x + w + 84, y - 4], [x + w, y + H + 4], [x + 4, y + H + 4]]); } }
+    },
     // The plain Retro Bowl board: an old arcade message box.
     simple: {exit: 'fold', layout: 'std', type: 'typed', swap: 'cut', shape: 'box', open: 'blocks', w: 424, h: 62,
       face: function (c, s, b) { box(c, css(INK), b.x, b.y, b.w, b.h); box(c, css(s.pal.base), b.x + 5, b.y + 5, b.w - 10, b.h - 10); box(c, css(s.pal.dark), b.x + 5, b.y + b.h - 13, b.w - 10, 8); },
@@ -256,6 +268,7 @@
       wipe: function (c, s, t, W, H) { var p = s.pal, g = 24, n = 0; for (var y = 0; y < H; y += g) for (var x = 0; x < W; x += g) { var r = rand(++n); if (t > r * 330 && t < 600 + r * 370) box(c, css((x / g + y / g) % 2 ? p.base : p.dark), x, y, g, g); } }
     }
   };
+  OPEN.slabs = function (c, b, k) { for (var i = 0; i < 4; i++) { var q = span(k, i * 0.13, 0.6), h = (b.h + 34) * q; rect(c, b.x + b.w * i / 4, i % 2 ? b.y + b.h + 4 - h : b.y - 30, b.w / 4 + 0.6, h); } };
   // Beams: the plate slides open like threads of light.
   OPEN.beams = function (c, b, k) { for (var i = 0; i < 18; i++) { var u = (i + 0.5) / 18 * 2 - 1, q = span(k, Math.abs(u) * 0.4, 0.6), h = (b.h + 34) * q; rect(c, b.x + b.w * i / 18, b.y + b.h + 4 - h, b.w / 18 + 0.6, h); } };
   function light(c) { return (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000; }

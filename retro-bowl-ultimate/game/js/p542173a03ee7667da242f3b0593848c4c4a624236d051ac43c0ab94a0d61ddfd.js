@@ -188,7 +188,7 @@
   // Shared initials and pixel lettering, with distinct field and broadcast palettes.
   function midfieldLogo(team){
     var p=palette(team);
-    return lettering(initials(team.name),92,53,p.primary,p.secondary,false);
+    return lettering(team.badge||initials(team.name),92,53,p.primary,p.secondary,false);
   }
   // Menus use the exact same canvas as midfield; no second artwork style.
   var menuLogos=new Map(), menuFontReady=false, menuFontLoading=false;
@@ -211,7 +211,7 @@
   function menuReady(){return ready().then(function(){menuFontReady=true;});}
   function scorebugLogo(team){
     var p=palette(team);
-    return lettering(initials(team.name),92,53,p.secondary,null,false);
+    return lettering(team.badge||initials(team.name),92,53,p.secondary,null,false);
   }
   function endzoneLettering(text,w,h,fill,outline){
     return lettering(text,w,h,fill,outline,true,ENDZONE_STYLE);

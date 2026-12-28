@@ -77,6 +77,7 @@
     "#rbc-home .rbh-title{font-size:" + gp(16) + ";letter-spacing:" + gp(1) + ";white-space:nowrap}",
     "#rbc-home .rbh-title span{color:var(--rbu-gold,#ffd84a)}",
     "#rbc-home .rbh-compact .rbh-qb,#rbc-home .rbh-compact .rbh-art{display:none}",
+    "#rbc-home .rbh-ot7{position:absolute;left:"+gp(6)+";top:"+gp(6)+";width:"+gp(20)+";height:"+gp(20)+";image-rendering:pixelated}",
     ultimateModes ? "#rbc-home .rbh-slots .rbc-ui-btn[data-slot-act=play]{letter-spacing:0;font-size:"+gp(7)+"}" : "",
     "#rbc-home .rbh-network{color:var(--rbh-dim);text-align:center;white-space:nowrap}",
     "#rbc-home .rbh-heading{color:var(--rbh-dim);white-space:nowrap}",
@@ -183,12 +184,13 @@
       (ultimateModes ?
         tile("rbh-home-coach", 'data-mode="coach"', 250, 48, 216, 52, big("COACH MODE") + sub("COLLEGE &middot; NFL")) +
         playerTile("rbh-career", 250, 110, 216, 52) +
-        tile("rbh-exhibition", 'data-mode="exhibition"', 250, 172, 216, 52,
-          big("EXHIBITION") + sub("PLAY A GAME")) :
+        tile("rbh-exhibition", 'data-mode="exhibition"', 250, 172, 104, 52,
+          big("EXHIB.") + sub("ONE GAME")) +
+        tile("rbh-ot7", 'data-mode="ot7"', 362, 172, 104, 52, '<img class="rbh-ot7" src="html5game/ot7/logo.png" alt="">' + big("OT7") + sub("7 ON 7")) :
         playerTile("rbh-career", 250, 48, 104, 84) +
         tile("rbh-exhibition", 'data-mode="exhibition"', 362, 48, 104, 84, '<span class="rbh-logos"><img src="' + logoSrc("Texas") + '" alt=""><img src="' + logoSrc("Michigan") + '" alt=""></span>' + big("PLAY") + sub("EXHIBITION")) +
         tile("rbh-online", 'data-tab="online"', 250, 140, 104, 84, '<span class="rbh-art">' + (splitH2H ? 'H2H' : '1v1') + '</span>' + big("ONLINE") + sub("HEAD 2 HEAD")) +
-        tile("rbh-mascot", 'data-mode="mascot"', 362, 140, 104, 84, qq + '<span class="rbh-two">MASCOT<br>MASHUP</span>' + sub("COMING SOON"), "rbc-ui-off") +
+        tile("rbh-ot7", 'data-mode="ot7"', 362, 140, 104, 84, '<img class="rbh-ot7" src="html5game/ot7/logo.png" alt="">' + big("OT7") + sub("7 ON 7")) +
         tag(424, 136, "NEW")) +
       bottom(true) +
     "</div>";
@@ -203,9 +205,10 @@
           '<img class="rbh-face" id="rbh-play-logo" hidden alt="">' + big("DYNASTY") + sub("BUILD A PROGRAM")) +
         playerTile("rbh-play-career", 244, 58, 222, 84)) +
       '<div class="rbh-label" style="' + at(14, 152) + '">' + (ultimateModes ? "EXTRAS" : "QUICK PLAY") + "</div>" +
-      tile("rbh-play-exhibition", 'data-mode="exhibition"', 14, 162, 222, 62, big("EXHIBITION") + sub(ultimateModes ? "ANY TWO TEAMS, ONE GAME" : "ANY TWO SCHOOLS, ONE GAME")) +
+      tile("rbh-play-exhibition", 'data-mode="exhibition"', 14, 162, ultimateModes ? 107 : 222, 62, big(ultimateModes ? "EXHIB." : "EXHIBITION") + sub(ultimateModes ? "ONE GAME" : "ANY TWO SCHOOLS, ONE GAME")) +
+      (ultimateModes ? tile("rbh-play-ot7", 'data-mode="ot7"', 129, 162, 107, 62, '<img class="rbh-ot7" src="html5game/ot7/logo.png" alt="">' + big("OT7") + sub("7 ON 7")) : "") +
       (ultimateModes ? playerTile("rbh-play-career", 244, 162, 222, 62) :
-        tile("rbh-play-mascot", 'data-mode="mascot"', 244, 162, 222, 62, big("MASCOT MASHUP") + sub("COMING SOON"), "rbc-ui-off rbh-tight") +
+        tile("rbh-play-ot7", 'data-mode="ot7"', 244, 162, 222, 62, '<img class="rbh-ot7" src="html5game/ot7/logo.png" alt="">' + big("OT7") + sub("7 ON 7 TOURNAMENTS")) +
         tag(424, 158, "NEW")) +
       bottom(true) +
     "</div>";
@@ -607,6 +610,7 @@
     if (mode === "career") return openCareer();
     if (mode === "coach") return showSlots("dynasty");
     if (mode === "dynasty") return openDynasty();
+    if (mode === "ot7") return window.RL27OT7Page?.open();
     if (mode === "exhibition") return openExhibition();
   }
 

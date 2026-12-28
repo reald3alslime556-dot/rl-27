@@ -1,0 +1,171 @@
+/*
+ * RL 27 OT7 on the field: turns a normal game into 7-on-7.
+ *
+ *  - Seven a side: four offensive linemen and all four defensive linemen come
+ *    off after every lineup. The center only snaps it.
+ *  - No kicks. Every drive starts on the other team's 40; first downs at the
+ *    25 and the 10, four downs each. A turnover also starts on the 40.
+ *  - Pass only: nobody crosses the line before the throw, and the passer has
+ *    four seconds or it is a sack (loss of down, no yards lost).
+ *  - One hand on the ball carrier brings him down.
+ *  - After a touchdown: a pass from the 5 for one or from the 10 for two.
+ *  - Overtime: trade drives from the 10.
+ * Nothing here runs unless api.begin() was called for this match.
+ * rl27-ot7.js owns the league, the menus and starting and ending games.
+ */
+(function (root) {
+  'use strict';
+  var R = root.RBC27, D = root.RBDefense, K = root.RL27OT7Core, ID = 'rl27Ot7', doc = root.document;
+  if (!R || !D || !K || root.RL27OT7Field) return;
+  var LIMIT = 4 * 60, OFF = {4: 1, 5: 1, 6: 1, 7: 1}, game = null;
+  var api = root.RL27OT7Field = {LIMIT: LIMIT, begin: begin, end: end, on: on, get game() { return game; }};
+  function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
+  function begin(o) { game = Object.assign({fresh: true, steps: 0, tried: null, sacks: 0}, o); quiet(true); }
+  function end() { game = null; quiet(false); chip(null); }
+  function on(c) { if (!game || R.online()) return false; c = c || R.controller(); return !!(c && c.gmlteam_score); }
+  // Hits, knocked-off helmets and the pregame show belong to tackle football.
+  var was = null;
+  function quiet(yes) {
+    var list = ['RL27Hits', 'RL27Pregame', 'RL27Line'];
+    if (yes && !was) { was = {}; list.forEach(function (n) { if (root[n]) { was[n] = root[n].enabled; root[n].enabled = false; } }); }
+    else if (!yes && was) { list.forEach(function (n) { if (root[n] && n in was) root[n].enabled = was[n]; }); was = null; }
+  }
+  // Wrap an engine script that already has an owner, and tell the registry.
+  function wrap(name, make) {
+    var key = 'gml_Script_' + name, prev = root[key]; if (typeof prev !== 'function') { console.warn('[RL27] OT7: no ' + name); return; }
+    var next = make(prev); root[key] = next;
+    try { var i = root.JSON_game.ScriptNames.indexOf(key); if (i >= 0 && root.JSON_game.Scripts[i] === prev) root.JSON_game.Scripts[i] = next; } catch (_) {}
+    if (R.layer) R.layer(name, ID, prev);
+  }
+  function each(asset, fn) { var l = root.GetWithArray(root.YYASSET_REF(asset)) || {}; Object.keys(l).forEach(function (k) { if (l[k]) fn(l[k]); }); }
+
+  // ---- Where drives start --------------------------------------------------
+  function place(c) { c.gmldown = 1; c.gmlscrimmage = c.gmlcollege_overtime ? 40 : K.START; c.gmlyards = K.toGo(c.gmlscrimmage); }
+  wrap('s_change_possession', function (native) { return function (inst, other) {
+    var out = native.apply(this, arguments), c = R.controller();
+    if (on(c)) { game.fresh = true; game.tried = null; place(c); }
+    return out;
+  }; });
+  wrap('s_college_overtime_setup_new_possesion', function (native) { return function (c) {
+    var out = native.apply(this, arguments); if (on(c) && num(c.gmlcollege_overtime_round) < 3) { game.fresh = true; place(c); } return out;
+  }; });
+  wrap('s_college_overtime_offer_kick', function (native) { return function () { return on() ? false : native.apply(this, arguments); }; });
+  wrap('s_go_for_it_or_not', function (native) { return function (c) { if (!on()) return native.apply(this, arguments); c.gmlcomm_stage = 24; }; });
+  var kick = D.resolveOpponentKickDecision;
+  D.resolveOpponentKickDecision = function (c) { if (!on(c)) return kick.apply(this, arguments); if (num(c.gmldown) === 4) c.gmlgoforit = true; return false; };
+
+  // ---- The words between plays, and what replaces the kicks ------------------
+  function say(c, text, stage, wait) {
+    root.instance_destroy(c, root.YYASSET_REF(0x71));
+    c.gmlcomm_txt = text; c.gmlcomm_stage = stage; c.gmlcomm_proceed = false; c.gmltap_msg = ''; c.gmllast_stage = stage;
+    if (c.alarm) c.alarm[1] = c.gmlskip_half ? 1 : wait || 70;
+  }
+  function name(c, side) { return String(c.gmlteam_name && c.gmlteam_name[side] || 'OFFENSE'); }
+  R.modifiers('commentary.before').add(ID, function (handled, ctx) {
+    var c = ctx.cont; if (handled || !on(c) || num(c.gmlstate) !== 1) return handled;
+    var stage = num(c.gmlcomm_stage), side = num(c.gmlpossession);
+    fixTry(c);
+    if (stage === 1 || stage >= 25 && stage <= 29) {
+      if (c.gmlcollege_overtime) return handled;
+      if (root.gml_Script_s_is_quarter_over(c, ctx.other)) { root.gml_Script_s_update_commentary(c, ctx.other); return true; }
+      root.gml_Script_s_change_possession(c, ctx.other);
+      say(c, name(c, num(c.gmlpossession)) + ' ball on the 40.', 2, 50); return true;
+    }
+    if ((stage === 2 || stage === 3) && game.fresh) place(c);
+    if (stage >= 5 && stage <= 7) { // a punt or a field goal anywhere else
+      if (Math.random() < 0.35) { c.gmlcomm_gain = 50 - num(c.gmlscrimmage); c.gmlcomm_stage = 9; return handled; }
+      root.gml_Script_s_change_possession(c, ctx.other);
+      if (c.gmlcollege_overtime) return handled;
+      say(c, 'Turnover on downs.', 2); return true;
+    }
+    if (stage === 10) { // the try, never a kick
+      pickTry(c, c.gmlcollege_overtime && num(c.gmlcollege_overtime_round) >= 2 ? 2 : null);
+      say(c, name(c, side) + (game.tried === 2 ? ' go for two from the 10.' : ' go for one from the 5.'), 16); return true;
+    }
+    return handled;
+  });
+
+  // ---- Extra points -----------------------------------------------------------------
+  function pickTry(c, n) {
+    var side = num(c.gmlpossession), behind = num(c.gmlteam_score[1 - side]) - num(c.gmlteam_score[side]);
+    game.tried = n || (behind === 2 || behind === 8 || behind === 5 || behind === 1 && num(c.gmlquarter) === 4 || Math.random() < 0.2 ? 2 : 1);
+    game.base = num(c.gmlteam_score[side]); game.side = side;
+  }
+  // The engine pays two for any scrimmage try. From the 5 it is worth one.
+  function fixTry(c) {
+    if (game.tried !== 1 || game.side == null || num(c.gmlteam_score[game.side]) !== game.base + 2) return;
+    c.gmlteam_score[game.side] = game.base + 1; game.tried = null;
+  }
+  [['btn_response_1pt', 1], ['btn_response_2pt', 2]].forEach(function (b) { wrap(b[0], function (native) { return function (inst, other) {
+    var c = R.controller(); if (!on(c) || num(c.gmldown) !== 6) return native.apply(this, arguments);
+    root.gml_Script_s_msg_clear(inst, other); pickTry(c, b[1]); root.gml_Script_s_set_up_play(c, c, true);
+  }; }); });
+  // No "kick it or keep going?" questions.
+  R.modifiers('message.choiceHandled').add(ID, function (handled, ctx) {
+    if (handled || !on()) return handled; var fg = root.JSON_game.ScriptNames.indexOf('gml_Script_btn_response_fg_yes') + 100000, punt = root.JSON_game.ScriptNames.indexOf('gml_Script_btn_response_punt_yes') + 100000;
+    return [ctx.left, ctx.right].some(function (v) { return Number(v) === fg || Number(v) === punt; }) ? true : handled;
+  });
+
+  R.modifiers('gameplay.kickoffPrompt').add(ID, function (ask) { return on() ? false : ask; }); // no KICK OFF button
+
+  // ---- The lineup --------------------------------------------------------------------
+  R.modifiers('gameplay.beforeSnap').add(ID, function (handled, ctx) {
+    var c = ctx.cont; if (handled || !on(c)) return handled;
+    var down = num(c.gmldown); fixTry(c);
+    if (down >= 1 && down <= 4) {
+      if (game.fresh) { place(c); game.fresh = false; }
+      else {
+        if (num(c.gmlscrimmage) < K.START && !c.gmlcollege_overtime) { c.gmlyards = num(c.gmlyards) - (K.START - num(c.gmlscrimmage)); c.gmlscrimmage = K.START; }
+        if (down === 1) c.gmlyards = K.toGo(num(c.gmlscrimmage));
+      }
+    }
+    return handled;
+  });
+  wrap('s_set_up_play', function (native) { return function (c, other, force) {
+    if (!on(c)) return native.apply(this, arguments);
+    var six = num(c.gmldown) === 6 && !num(c.gmlkicking) && game.tried, out;
+    if (num(c.gmldown) === 99) { root.gml_Script_s_change_possession(c, other); c.gmlstate = 1; say(c, name(c, num(c.gmlpossession)) + ' ball on the 40.', 2, 40); return; }
+    if (six) { c.gmldown = 2; c.gmlyards = game.tried === 2 ? 10 : 5; c.gmlscrimmage = 50 - c.gmlyards; } // the engine has its own spot for a try
+    try { out = native.call(this, c, other, true); } finally { if (six) c.gmldown = 6; }
+    lineup(c); return out;
+  }; });
+  function lineup(c) {
+    if (num(c.gmlstate) !== 2) return;
+    each(0x6c, function (p) { if (p.gmloffense && OFF[num(p.gmlinum)]) root.instance_destroy(c, p.id); });
+    each(0x6d, function (p) { if (!p.gmloffense && num(p.gmlinum) >= 1 && num(p.gmlinum) <= 4) root.instance_destroy(c, p.id); });
+    root.instance_destroy(c, root.YYASSET_REF(0x7c)); // the kick button
+    game.steps = 0; game.thrown = false; game.down = false;
+  }
+
+  // ---- While the ball is live -----------------------------------------------------------
+  function holder(c, b) { try { return b.gmlholder && b.gmlholder !== -4 ? root.yyInst(c, c, b.gmlholder) : null; } catch (_) { return null; } }
+  R.modifiers('match.step').add(ID, function () {
+    var c = R.controller(); if (!on(c)) { chip(null); return; }
+    fixTry(c);
+    var b = D.ball && D.ball(); if (num(c.gmlstate) !== 2 || !b) { chip(null); return; }
+    var st = num(b.gmlstate), h = holder(c, b), dir = num(c.gmldrivedir, 1) === -1 ? -1 : 1, line = num(c.gmlx_scrim);
+    if (st === 3) game.thrown = true;
+    if (st === 0) { chip(LIMIT); return; }
+    var qb = h && h.gmloffense && num(h.gmlposition) === 1;
+    if (game.thrown || !qb || game.down) { chip(null); return; }
+    // Coverage only: the rush stays on its side, the passer on his.
+    each(0x6d, function (p) { if (!p.gmloffense && (p.x - line) * dir < 10) p.x = line + dir * 10; });
+    if ((h.x - line) * dir > -10) h.x = line - dir * 10;
+    game.steps++; chip(LIMIT - game.steps);
+    if (game.steps >= LIMIT) { game.down = true; game.sacks++; chip(null); b.x = line - dir * 2; root.gml_Script_s_set_ball_down(b, b); }
+  });
+  R.modifiers('tackle.strength').add(ID, function (v) { return on() ? Number(v) * 12 : v; });
+
+  // Four small lights at the top of the screen: the passer's four seconds.
+  var el = null, shown = '';
+  function chip(left) {
+    var key = left == null ? '' : String(Math.ceil(left / 60)); if (key === shown) return; shown = key;
+    if (!key) { if (el) el.style.display = 'none'; return; }
+    var canvas = doc.getElementById('canvas'), r = canvas && canvas.getBoundingClientRect(); if (!r || !r.width) return;
+    if (!el) { el = doc.createElement('div'); el.id = 'rl27-ot7-clock'; el.setAttribute('aria-hidden', 'true'); doc.body.appendChild(el); }
+    var u = r.width / 480, n = Number(key), out = '';
+    for (var i = 0; i < 4; i++) out += '<i style="width:' + 8 * u + 'px;height:' + 5 * u + 'px;background:' + (i < n ? n === 1 ? '#ff4b3a' : '#c6ff00' : '#2a2d33') + '"></i>';
+    el.innerHTML = out;
+    el.style.cssText = 'position:fixed;pointer-events:none;z-index:60;display:flex;gap:' + 2 * u + 'px;padding:' + 2 * u + 'px;background:#0a0b0e;top:' + (r.top + 4 * u) + 'px;left:' + (r.left + 240 * u - 21 * u) + 'px';
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

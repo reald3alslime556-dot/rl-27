@@ -406,7 +406,7 @@
     var p=t.primary,s=t.secondary,fields=['helmet','mask','logo','shirt','sleeve','pants','stripe','socks1','socks2'];
     var home=[p,WHITE,s,p,s,p,s,p,p], away=[s,WHITE,p,WHITE,p,WHITE,p,WHITE,WHITE];
     var keys=['uid','name','tla'], values=[String(t.uid),t.name,tla(t)];
-    var sets=t.pro ? root.RBC27FranchiseUniforms?.overrides(t) : (overrides||uniformOverrides).get(String(t.source||t.uid));
+    var sets=t.kit || (t.pro ? root.RBC27FranchiseUniforms?.overrides(t) : (overrides||uniformOverrides).get(String(t.source||t.uid)));
     if(t.pro){
       home=[t.helmet,WHITE,s,p,s,t.pants,p,p,p];
       away=[t.helmet,WHITE,p,WHITE,p,WHITE,p,WHITE,WHITE];
@@ -522,7 +522,7 @@
     if(school)return Object.assign({},school,{uid:school.source});
     var s=current();if(!s || !s.mode || !enabled())return null;
     var t=s.pair.find(function(t){return String(t.uid)===String(uid);});
-    return t?{uid:t.uid,name:t.name,mascot:t.mascot,primary:t.primary,secondary:t.secondary}:null;
+    return t?{uid:t.uid,name:t.name,mascot:t.mascot,primary:t.primary,secondary:t.secondary,badge:t.badge}:null;
   }
   function inSetup() {
     try{return exhibition() && root.room_get_name(root.g_pBuiltIn.get_current_room())==='rm_exhibition';}

@@ -761,7 +761,7 @@
     void loadWeatherTiles();
     const proVenue = window.RBC27FranchiseMatch?.field(away,home);
     if (proVenue) return Promise.allSettled([sharedGenericAtlas(),franchiseTile(proVenue)]);
-    const hs = window.RBC27HighSchools?.fieldTeam(home);
+    const hs = window.RL27OT7?.fieldArt() || window.RBC27HighSchools?.fieldTeam(home);
     if (hs && window.RBC27HighSchoolFields) {
       const key = 'hs-prewarm|' + window.RBC27HighSchoolFields.signature(hs);
       if (lastPregameSignature === key) return lastPregamePromise;
@@ -1463,7 +1463,7 @@
     // NFL homes without field art get the same generated field, with the club's emblem at midfield.
     const club = Number(homeUid) >= 900000 ? window.RBC27FranchiseMatch?.teamInfo(homeUid) : null;
     if (club || window.RBC27HighSchools && window.RBC27HighSchools.active()) {
-      const team = window.RBC27HighSchools?.fieldTeam(homeUid) || club;
+      const team = window.RL27OT7?.fieldArt() || window.RBC27HighSchools?.fieldTeam(homeUid) || club;
       const art = window.RBC27HighSchoolFields;
       const key = String(awayUid)+'|'+String(homeUid)+'|hs|'+(team && art?art.signature(team):'generic')+'|normal';
       preparedAtlas = null;

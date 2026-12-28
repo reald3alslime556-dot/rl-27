@@ -3,13 +3,14 @@
   const UI = window.RBC27UI;
   /* name, game button, caption, full layout [x, y, w, h] */
   const rows = [
-    ["CONTINUE", "#rbh-backups", "YOUR SAVES", [186, 156, 134, 40]],
+    ["CONTINUE", "#rbh-backups", "YOUR SAVES", [186, 156, 90, 40]],
     ["COACH MODE", "#rbh-play-dynasty", "HIGH SCHOOL, COLLEGE OR NFL", [330, 24, 138, 124]],
     ["MY CAREER", "#rbh-play-career", "HIGH SCHOOL TO THE PROS", [186, 24, 138, 124]],
-    ["EXHIBITION", "#rbh-play-exhibition", "PICK TWO TEAMS AND PLAY", [330, 156, 138, 40]],
+    ["EXHIBITION", "#rbh-play-exhibition", "ANY TWO TEAMS", [282, 156, 90, 40]],
     ["HOW TO PLAY", '#rbh-howto', "", [186, 204, 90, 30]],
     ["SETTINGS", '[data-act="options"]', "", [282, 204, 90, 30]],
-    ["CREDITS", "#rbh-credits-tile", "", [378, 204, 90, 30]]
+    ["CREDITS", "#rbh-credits-tile", "", [378, 204, 90, 30]],
+    ["OT7", "#rbh-play-ot7", "7 ON 7", [378, 156, 90, 40]]
   ];
   const place = (box) => UI.at(box[0], box[1], box[2], box[3]);
   function mount() {
@@ -34,7 +35,7 @@
     });
     /* These need the engine. The game's own buttons stay disabled until it is up
        and would swallow the click, so remember it and run it when ready. */
-    const needsEngine = [0, 1, 2, 3, 5];
+    const needsEngine = [0, 1, 2, 3, 5, 7];
     const ready = () => !!window.RBC27Home?.state?.ready;
     let waiting = null;
     function press(row) {
@@ -115,9 +116,9 @@
       if (saved !== shown) {
         shown = saved;
         btns[0].style.display = saved ? "" : "none";
-        /* Exhibition takes the whole row while there is nothing to continue */
-        btns[3].style.left = UI.gp(saved ? 330 : 186);
-        btns[3].style.width = UI.gp(saved ? 138 : 282);
+        /* Exhibition takes the room while there is nothing to continue */
+        btns[3].style.left = UI.gp(saved ? 282 : 186);
+        btns[3].style.width = UI.gp(saved ? 90 : 186);
       }
       setTimeout(sync, waiting === null ? 500 : 100);
     })();
