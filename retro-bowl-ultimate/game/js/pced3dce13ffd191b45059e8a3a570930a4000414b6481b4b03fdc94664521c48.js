@@ -345,7 +345,8 @@
     link('RELATIONSHIPS',dating(s) ? s.romance.name + ' / ' + s.romance.harmony : 'Single / meet someone','romance'),
     link('HOME',d.origin || 'Choose a background','family'),
     link('NEWS','Media, interviews and fans','media'),
-    link('PHOTOS','Memories from your career','memories')
+    link('PHOTOS','Memories from your career','memories'),
+    ...(window.RL27Story ? window.RL27Story.links(x) : []).map(l => link(l[0],l[1],l[2]))
   ]));
   page('family',(x,d,s) => panel('HOME', (d.origin || 'CHOOSE ONE BACKGROUND') + ' / BOND ' + d.family,[
     act(x,'call','CALL HOME','1 TIME / family +8, stress -7',{family:8,stress:-7,joy:4},0,() => {
