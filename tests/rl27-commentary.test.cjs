@@ -68,7 +68,7 @@ const DIR = path.join(__dirname, '../retro-bowl-ultimate/game/html5game/sound/rl
 
 test('every clip in the lists is on disk, and every file is used', () => {
   const named = new Set([V.CALLS, V.ANALYST, V.STAGES, V.ANSWERS].flatMap(t => Object.values(t).flat()).concat(Object.values(V.TEAMS)));
-  const disk = fs.readdirSync(DIR).map(f => f.replace('.mp3', ''));
+  const disk = fs.readdirSync(DIR).filter(f => f.endsWith('.mp3')).map(f => f.replace('.mp3', ''));
   assert.deepEqual([...named].sort(), disk.sort());
 });
 test('the voice matches the moment', () => {

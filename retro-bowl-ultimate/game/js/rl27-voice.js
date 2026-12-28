@@ -183,6 +183,7 @@
       source.onended = function () { root.setTimeout(function () { play(job); }, 220); };
       duck(job.ctx, true, job.weight < 1);
       source.start();
+      if (job.started) { try { job.started(); } catch (_) {} job.started = null; }
       api.log.push(name);
     }).catch(function (err) { console.warn('[RL27] voice ' + name + ' failed', err); play(job); });
   }
@@ -209,5 +210,11 @@
     stop();
     begin(job);
   }
+  // Somebody on the field (rl27-mic.js): after the booth, never over it. Returns
+  // false when there is no sound to play. started() runs as the clip begins.
+  api.queue = function (names, started) {
+    var ctx = context(); if (!ctx) return false; var job = {ctx: ctx, weight: 1.1, names: names.slice(), at: Date.now(), started: started};
+    if (line) { if (waiting && waiting.weight >= 1) return false; waiting = job; return true; } begin(job); return true;
+  };
   if (root.document) root.document.addEventListener('visibilitychange', function () { if (root.document.hidden) stop(); });
 })(typeof window !== 'undefined' ? window : globalThis);
