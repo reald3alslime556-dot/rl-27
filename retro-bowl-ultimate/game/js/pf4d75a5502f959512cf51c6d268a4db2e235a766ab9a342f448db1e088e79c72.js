@@ -186,12 +186,15 @@
   // High school happens before the career save exists, so its season is
   // kept here ({file, h, st}) until you commit (career-start.js).
   var HS_KEY = 'rbc27-career-hs';
-  function hsKey(file) { return HS_KEY + ':' + file; }
+  // The # matters: at boot the save storage moves every key that ENDS in savedata.ini to savedata5.ini
+  // out of localStorage, and took these seasons with it.
+  function hsKey(file) { return HS_KEY + ':' + file + '#'; }
+  function oldKey(file) { return HS_KEY + ':' + file; }
   function hsSaved(file) {
     file = file || activeFile();
     try {
       var storage = root.localStorage;
-      var v = JSON.parse(storage.getItem(hsKey(file)) || storage.getItem(HS_KEY) || 'null');
+      var v = JSON.parse(storage.getItem(hsKey(file)) || storage.getItem(oldKey(file)) || storage.getItem(HS_KEY) || 'null');
       return v && v.file === file ? v : null;
     } catch (_) { return null; }
   }
@@ -202,6 +205,7 @@
       var storage = root.localStorage;
       if (h) storage.setItem(hsKey(file), JSON.stringify({file: file, h: h, st: st || null}));
       else storage.removeItem(hsKey(file));
+      storage.removeItem(oldKey(file));
       // Retire the old shared record only when this exact slot was saved or cleared.
       var old = JSON.parse(storage.getItem(HS_KEY) || 'null');
       if (old && old.file === file) storage.removeItem(HS_KEY);

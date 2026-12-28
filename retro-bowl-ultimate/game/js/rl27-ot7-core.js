@@ -27,6 +27,19 @@
   ].map(function (t, i) { var pct = (t[6] + 3) / (t[6] + t[7] + 6); return {id: i, uid: UID + i, badge: BADGE[i], name: t[0], code: t[1], conf: t[2], city: t[3], primary: t[4], secondary: t[5], w: t[6], l: t[7], power: Math.round((3.4 + pct * 7.4) * 10) / 10}; });
   var REG = 4;
 
+  // ---- Leaving in the middle of a game ----------------------------------------
+  // Which game this is: the save only fits the one it came from.
+  function gameKey(s, g, who) { return [who || '', s.me, s.year, g.stage, g.day, g.a, g.b].join('|'); }
+  // before = the last lineup {score: [us, them], pos: 0 you / 1 them, down, spot, yards, q, sec}, now = the same facts
+  // at this moment. Points or a change of possession since then start a new drive.
+  function midGame(before, now) {
+    var m = Object.assign({}, before, {score: now.score.slice(), q: now.q, sec: now.sec, stats: now.stats || before.stats}), us = now.score[0] - before.score[0], them = now.score[1] - before.score[1];
+    if (us > 0 || them > 0) { m.pos = us > 0 ? 1 : 0; m.fresh = 1; if (us === 6) m.score[0]++; if (them === 6) m.score[1]++; } // the try is not played again: it counts as good
+    else if (now.pos !== before.pos) { m.pos = now.pos; m.fresh = 1; }
+    return m;
+  }
+  function clock(m) { return ['1ST', '2ND', '3RD', '4TH'][m.q - 1] + ' ' + Math.floor(m.sec / 60) + ':' + ('0' + Math.floor(m.sec % 60)).slice(-2); }
+
   function rng(s) { s.seed = (s.seed * 1103515245 + 12345) % 2147483648; return s.seed / 2147483648; }
   function shuffle(s, list) { list = list.slice(); for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(rng(s) * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; } return list; }
   function conf(name) { return TEAMS.filter(function (t) { return t.conf === name; }).map(function (t) { return t.id; }); }
@@ -145,7 +158,7 @@
   var START = 10, MARKS = [25, 40, 50];
   function toGo(spot) { for (var i = 0; i < MARKS.length; i++) if (spot < MARKS[i] - 0.5) return MARKS[i] - spot; return 1; }
 
-  var api = {TEAMS: TEAMS, UID: UID, REG: REG, START: START, toGo: toGo, create: create, next: next, finish: finish, simNext: simNext, watchOut: watchOut, settle: settle, record: record, table: table, groupTable: groupTable, conf: conf, winner: winner, loser: loser, title: title, result: result, qualified: qualified, today: today, sim: sim};
+  var api = {gameKey: gameKey, midGame: midGame, clock: clock, TEAMS: TEAMS, UID: UID, REG: REG, START: START, toGo: toGo, create: create, next: next, finish: finish, simNext: simNext, watchOut: watchOut, settle: settle, record: record, table: table, groupTable: groupTable, conf: conf, winner: winner, loser: loser, title: title, result: result, qualified: qualified, today: today, sim: sim};
   if (root) root.RL27OT7Core = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : null);

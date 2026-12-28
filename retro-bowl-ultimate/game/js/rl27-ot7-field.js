@@ -123,6 +123,10 @@
   });
   wrap('s_set_up_play', function (native) { return function (c, other, force) {
     if (!on(c)) return native.apply(this, arguments);
+    var back = !game.begun && root.RL27OT7.resume(c); game.begun = true;
+    if (back) { // a game you left: same score, clock, ball and down
+      c.gmlpossession = 1 - back.side; root.gml_Script_s_change_possession(c, other); c.gmldown = back.down; c.gmlscrimmage = back.spot; c.gmlyards = back.yards; game.fresh = back.fresh; c.gmlstate = 1; say(c, 'Back to where you left off. ' + name(c, back.side) + ' ball.', 2, 70); return;
+    }
     var six = num(c.gmldown) === 6 && !num(c.gmlkicking) && game.tried, out;
     if (num(c.gmldown) === 99) { root.gml_Script_s_change_possession(c, other); c.gmlstate = 1; say(c, name(c, num(c.gmlpossession)) + ' ball on the 40.', 2, 40); return; }
     if (six) { c.gmldown = 2; c.gmlyards = game.tried === 2 ? 10 : 5; c.gmlscrimmage = 50 - c.gmlyards; } // the engine has its own spot for a try

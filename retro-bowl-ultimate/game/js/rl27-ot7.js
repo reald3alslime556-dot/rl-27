@@ -58,10 +58,43 @@
   }
 
   // ---- Playing a game -------------------------------------------------------------------------
-  function play(o) { // {us, them, home, stage, h, done}
+  // Leave in the middle of a game and pick it up later. The game is noted down at every
+  // lineup and every score, so closing the app keeps it too.
+  var MID = 'rl27-ot7-mid';
+  function mids() { try { return JSON.parse(root.localStorage.getItem(MID) || '{}') || {}; } catch (_) { return {}; } }
+  function mid(key) { return key && mids()[key] || null; }
+  function keep(key, m) { if (!key) return; var all = mids(); if (m) { all[key] = Object.assign(m, {at: Date.now()}); Object.keys(all).sort(function (a, b) { return num(all[b].at) - num(all[a].at); }).slice(12).forEach(function (k) { delete all[k]; }); } else delete all[key]; try { root.localStorage.setItem(MID, JSON.stringify(all)); } catch (_) {} }
+  api.mid = mid; api.dropMid = function (key) { keep(key, null); };
+  function mark27(c) { // your player's own sheet, wherever the match keeps it
+    var l = c.gmlteam_roster && c.gmlteam_roster[run.home ? 1 : 0], i, p; if (l == null || !root.ds_exists(l, 2)) return null;
+    for (i = 0; i < root.ds_list_size(l); i++) { p = root.ds_list_find_value(l, i); if (C.exists(p) && C.get(p, 'rb_career_hs') === 1) return p; } return null;
+  }
+  function numbers(c) { var p = run.h && mark27(c), o = {}, k; if (!p) return null; for (k = root.ds_map_find_first(p); k != null; k = root.ds_map_find_next(p, k)) if (/^stat_/.test(String(k)) && typeof C.get(p, k) === 'number') o[k] = C.get(p, k); return o; }
+  function now27(c) { var s = run.home ? 1 : 0; return {score: [num(c.gmlteam_score[s]), num(c.gmlteam_score[1 - s])], pos: num(c.gmlpossession) === s ? 0 : 1, down: num(c.gmldown), spot: num(c.gmlscrimmage), yards: num(c.gmlyards), q: num(c.gmlquarter), sec: num(c.gmlminutes) * 60 + num(c.gmlseconds), kick: num(c.gmlkickoffteam)}; }
+  R.modifiers('match.step').add('rl27Ot7Mid', function (v, c) {
+    try {
+      if (!run || run.over || run.score || !run.key || !run.live || !c || !c.gmlteam_score || num(c.gmlstate) === 10) return v; // run.live: rosters are out and any old save is back in place
+      var n = now27(c), b = root.RBDefense.ball && root.RBDefense.ball(), pre = num(c.gmlstate) === 2 && b && [0, 1, 18].indexOf(num(b.gmlstate)) >= 0; if (n.q > 4 || c.gmlcollege_overtime || !(n.q >= 1)) return v;
+      if (pre && n.down >= 1 && n.down <= 4) { var id = [n.score, n.pos, n.down, n.spot, n.q].join(); if (run.mark !== id) { run.mark = id; n.stats = numbers(c); run.line = n; run.told = ''; keep(run.key, n); } }
+      else if (n.down !== 6) { if (!run.line) run.line = Object.assign({fresh: 1}, n, {down: 1, spot: K.START, yards: 15}); var t = n.score.join() + n.pos + n.q; if (run.told !== t) { run.told = t; n.stats = numbers(c); keep(run.key, K.midGame(run.line, n)); } }
+    } catch (e) { console.warn('[RL27] OT7 mid-game save', e); run.key = null; } return v;
+  });
+  // First lineup of a resumed game: everything goes back where it was. Called by rl27-ot7-field.js.
+  api.resume = function (c) {
+    if (!run) return null; run.live = true; var m = run.mid, s = run.home ? 1 : 0; if (!m) return null; run.mid = null;
+    c.gmlteam_score[s] = m.score[0]; c.gmlteam_score[1 - s] = m.score[1]; c.gmlquarter = m.q; c.gmlminutes = Math.floor(m.sec / 60); c.gmlseconds = Math.floor(m.sec % 60); if (m.kick != null) c.gmlkickoffteam = m.kick;
+    var p = m.stats && mark27(c); if (p) Object.keys(m.stats).forEach(function (k) { C.set(p, k, m.stats[k]); });
+    return {side: m.pos ? 1 - s : s, down: m.fresh ? 1 : m.down, spot: m.fresh ? K.START : m.spot, yards: m.fresh ? 15 : m.yards, fresh: !!m.fresh};
+  };
+  // You can leave whenever you like, career game or not.
+  R.modifiers('pause.quitAllowed').add('rl27Ot7', function (ok) { return run && !run.over ? true : ok; });
+  var str = root.gml_Script_s_str, WORDS = {msg_QuitExhibition: 'Save and exit? You can finish this game later.', ui_QuitGame: 'Save + Exit', ui_Quit: 'Exit'};
+  if (typeof str === 'function') { root.gml_Script_s_str = function (a, b, key) { return run && WORDS[key] || str.apply(this, arguments); }; if (R.layer) R.layer('s_str', 'rl27/ot7', str); }
+
+  function play(o) { // {us, them, home, stage, h, key, done}
     var m = C.master(), g = root.global;
     if (!api.enabled || run || !m || R.online() || g.rbCollegeExhibition || C.onlineBusy && C.onlineBusy() || !root.RBC27HighSchools.enabled) return false;
-    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, kicked: false, seen: false, over: false, at: Date.now(), cpu: api.cpu};
+    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
     var pair = o.home ? [team(o.them), team(o.us)] : [team(o.us), team(o.them)];
     try {
       if (run.h) { // your player, on a copy of the career's record
@@ -102,6 +135,7 @@
     try { if (g.rbCollegeExhibition) root.rb_college_exh_exit(m, m); } catch (e) { console.warn('[RL27] OT7 exit', e); }
     if (x.h) { x.h.stage = 'senior'; if (board) board.reopen(); }
     if (x.pro) { var hub = (root.JSON_game.GMRooms || []).findIndex(function (r) { return r && r.pName === 'rm_home'; }); if (hub >= 0) root.room_goto(root.YYASSET_REF(0x03000000 + hub)); }
+    if (score && score[0] !== score[1]) keep(x.key, null);
     if (x.done) x.done(score && score[0] !== score[1] ? score : null, x.copy && x.copy.stats || null);
   }
   root.setInterval(function () {
@@ -109,7 +143,7 @@
     try {
       if (!run.kicked && Number(root.g_pBuiltIn.get_current_room()) === UNIFORMS) kickoff();
       if (here === MATCH) { run.seen = true; return; }
-      if (run.seen && (run.score || !g.rbCollegeExhibition)) { leave(run.score || null); return; }
+      if (run.seen && (run.score || !g.rbCollegeExhibition || Number(root.g_pBuiltIn.get_current_room()) === UNIFORMS)) { leave(run.score || null); return; }
       if (run.seen && ++run.idle > 40 || !run.seen && Date.now() - run.at > 40000) leave(null);
     } catch (e) { console.warn('[RL27] OT7', e); leave(null); }
   }, 120);

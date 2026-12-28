@@ -24,3 +24,10 @@ test('a season always reaches one champion, with nobody playing on after two bra
 });
 test('winning every game takes the title', () => { const s = K.create(3, 99); while (K.next(s)) K.finish(s, 35, 14, {}); assert.equal(s.champ, 3); assert.equal(K.record(s, 3).l, 0); });
 test('a tie is refused and markers sit at the 25 and the 10', () => { const s = K.create(0, 5); assert.equal(K.finish(s, 14, 14), null); assert.equal(K.toGo(10), 15); assert.equal(K.toGo(27), 13); assert.equal(K.toGo(41), 9); });
+test('leaving mid-game: same ball if nothing happened, a new drive after a score or a turnover', () => {
+  const b = {score: [7, 0], pos: 0, down: 3, spot: 22, yards: 4, q: 2, sec: 61, stats: {a: 1}};
+  const same = K.midGame(b, {score: [7, 0], pos: 0, q: 2, sec: 50}); assert.equal(same.down, 3); assert.ok(!same.fresh); assert.equal(same.sec, 50); assert.equal(same.stats.a, 1);
+  const td = K.midGame(b, {score: [13, 0], pos: 0, q: 2, sec: 40}); assert.deepEqual(td.score, [14, 0]); assert.equal(td.pos, 1); assert.ok(td.fresh);
+  const pick = K.midGame(b, {score: [7, 0], pos: 1, q: 3, sec: 120}); assert.equal(pick.pos, 1); assert.ok(pick.fresh); assert.equal(K.clock(b), '2ND 1:01');
+  assert.notEqual(K.gameKey({me: 1, year: 1}, {stage: 'regular', day: 0, a: 1, b: 2}, 'x'), K.gameKey({me: 1, year: 1}, {stage: 'regular', day: 1, a: 1, b: 2}, 'x'));
+});

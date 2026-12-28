@@ -36,8 +36,11 @@
     }
     var s = season(); view = s ? 'home' : 'pick'; pick = null; last = null; if (s) tab = K.TEAMS[s.me].conf; el.style.display = 'flex'; draw();
   }
-  function close() { if (el) { el.style.display = 'none'; el.innerHTML = ''; } }
-  function note(s) { if (root.RBC27Journey && root.RBC27Journey.toast) root.RBC27Journey.toast(s); else if (root.RBC27Home) root.RBC27Home.toast(s); }
+  function close(stay) { if (el) { el.style.display = 'none'; el.innerHTML = ''; } var M = root.RBC27Home; if (stay !== true && !h && M && M.open && !(M.state && M.state.visible) && !L.live) try { M.open(); } catch (e) { console.warn('[RL27] OT7 menu', e); } }
+  function note(s) { // our own strip: the career's only shows while its pages are open
+    var n = doc.getElementById('rl27-ot7-note'); if (n) n.remove(); n = doc.createElement('div'); n.id = 'rl27-ot7-note'; n.setAttribute('role', 'status'); n.textContent = s; var z = Math.max(9, Math.min(15, root.innerHeight * 0.028));
+    n.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:' + z * 1.4 + 'px;transform:translateX(-50%);max-width:92vw;padding:' + z * 0.8 + 'px ' + z * 1.3 + 'px;background:#0b0c10;border:2px solid ' + NEON + ';color:#fff;font:400 ' + z + 'px RBUBoot,RBCOperator8,Arial,sans-serif;text-align:center;line-height:1.5;pointer-events:none'; doc.body.appendChild(n); root.setTimeout(function () { n.remove(); }, 3600);
+  }
   function shell(title, body, back) { acts = acts || []; el.innerHTML = '<div class="rbc-ui-stage">' + box(0, 0, 480, 26, '#000') + '<img alt="" src="html5game/ot7/logo.png" style="position:absolute;image-rendering:pixelated;' + U.at(6, 2, 22, 22) + '">' + T(title, 34, 7, 330, 11, NEON) + box(0, 26, 480, 1.5, NEON) + body + B('BACK', 418, 4, 56, 19, back || close, {size: 7}) + '</div>'; if (U.loadTeamLogos) U.loadTeamLogos(el); }
   function go(v) { return function () { view = v; draw(); }; }
   function draw() { acts = []; var s = season(); if (view === 'pick' || !s) return picker(); if (view === 'table') return tables(s); if (view === 'bracket') return bracket(s); if (view === 'games') return games(s); if (view === 'squad') return squad(s); if (view === 'posts') return posts(s); home(s); }
@@ -73,14 +76,18 @@
       if (s.rival && s.rival.team === them.id) out += T('YOUR RIVAL ' + s.rival.name.toUpperCase() + ' PLAYS FOR ' + them.name, 12, 119, 456, 7.5, '#ffb35c', 'center');
       var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s) : []; if (seen.length) out += T('WATCHING:  ' + seen.map(function (p) { return p.name.toUpperCase() + ' (' + String(root.RL27Buzz.club(p.uid).mascot).toUpperCase() + ')'; }).join(',  '), 12, 145, 456, 6.5, '#ffd86b', 'center');
       out += T(line, 12, seen.length ? 132 : 138, 456, 7, lose && g.day <= 2 ? '#ff7a6b' : '#d9dee6', 'center');
-      out += B('PLAY', 150, 163, 118, 32, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: 13}) + B('SIM', 274, 163, 56, 32, function () { var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s).slice() : [], q = K.simNext(s); after(s, q, null, seen); }, {size: 9});
+      var held = L.mid(key(s, g)); if (held) out += T('SAVED GAME', 340, 170, 132, 7, DIM) + T(held.score[0] + '-' + held.score[1] + '   ' + K.clock(held), 340, 181, 132, 9, '#ffd86b');
+      out += B(held ? 'RESUME' : 'PLAY', 150, 163, 118, 32, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: held ? 11 : 13}) + B('SIM', 274, 163, 56, 32, function () { var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s).slice() : [], q; L.dropMid(key(s, g)); q = K.simNext(s); after(s, q, null, seen); }, {size: 9});
     } else out += over(s);
     if (last) { var mine = last.a === s.me, us = mine ? last.sa : last.sb, th = mine ? last.sb : last.sa, o = K.TEAMS[mine ? last.b : last.a]; out += T((us > th ? 'WIN  ' : 'LOSS  ') + us + '-' + th + '  ' + o.name, 8, 203, 464, 9, us > th ? NEON : '#ff7a6b', 'center'); }
     else if (g) out += T('4 SECONDS TO THROW.  ONE HAND TOUCH.  NO KICKS.  START ON THE 40.', 8, 214, 464, 6.5, DIM, 'center');
     (s.news || []).forEach(function (n, i) { out += T(n[0], 8, 216 + i * 9.5, 464, 6.5, n[1] > 1 ? '#ffd86b' : n[1] > 0 ? '#74e5bd' : n[1] < 0 ? '#ff7a6b' : DIM, 'center'); });
-    out += nav + (!g && (hs() || h && s.proYear === X.proYear(h.pro27)) ? '' : B(g ? 'QUIT SEASON' : 'NEW SEASON', 376, 239, 96, 26, function () { if (g) { sure(s); return; } var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = s.me; last = null; draw(); }, {size: 7, fill: g ? '#1b1e25' : '#6b8a00'}));
+    out += nav + (!g && (hs() || h && s.proYear === X.proYear(h.pro27)) ? '' : B(g ? 'SAVE + EXIT' : 'NEW SEASON', 376, 239, 96, 26, function () { if (g) { leave(s); return; } var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = s.me; last = null; draw(); }, {size: 8, fill: '#6b8a00'}));
     shell('OT7   YEAR ' + s.year + '   ' + me.name, out);
   }
+  // Everything is already on file; this says so on the way out.
+  function leave(s) { L.save(L.load(h), h); var r = K.record(s, s.me); close(); note('OT7 SAVED.  ' + K.TEAMS[s.me].name + ' ' + wl(r) + '.'); }
+  function key(s, g) { return K.gameKey(s, g, h ? h.pro27 ? 'pro ' + h.pro27.s.lname : [h.fname, h.lname].join(' ') : ''); }
   function sure(s) {
     acts = []; shell('OT7', T('QUIT THIS SEASON?', 0, 90, 480, 15, '#fff', 'center') + T('YOUR RECORD THIS YEAR WILL BE GONE.', 0, 112, 480, 8, DIM, 'center') + B('KEEP PLAYING', 100, 136, 136, 34, go('home'), {fill: '#6b8a00'}) + B('QUIT', 244, 136, 136, 34, function () { var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = null; last = null; if (hs()) close(); else draw(); }), go('home'));
   }
@@ -95,11 +102,12 @@
   // ---- Playing it ----------------------------------------------------------------------------
   function playGame(s, g, them) {
     var career = h, seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s).slice() : [];
-    function begin() { var ok = L.play({us: s.me, them: them, home: g.b === s.me, stage: g.stage, h: h, done: function (score, line) {
-      open(career); if (!score) { last = null; draw(); return; }
+    function begin() { var ok = L.play({us: s.me, them: them, home: g.b === s.me, stage: g.stage, h: h, key: key(s, g), done: function (score, line) {
+      open(career); if (!score) { last = null; draw(); if (L.mid(key(s, g))) note('GAME SAVED.  TAP RESUME WHEN YOU ARE READY.'); return; }
       var q = K.finish(s, score[0], score[1], line ? numbers(line) : {}); after(s, q, line, seen);
     }});
-    if (ok) close(); else note('OT7 COULD NOT START'); }
+    if (ok) close(true); else note('OT7 COULD NOT START'); }
+    if (L.mid(key(s, g))) seen = []; // you have met them
     if (seen.length) root.RL27Buzz.intro(seen, begin); else begin();
   }
   function numbers(line) { var o = {}; Object.keys(line).forEach(function (k) { if (k !== 'us' && k !== 'them' && k !== 'g' && typeof line[k] === 'number') o[k] = line[k]; }); return o; }
@@ -174,7 +182,8 @@
   function games(s) {
     var list = s.games.filter(function (g) { return g.sa != null && (g.a === s.me || g.b === s.me); }), out = '', name = {regular: 'REG', conf: 'CONF', group: 'GROUP', semi: 'SEMI', final: 'FINAL'}; if (!list.length) out = T('NO GAMES YET', 0, 120, 480, 10, DIM, 'center');
     list.forEach(function (g, i) { var mine = g.a === s.me, us = mine ? g.sa : g.sb, th = mine ? g.sb : g.sa, o = mine ? g.b : g.a, x = 8 + Math.floor(i / 9) * 235, y = 34 + (i % 9) * 22; out += box(x, y, 229, 20, i % 2 ? '#14161c' : '#1a1d24') + T(name[g.stage], x + 5, y + 6, 40, 6.5, DIM) + badge(o, x + 44, y + 3, 14) + T(K.TEAMS[o].name, x + 63, y + 5.5, 104, 7) + T(us > th ? 'W' : 'L', x + 168, y + 5, 14, 8, us > th ? NEON : '#ff7a6b') + T(us + '-' + th, x + 180, y + 5, 44, 8, '#fff', 'right'); });
-    var st = s.stats || {}, k = Object.keys(st).filter(function (q) { return st[q] && !/Rate|rate|pct/.test(q); }).slice(0, 6); if (hs() && k.length) out += T('YOU: ' + k.map(function (q) { return Math.round(st[q]) + ' ' + q.replace(/([A-Z])/g, ' $1').toUpperCase(); }).join('   '), 8, 246, 464, 7, NEON);
+    var st = s.stats || {}, k = Object.keys(st).filter(function (q) { return st[q] && !/Rate|rate|pct/.test(q); }).slice(0, 6); if (hs() && k.length) out += T('YOU: ' + k.map(function (q) { return Math.round(st[q]) + ' ' + q.replace(/([A-Z])/g, ' $1').toUpperCase(); }).join('   '), 8, 246, 360, 7, NEON);
+    if (s.phase !== 'done') out += B('START OVER', 376, 239, 96, 26, function () { sure(s); }, {size: 7});
     shell('OT7   RESULTS', out, go('home'));
   }
 
