@@ -1,4 +1,4 @@
-const CACHE_NAME = 'retro-bowl-offline-v45';
+const CACHE_NAME = 'retro-bowl-offline-v46';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -7,7 +7,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   // Files are served from the cache first, so raise the number in CACHE_NAME
   // with every release or returning players keep the old version.
-  event.waitUntil(Promise.all(['retro-bowl-offline-v1', 'retro-bowl-offline-v2', 'retro-bowl-offline-v3', 'retro-bowl-offline-v4', 'retro-bowl-offline-v5', 'retro-bowl-offline-v6', 'retro-bowl-offline-v7', 'retro-bowl-offline-v8', 'retro-bowl-offline-v9', 'retro-bowl-offline-v10', 'retro-bowl-offline-v11', 'retro-bowl-offline-v12', 'retro-bowl-offline-v13', 'retro-bowl-offline-v14', 'retro-bowl-offline-v15', 'retro-bowl-offline-v16', 'retro-bowl-offline-v17', 'retro-bowl-offline-v18', 'retro-bowl-offline-v19', 'retro-bowl-offline-v20', 'retro-bowl-offline-v21', 'retro-bowl-offline-v22', 'retro-bowl-offline-v23', 'retro-bowl-offline-v24', 'retro-bowl-offline-v25', 'retro-bowl-offline-v26', 'retro-bowl-offline-v27', 'retro-bowl-offline-v28', 'retro-bowl-offline-v29', 'retro-bowl-offline-v30', 'retro-bowl-offline-v31', 'retro-bowl-offline-v32', 'retro-bowl-offline-v33', 'retro-bowl-offline-v34', 'retro-bowl-offline-v35', 'retro-bowl-offline-v36', 'retro-bowl-offline-v37', 'retro-bowl-offline-v38', 'retro-bowl-offline-v39', 'retro-bowl-offline-v40', 'retro-bowl-offline-v41', 'retro-bowl-offline-v42', 'retro-bowl-offline-v43', 'retro-bowl-offline-v44'].map((old) => caches.delete(old))).then(() => clients.claim()));
+  event.waitUntil(Promise.all(['retro-bowl-offline-v1', 'retro-bowl-offline-v2', 'retro-bowl-offline-v3', 'retro-bowl-offline-v4', 'retro-bowl-offline-v5', 'retro-bowl-offline-v6', 'retro-bowl-offline-v7', 'retro-bowl-offline-v8', 'retro-bowl-offline-v9', 'retro-bowl-offline-v10', 'retro-bowl-offline-v11', 'retro-bowl-offline-v12', 'retro-bowl-offline-v13', 'retro-bowl-offline-v14', 'retro-bowl-offline-v15', 'retro-bowl-offline-v16', 'retro-bowl-offline-v17', 'retro-bowl-offline-v18', 'retro-bowl-offline-v19', 'retro-bowl-offline-v20', 'retro-bowl-offline-v21', 'retro-bowl-offline-v22', 'retro-bowl-offline-v23', 'retro-bowl-offline-v24', 'retro-bowl-offline-v25', 'retro-bowl-offline-v26', 'retro-bowl-offline-v27', 'retro-bowl-offline-v28', 'retro-bowl-offline-v29', 'retro-bowl-offline-v30', 'retro-bowl-offline-v31', 'retro-bowl-offline-v32', 'retro-bowl-offline-v33', 'retro-bowl-offline-v34', 'retro-bowl-offline-v35', 'retro-bowl-offline-v36', 'retro-bowl-offline-v37', 'retro-bowl-offline-v38', 'retro-bowl-offline-v39', 'retro-bowl-offline-v40', 'retro-bowl-offline-v41', 'retro-bowl-offline-v42', 'retro-bowl-offline-v43', 'retro-bowl-offline-v44', 'retro-bowl-offline-v45'].map((old) => caches.delete(old))).then(() => clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {

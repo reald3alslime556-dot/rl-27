@@ -16,7 +16,7 @@
   var K = root.RL27OwnPlayCore, R = root.RBC27, D = root.RBDefense, C = root.RBC27Career, M = root.RBC27CareerMatchday, H = root.RBC27Journey, doc = root.document, ID = 'rl27OwnPlay';
   if (!K || !R || !D || !C || !M || !H || root.RL27OwnPlay) return;
   R.feature({id: ID, area: 'gameplay', name: 'RL 27 own special play', default: true, online: 'off'});
-  var api = root.RL27OwnPlay = {enabled: false, press: press, info: info, log: [], trust: trust, play: mine, get live() { return live; }}, live = null, cpu = null;
+  var api = root.RL27OwnPlay = {enabled: true, press: press, info: info, log: [], trust: trust, play: mine, get live() { return live; }}, live = null, cpu = null;
   function num(v) { v = Number(v); return Number.isFinite(v) ? v : 0; }
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   function ball() { return D.ball ? D.ball() : list(0x6b)[0] || null; }
@@ -39,7 +39,7 @@
   function press() {
     var i = info(); if (!i) return false; var c = i.c, was = c.rbOffensePlan || {}, man = me(c);
     if (i.g.on) i.g.on = false; else { if (!i.g.left) return false; i.g.on = true; i.g.conv = num(was.convertedWrSlot) || 8; i.g.me = man ? num(man.gmlinum) : 0; if (i.pos === 'TE' && i.g.me) i.g.conv = i.g.me === 8 ? 10 : 8; }
-    try { root.gml_Script_s_set_up_play(c, c, true); } catch (e) { console.warn('[RL27] own play', e); } draw(true); return true;
+    i.g.at = root.performance.now(); try { root.gml_Script_s_set_up_play(c, c, true); } catch (e) { console.warn('[RL27] own play', e); } draw(true); return true;
   }
   R.modifiers('offense.ownPlay').add(ID, function (own, ctx) {
     var c = ctx.cont, g = c && c.rl27Own; if (!g || !g.on || num(c.gmlpossession) !== num(c.gmlhuman_team)) return own;
@@ -51,13 +51,13 @@
 
   // A quarterback's jet sweep is an automatic handoff: touch to snap, the ball is on its way.
   R.modifiers('ball.input').add(ID, function (handled, ctx) {
-    var c = R.controller(), b = ctx.ball, g = c && c.rl27Own, own = g && g.on && c.rbOffensePlan && c.rbOffensePlan.own; if (handled || !own || own.kind !== 'jet' || pos() !== 'QB' || !b || [0, 1].indexOf(num(b.gmlstate)) < 0 || num(c.gmlstate) !== 2) return handled;
-    if (num(b.gmlstate) === 0) return handled; // the native set-up step finishes first
-    c.gmltap_msg = 'TOUCH TO SNAP'; b.x = c.gmlx_scrim; b.y = c.gmly_scrim; var y = root.device_mouse_y_to_gui(0), pad = root.global.gmlgamepad && root.GetWithArray(root.global.gmlgp)[0];
+    var c = R.controller(), b = ctx.ball, g = c && c.rl27Own, own = g && g.on && c.rbOffensePlan && c.rbOffensePlan.own; if (handled || !own || own.kind !== 'jet' || pos() !== 'QB' || !b || [0, 1, 18].indexOf(num(b.gmlstate)) < 0 || num(c.gmlstate) !== 2) return handled;
+    c.gmltap_msg = 'TOUCH TO SNAP'; if (root.performance.now() - num(g.at) < 350) return handled; var y = root.device_mouse_y_to_gui(0), pad = root.global.gmlgamepad && root.GetWithArray(root.global.gmlgp)[0];
     if ((root.mouse_check_button_pressed(1) && y >= 0 && y < 230 || pad && num(pad.gmlaxisl_force) > 0.2) && !root.gml_Script_s_is_paused_or_just_unpaused(b, ctx.other)) {
       b.gmlstate = 19; c.gmltap_msg = ''; c.gmlplay_start = root.g_pBuiltIn.get_current_time(); c.gmlrunning_play = true;
       list(0x6c).forEach(function (p, i) { if (!i) { root.gml_Script_s_sound_throw(p, p); root.instance_destroy(p, root.YYASSET_REF(0x7a)); root.instance_destroy(p, root.YYASSET_REF(0x7c)); } });
-    } return true;
+      return true;
+    } return handled;
   });
 
   // ---- Everybody does his job ------------------------------------------------------------
@@ -84,11 +84,13 @@
     var age = root.performance.now() - live.at, line = num(c.gmlx_scrim);
     if (n === own.slot && s === 2) { // drift to the spot behind the line and wait there
       var ex = line - dir * 32, ey = num(c.gmly_scrim) + own.side * (own.slot === 2 || own.slot === own.te ? 100 : 80), far = Math.hypot(p.x - ex, p.y - ey); go(p, ex, ey, Math.min(0.85, Math.max(0.05, far / 60))); return; }
+    if (n === own.slot && s === 3) { // go and get it
+      var W = root.RBDefenseRework, at = W && W.predictPassArrival && W.predictPassArrival(b); if (at && Math.hypot(at.x - p.x, at.y - p.y) < 160) go(p, at.x, at.y, Math.min(1, Math.max(0.1, Math.hypot(at.x - p.x - num(p.hspeed) * 4, at.y - p.y - num(p.vspeed) * 4) / 14))); return; }
     if (n === own.slot || n === 1 || !free(p)) return;
     // The two linemen on that side let their man go and lead. The rest protect.
     if (num(p.gmlposition) === 5) { var near = own.side < 0 ? [3, 4] : [7, 6]; if (near.indexOf(n) >= 0 && age > 520 && [2, 3, 5].indexOf(s) >= 0) block(p, {x: Math.max(0, 1) * man.x, y: man.y}, dir, 190, live.taken); return; }
     if (n === 2 && s === 2) return; // the back stays in to protect
-    if ([2, 3, 5].indexOf(s) >= 0) block(p, man, dir, 170, live.taken);
+    if ([2, 3, 5].indexOf(s) >= 0) block(p, man, dir, s === 5 ? 110 : 150, live.taken);
   }
   var dive = root.gml_Script_s_check_dive, receive = root.gml_Script_s_receive_ball;
   function close27(p) { var b = ball(); return Math.hypot(p.x - b.x, p.y - b.y) < 34; }
@@ -97,13 +99,13 @@
   if (typeof receive === 'function') { root.gml_Script_s_receive_ball = function (p) { try { if (!live) { var c = R.controller(); if (c && c.rl27Own && c.rl27Own.on) begin(c); } } catch (e) { console.warn('[RL27] own play', e); } if (live && live.own.kind === 'jet' && p && num(ball().gmlstate) === 19 && (num(p.gmlinum) !== live.own.slot || !close27(p)) && root.performance.now() - live.at < 2200) return; return receive.apply(this, arguments); }; if (R.layer) R.layer('s_receive_ball', ID, receive); }
   // Nobody on the other side has this on film: they are late to read it and slow to find the angle.
   R.modifiers('run.readDelay').add(ID, function (v, ctx) { return live && live.own.kind === 'jet' && ctx && ctx.player && !ctx.player.gmloffense ? Math.max(num(v), num(ctx.player.gmlposition) === 6 ? 14 : 34) : v; });
-  R.modifiers('run.interceptShare').add(ID, function (v) { return live && live.own.kind !== 'routes' ? num(v) * 0.5 : v; });
+  R.modifiers('run.interceptShare').add(ID, function (v) { return live && live.own.kind === 'jet' ? num(v) * 0.5 : v; });
   // The CPU quarterback runs what you drew up.
   R.modifiers('cpu.careerPasser').add(ID, function (q) {
     cpu = q; var read = q.qbDecisionMatrix, safe = q.finalPassSafety, score = q.passReadScore;
     q.qbDecisionMatrix = function (qb, cont, elapsed) { var plan = read.apply(this, arguments); if (!plan || !live || live.own.kind !== 'screen' || !live.man) return plan; plan.hasCandidate = true; if (elapsed < 700) { plan.target = null; plan.deadline = Math.max(num(plan.deadline), elapsed + 200); } else { plan.target = live.man; plan.forced = true; } return plan; };
     q.finalPassSafety = function (qb, who) { var r = safe.apply(this, arguments); return live && live.own.kind === 'screen' && who === live.man && !r.safe ? {safe: true, nearest: r.nearest, front: r.front} : r; };
-    q.passReadScore = function (r, cont) { var v = score.apply(this, arguments); return live && live.own.kind === 'routes' && r && r.player && M.mine(r.player, cont) && !r.dangerous ? v + 18 : v; };
+    q.passReadScore = function (r, cont) { var v = score.apply(this, arguments); if (!live || live.own.kind !== 'routes' || !r || !r.player) return v; return M.mine(r.player, cont) && !r.dangerous ? v + 40 : num(r.player.gmlinum) === 2 && !live.own.routes[2] ? v - 200 : v; };
     return q;
   });
 
@@ -160,11 +162,11 @@
     for (i = 3; i <= 7; i++) out += man(pts[i], '#c9cfda'); out += man(pts[1], '#fff'); ['w1', 'w2', 'w3', 'te', 'rb'].forEach(function (r) { out += man(pts[s[r]], COLOR[r], K.role(p) === r); });
     return '<svg viewBox="0 0 ' + W + ' ' + HH + '" shape-rendering="crispEdges" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;overflow:hidden;background:#2c6438;' + root.RBC27UI.at(8, 35, W, HH) + '">' + out + '</svg>';
   }
-  function back(x) { return x.setup ? H.button('RECRUITING', 366, 237, 104, 28, function () { H.open('hsHub'); }, 'j-tab') : H.button('FOOTBALL', 366, 237, 104, 28, function () { H.open('football'); }, 'j-tab'); }
+  function back(x) { return x.setup ? H.button('RECRUITING', 366, 237, 104, 28, function () { H.open('hsHub'); }, 'j-tab') : ''; }
   H.page('ownPlay', function (x) {
     var tr = trust(x.s), p = x.pos, o = mine(x.s, p), out, mineRole = K.role(p);
     if (!K.unlocked(tr)) return {title: 'YOUR OWN PLAY', extra: B(8, 35, 464, 120) + T('THE COACH HAS TO TRUST YOU FIRST', 20, 46, 440, 18, 11, gold) + ui.para('Get coach trust to ' + K.TRUST + ' and he lets you draw up a play of your own: a jet sweep, a screen or your own route tree. You can call it twice a game.', 20, 72, 440, 3, 9) + T('COACH TRUST  ' + tr + ' / ' + K.TRUST, 20, 124, 200, 14, 9) + ui.bar(20, 141, 440, 6, Math.min(tr, K.TRUST), K.TRUST, gold) +
-      B(8, 161, 464, 70) + T('HOW TO GET THERE', 20, 168, 300, 14, 9, gold) + ui.para('Practice, study film, talk to the coach and play well on game day.', 20, 187, 440, 2, 8, muted), footer: back(x)};
+      B(8, 161, 464, 70) + T('HOW TO GET THERE', 20, 168, 300, 14, 9, gold) + ui.para(x.setup ? 'Play well and win. A big night is worth the most.' : 'Practice, study film, talk to the coach and play well on game day.', 20, 187, 440, 2, 8, muted), footer: back(x)};
     function set(k, list, v) { return function (by) { v(K.step(list, k(), by)); if (!x.preview) H.save(); H.refresh(); }; }
     function pick(label, text, y, turn, color, h) { h = h || 24; return B(238, y, 234, h) + (color ? B(238, y, 4, h, color) : '') + T(label, 247, y, 66, h, 7.5, muted) + H.button('<', 312, y + 2, 24, h - 4, function () { turn(-1); }, 'j-tab', false, {'aria-label': label + ' back'}) + T(text, 338, y, 106, h, 8.5, '#fff', 'center') + H.button('>', 446, y + 2, 24, h - 4, function () { turn(1); }, 'j-tab', false, {'aria-label': label + ' next'}); }
     out = picture(o, p);
@@ -180,6 +182,9 @@
     }
     return {title: 'YOUR OWN PLAY', extra: out, footer: T(o.calls ? 'CALLED ' + o.calls + '   AVG ' + (o.yds / o.calls).toFixed(1) + '   TD ' + o.td : 'TAP IT BEFORE THE SNAP. TWICE A GAME.', 154, 237, 206, 28, 7, gold, 'center') + back(x)};
   });
+  // High school has no practice week, so Friday nights are how the coach learns to trust you.
+  var Sr = root.RBC27CareerSenior, week = Sr && Sr.week;
+  if (week) Sr.week = function () { var r = week.apply(this, arguments), h = root.global && root.global.rbCareerHS; try { if (h && h.journey && r && r.game) { var T0 = root.RBC27CareerSocial, d; T0.trust(h); d = h.journey.social; if (d) d.hc = Math.max(0, Math.min(100, num(d.hc) + K.earned(r.game.g, r.game.win))); } } catch (e) { console.warn('[RL27] coach trust', e); } return r; };
   api.show = function (x) { return !!(api.enabled && x && K.can(x.pos)); };
   api.line = function (x) { var t = trust(x.s); return K.unlocked(t) ? mine(x.s, x.pos).name + '. Twice a game' : 'Needs coach trust ' + K.TRUST + '. You have ' + t; };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -34,6 +34,8 @@
     if (mine) o.who = mine; else if (!has(carriers(o.kind), o.who)) o.who = o.kind === 'screen' ? 'rb' : 'w1';
     if (mine === 'te' && o.kind === 'screen') o.who = 'te'; ['calls', 'yds', 'best', 'td'].forEach(function (k) { o[k] = Number(o[k]) || 0; }); return o;
   }
+  // What a high school night does to his trust (grade is the game's 0-18).
+  function earned(grade, win) { grade = Number(grade) || 0; return (grade >= 13 ? 5 : grade >= 10.5 ? 4 : grade >= 7.5 ? 2 : grade < 5 ? -2 : 0) + (win ? 1 : 0); }
   function unlocked(trust) { return Number(trust) >= TRUST; }
   // Screen y grows down the field picture: top is -1. wide goes where the grass is.
   function side(o, mid) { return o.side === 'top' ? -1 : o.side === 'bottom' ? 1 : mid > 300 ? -1 : 1; }
@@ -59,6 +61,6 @@
     }
   }
   function order(s, n) { return n === s.te ? 2 : n === 2 ? 3 : n === s.w1 ? 0 : 1; }
-  var api = {TRUST: TRUST, USES: USES, KINDS: KINDS, FORMS: FORMS, ROUTES: ROUTES, BACK: BACK, SIDES: SIDES, WHO: WHO, label: label, step: step, role: role, can: can, carriers: carriers, names: names, tidy: tidy, unlocked: unlocked, side: side, slots: slots, record: record, plan: plan, place: place};
+  var api = {TRUST: TRUST, USES: USES, KINDS: KINDS, FORMS: FORMS, ROUTES: ROUTES, BACK: BACK, SIDES: SIDES, WHO: WHO, label: label, step: step, role: role, can: can, carriers: carriers, names: names, tidy: tidy, earned: earned, unlocked: unlocked, side: side, slots: slots, record: record, plan: plan, place: place};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; if (root) root.RL27OwnPlayCore = api;
 })(typeof window !== 'undefined' ? window : null);
