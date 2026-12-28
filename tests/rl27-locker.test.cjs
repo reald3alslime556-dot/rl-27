@@ -1,0 +1,8 @@
+const test = require('node:test'), assert = require('node:assert'), path = require('path'), J = n => require(path.join(__dirname, '../retro-bowl-ultimate/game/js/', n));
+const K = J('rl27-locker-core.js'), V = J('rl27-revenge-core.js');
+test('a team that trusts you listens better', () => { for (const id of ['speak', 'call']) assert.ok(K.odds(id, {team: 90, hc: 80, margin: -7}) > K.odds(id, {team: 20, hc: 40, margin: -7})); assert.equal(K.odds('quiet', {}), 1); });
+test('every halftime choice ends with words and a sane second half', () => { for (let r = 0; r < 1; r += 0.03) { for (const id in K.PLAYER) { const g = K.player(id, {team: 50, hc: 50, margin: 0}, r); assert.ok(g.line && g.boost >= -1 && g.boost <= 2, id); } for (const id in K.STAFF) for (const m of [-20, -3, 0, 5, 30]) { const g = K.staff(id, m, r); assert.ok(g.line && g.boost >= -1 && g.boost <= 2); } } });
+test('a game played out without you has a winner and never loses points', () => { for (let i = 0; i < 400; i++) { const [a, b] = K.rest(14, 14, Math.random(), 0, Math.random); assert.ok(a >= 14 && b >= 14 && a !== b && a < 90 && b < 90); } });
+test('twice in a season is always a suspension', () => { assert.equal(K.suspended(2, 0.99), 1); assert.equal(K.suspended(1, 0.9), 0); });
+test('old teams: a long stay is remembered kindly, asking out is not', () => { assert.equal(V.feel({how: 'trade', yrs: 3}, 60), 'love'); assert.equal(V.feel({how: 'asked', yrs: 1}, 50), 'hate'); });
+test('an old team is listed once', () => { let l = V.note([], {pro: 1, id: 3, name: 'A', how: 'left', yrs: 1}); l = V.note(l, {pro: 1, id: 3, name: 'A', how: 'cut', yrs: 2}); assert.equal(l.length, 1); assert.equal(V.find(l, true, 3).how, 'cut'); assert.equal(V.find(l, false, 3), null); });

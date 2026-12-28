@@ -6,7 +6,8 @@
  * shove or a brawl with teammates running in. When your player is in it you
  * choose: walk away, shove back or swing. Officials break it up and the flags
  * are real: fifteen yards, or half the distance (applied as the next down is
- * set up). Nobody is hurt or thrown out; a second swing is not offered.
+ * set up). Swing a second time
+ * and you are thrown out (rl27-locker.js).
  *
  * The dead-ball countdown is held while it runs. Players' positions are moved
  * only while the ball is dead. Layers obj_player's draw event and
@@ -81,7 +82,7 @@
     var tx = m.tx, ty = m.ty, s = num(p.x) >= f.x ? 1 : -1; m.tx = f.x + s * 96; m.ty = Math.abs(num(p.x) - f.x) < 56 && Math.abs(num(p.y) - f.y) > 30 ? num(p.y) : f.y + (ty > f.y ? 12 : -12); if (Math.hypot(m.tx - p.x, m.ty - p.y) < 6) { m.ty = ty; m.tx = f.x + s * 96; } go(m); m.tx = tx; m.ty = ty; return false;
   }
   function next(s) { f.step = s; f.t = 0; }
-  function choose(k) { if (!f || f.step !== 'ask' || k === 'swing' && f.g.swings) return false; f.choice = k; shut(); api.log.push(k); next('act'); return true; }
+  function choose(k) { if (!f || f.step !== 'ask') return false; f.choice = k; shut(); api.log.push(k); next('act'); return true; }
   function rally() { // teammates run in, each to the side his team is already on
     if (f.rallied) return; f.rallied = 1; var n = f.pals[0].length, at = K.slots(f.x, f.y, n + 1).slice(1).sort(function (a, b) { return a[0][1] - b[0][1]; }); f.pals.forEach(function (l, team) { var lefty = (team === 0) === f.left; l.sort(function (a, b) { return num(a.y) - num(b.y); }).forEach(function (p, i) { add(p, at[i][lefty ? 0 : 1], lefty ? 1 : -1, team).pal = i; }); });
   }
@@ -106,7 +107,7 @@
       if (t === 26) f.flag = {t: 0, x: f.x, y: f.y - 20, to: [f.x + 4, f.y + 20]}; if (f.flag) f.flag.t++;
       f.men.forEach(function (m, i) { if (m.pose === 'fall' && t < 70) return; if (t > 18) { if (m.gone == null) { m.gone = num(m.p.x); m.face0 = m.face; } var far = i < 2 ? 17 : 6, q = Math.min(1, (t - 18) / 40); m.p.x = m.gone - m.face0 * far * q; pose(m, q < 1 ? 'grab' : i % 2 ? 'jaw' : 'stare'); if (q < 1 && m.pose === 'grab') pose(m, 'leave'); m.dir = m.face; } }); if (t > 78) { call(); next('call'); } return;
     }
-    if (f.step === 'call') { f.men.forEach(function (m, i) { pose(m, i % 2 ? 'jaw' : 'stare'); }); if (t > 120) end(); }
+    if (f.step === 'call') { f.men.forEach(function (m, i) { pose(m, i % 2 ? 'jaw' : 'stare'); }); if (t > 120) { var out = f.out, c2 = f.c, o2 = f.g.o; end(); if (out) root.RL27Locker.eject(c2, o2); } }
   }
   function others() { f.men.slice(2).forEach(function (m) { if (!m.there) { if (round(m)) { m.there = 1; m.off = Math.floor(rnd() * 40); } else pose(m, 'run'); return; } var q = (f.t + m.off) % 96; pose(m, m.pal ? 'grab' : f.choice === 'swing' && q > 48 ? 'punch' : 'grab'); }); }
   function room() { // everybody else gives them space; men on the ground stay put
@@ -124,7 +125,7 @@
     if (api.flag) who = api.flag; if (num(c.gmldown) === 4 && !first || h && !h.gmloffense && state !== 7) who = 'both'; // the ball is changing hands: they cancel out
     f.who = who; var a = 'BOTH SIDES FLAGGED', d = 'OFFSETTING FOULS. NO YARDS.', o = f.g.o || {}, foul = who === 'us' ? human : 1 - human;
     if (who !== 'both') { var w = K.walkOff({at: at, need: 10, down: 1}, foul === poss); owed = {c: c, off: foul === poss, poss: poss, drives: num(c.gmldrives)}; a = 'FLAG ON ' + String(who === 'us' ? o.us || c.gmlteam_name[human] : o.them || c.gmlteam_name[1 - human]).toUpperCase(); d = 'PERSONAL FOUL. ' + w.yards + ' YARDS' + (foul === poss ? '.' : ' AND A FIRST DOWN.'); }
-    var note = []; if (f.you) note = settle(who); else if (o.s || o.j) heat(8); else heat(8); banner(a, d, note); api.log.push('flag ' + who);
+    var note = []; if (f.you) note = settle(who); else if (o.s || o.j) heat(8); else heat(8); if (f.you && f.choice === 'swing' && f.g.swings >= 2 && root.RL27Locker) { f.out = 1; a = 'EJECTED'; d = 'SECOND SWING. GET OFF THE FIELD.'; owed = null; api.log.push('ejected'); } banner(a, d, note); api.log.push('flag ' + who);
   }
   function heat(n) { f.g.heat = K.clamp(f.g.heat + n, 0, 100); var o = f.g.o; if (o && o.note) o.note.heat = f.g.heat; }
   function settle(who) { // what it does to your career
@@ -157,8 +158,8 @@
     shut(); var q = box(), r = q.r, u = q.u, o = f.g.o, head = doc.createElement('div'); menu = doc.createElement('div'); menu.id = 'rl27-fight'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'He is in your face');
     menu.style.cssText = 'position:fixed;z-index:2147483000;width:' + 330 * u + 'px;left:' + (r.left + r.width / 2 - 165 * u) + 'px;top:' + (r.top + 13 * u) + 'px;display:grid;grid-template-columns:repeat(3,1fr);gap:' + 4 * u + 'px;font-family:RBUBoot,RBCOperator8,monospace';
     head.textContent = (o.rival ? o.rival.toUpperCase() : 'HE') + (o.rival ? ' GETS IN YOUR FACE' : ' IS IN YOUR FACE'); head.style.cssText = 'grid-column:1/4;text-align:center;color:#ffe08a;background:rgba(14,18,44,.86);padding:' + 3 * u + 'px;font-size:' + 8 * u + 'px'; menu.appendChild(head);
-    [['walk', 'WALK AWAY', '#1d5a46'], ['shove', 'SHOVE BACK', '#6b4a12'], ['swing', f.g.swings ? 'LAST WARNING' : 'SWING', '#7a1c22']].forEach(function (z, i) {
-      var b = doc.createElement('button'), dead = z[0] === 'swing' && f.g.swings; b.type = 'button'; b.disabled = !!dead; b.textContent = z[1]; b.setAttribute('data-fight', z[0]); b.style.cssText = 'height:' + 27 * u + 'px;padding:0;border:' + Math.max(1, 1.4 * u) + 'px solid #fff;background:' + (dead ? '#333' : z[2]) + ';color:#fff;opacity:' + (dead ? 0.6 : 1) + ';font:400 ' + 7.4 * u + 'px RBUBoot,RBCOperator8,monospace;cursor:pointer;touch-action:manipulation';
+    [['walk', 'WALK AWAY', '#1d5a46'], ['shove', 'SHOVE BACK', '#6b4a12'], ['swing', f.g.swings ? 'SWING: YOU ARE OUT' : 'SWING', f.g.swings ? '#c8101c' : '#7a1c22']].forEach(function (z, i) {
+      var b = doc.createElement('button'); b.type = 'button'; b.textContent = z[1]; b.setAttribute('data-fight', z[0]); b.style.cssText = 'height:' + 27 * u + 'px;padding:0;border:' + Math.max(1, 1.4 * u) + 'px solid #fff;background:' + z[2] + ';color:#fff;font:400 ' + (z[1].length > 12 ? 5.4 : 7.4) * u + 'px RBUBoot,RBCOperator8,monospace;cursor:pointer;touch-action:manipulation';
       ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'pointerdown') { e.preventDefault(); choose(z[0]); } }); }); b.addEventListener('click', function (e) { e.stopPropagation(); choose(z[0]); }); menu.appendChild(b);
     }); doc.body.appendChild(menu);
   }

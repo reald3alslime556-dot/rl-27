@@ -18,8 +18,11 @@
   function talk(x, p) { if (root.RL27Fans) root.RL27Fans.add(x.s, p); } function last(x) { return String(x.pro ? x.pro.player.name : C.get(x.p, 'lname') || 'He').split(' ').pop(); }
   function games(x) { return x.pro ? num((x.pro.player.stats || {}).games) : num(x.s.season && x.s.season.g); }
   function sit(x) { if (x.pro) native.call(L, x.m, 'battle', 0, false); else { C.set(x.p, 'condition', -x.j.rehab27.left); C.set(x.p, 'injury_week', num(x.m.gmlweek)); } }
+  // A suspension (rl27-locker.js) sits you the same way.
+  api.bench = function (x, n) { x.j.suspWas = x.pro && x.pro.player ? !!x.pro.player.start : true; if (x.pro) native.call(L, x.m, 'battle', 0, false); else { C.set(x.p, 'condition', -n); C.set(x.p, 'injury_week', num(x.m.gmlweek)); } };
+  api.unbench = function (x) { if (x.pro) { if (x.j.suspWas) native.call(L, x.m, 'battle', 0, true); } else C.set(x.p, 'condition', Math.max(85, num(C.get(x.p, 'condition')))); delete x.j.suspWas; };
   // Winning a practice battle cannot put a hurt player back on the field.
-  var native = L.careerPractice; if (native) L.careerPractice = function (m, kind) { var x = null; try { x = H.context(); } catch (_) {} if (x && x.pro && x.j.rehab27 && x.j.rehab27.left > 0 && kind !== 'film') return; return native.apply(this, arguments); };
+  var native = L.careerPractice; if (native) L.careerPractice = function (m, kind) { var x = null; try { x = H.context(); } catch (_) {} if (x && x.pro && (x.j.rehab27 && x.j.rehab27.left > 0 || x.j.susp27 && x.j.susp27.at) && kind !== 'film') return; return native.apply(this, arguments); };
   function clock(x) { return x.pro ? 'n' + x.pro.year : 'c' + x.m.gmlyear; }
 
   H.week('rl27rehab', function (x) {
@@ -31,7 +34,7 @@
     if (q && q.show !== 'back' && played) { q.games = num(q.games) + 1; line = x.pro ? x.pro.player.last : null; if (x.pro ? E.big(x.pro.player.pos, line) : good(x)) q.bigs = num(q.bigs) + 1; if (q.risk > 0) { q.risk--; if (x.pro && r() < K.K.hurt) return fresh(x, 0, true); } }
     if (q && !q.won && (x.pro ? x.pro.finished : num(x.m.gmlweek) >= 15) && K.award(q)) { q.won = 1; q.show = 'award'; x.s.clout = Math.min(100, num(x.s.clout) + 10); if (root.RL27Fans) root.RL27Fans.apply(x.s, {fans: 3000, rep: 8}); (x.j.titles27 = x.j.titles27 || []).push({y: x.pro ? x.pro.year : num(x.m.gmlyear), kind: 'comeback', name: 'Comeback Player of the Year'}); return; }
     if (x.pro) { if (played && !x.pro.finished && x.pro.week <= 18 && x.pro.player.start && r() < K.K.chance) fresh(x, 0, false); }
-    else { var c = num(C.get(x.p, 'condition')); if (c < 0 && num(x.m.gmlweek) > 0 && num(x.m.gmlweek) < 15) fresh(x, Math.min(8, -c), !!(q && num(q.games) < 4)); }
+    else { var c = num(C.get(x.p, 'condition')); if (c < 0 && !x.j.susp27 && num(x.m.gmlweek) > 0 && num(x.m.gmlweek) < 15) fresh(x, Math.min(8, -c), !!(q && num(q.games) < 4)); }
   });
   function good(x) { var s = x.s.season || {}, was = num(x.j.rt27), now = num(s.rating); x.j.rt27 = now; return now - was >= 7; }
   function fresh(x, weeks, again) { var q = x.j.rehab27 = K.injury(r, weeks, again); q.season = clock(x); q.was = x.pro ? x.pro.player.start : true; q.show = 'hurt'; q.again = again ? 1 : 0; sit(x); talk(x, [{kind: 'writer', mood: 'loss', who: x.pro ? 'Lena Marsh' : 'Pete Rourke', tag: x.pro ? 'Sunday Wire' : 'The Beat', check: 1, text: last(x) + ' left with a ' + q.part.toLowerCase() + ' injury. Tests coming.'}, {kind: 'fan', mood: 'loss', who: '@touchdown_tina', tag: '', text: again ? 'NOT AGAIN. please no' : 'no no no no no'}]); }

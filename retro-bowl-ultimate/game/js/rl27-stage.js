@@ -43,7 +43,7 @@
   }
   function close() {
     if (!show) return; var o = show.o; show = null; clear(); hush(); bits = []; faces.forEach(function (c) { c.remove(); }); faces = [];
-    layer.style.display = 'none'; layer.remove(); if (o.done) try { o.done(); } catch (e) { console.warn('[RL27] show end', e); }
+    layer.style.display = 'none'; layer.remove(); doc.body.classList.remove('rl27-show'); if (o.done) try { o.done(); } catch (e) { console.warn('[RL27] show end', e); }
   }
   function clear() { var b = layer && layer.querySelector('.rl27-say'); if (b) b.remove(); }
   function ask(c) {
@@ -74,6 +74,8 @@
     }
     var ui = doc.querySelector('.rbc-ui-screen'); if (ui) layer.style.fontFamily = root.getComputedStyle(ui).fontFamily;
     layer.setAttribute('aria-label', label); layer.style.display = 'block'; doc.body.appendChild(layer);
+    // During a match the scoreboard sits above everything: out of the way while a show is on.
+    if (!doc.getElementById('rl27-stage-css')) { var css = doc.createElement('style'); css.id = 'rl27-stage-css'; css.textContent = 'body.rl27-show #rbc-scorebug,body.rl27-show #rl27-ot7-bug,body.rl27-show #rl27-ask{visibility:hidden!important}'; doc.head.appendChild(css); } doc.body.classList.add('rl27-show');
   }
   function frame() {
     if (!show) return;

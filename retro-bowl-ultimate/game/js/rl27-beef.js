@@ -27,8 +27,9 @@
   function foeOf(r) { return r && !r.gone ? r : null; }
 
   // ---- Is the next game a rivalry? {key, kind, name, us, them, mine: his name or '', heat, big, s, j} ----------
+  function exTeam(s, pro, id) { var V = root.RL27Revenge; return V ? V.of(s, pro, id) : null; }
   function fill(o, s, r, theirs) {
-    o.s = s || null; o.j = s && s.journey || null; o.rival = theirs && r ? r.n : ''; o.handle = theirs && r && root.RL27RivalCore ? root.RL27RivalCore.handle(r) : '';
+    o.s = s || null; o.j = s && s.journey || null; o.ex = s && o.b != null && o.level !== 'hs' ? exTeam(s, !!o.pro, o.b) : null; if (o.ex) { o.soft = o.kind || 'ex'; if (!o.kind || o.kind === 'division') { o.kind = 'revenge'; o.name = 'REVENGE GAME'; } } o.rival = theirs && r ? r.n : ''; o.handle = theirs && r && root.RL27RivalCore ? root.RL27RivalCore.handle(r) : '';
     if (!o.kind && !o.rival) return null; if (!o.kind) o.name = 'PERSONAL'; o.base = K.base(o.kind, !!o.rival, r && r.heat); o.big = o.kind !== 'division' || !!o.rival; o.last = s ? String(s.lname || '') : ''; if (s && !o.last) try { o.last = String(C.get(C.player(R.master()), 'lname') || ''); } catch (_) {} return o;
   }
   function school(h) { // the high school game about to be played
@@ -42,7 +43,7 @@
       return fill({key: 'n' + q.year + '.' + q.week, kind: old ? 'named' : a >> 2 === b >> 2 ? 'division' : '', name: old ? 'OLD GRUDGES' : 'DIVISION RIVALRY', us: clubName(a), them: clubName(b), a: a, b: b, pro: true, level: 'pro'}, x.s, r, r && clubOf(r) === b);
     }
     i = root.RL27Rivalry && root.RL27Rivalry.next(m); if (x && x.setup) return null; if (!i) { // not a rivalry, but he may still be over there
-      if (!r) return null; var f = root.gml_Script_s_get_human_fixture_by_week(m, m, num(m.gmlweek)); if (!C.exists(f)) return null; var me = num(m.gmlmyteam_id), foe = num(get(f, 'home_team'), -1); if (foe === me) foe = num(get(f, 'away_team'), -1); if (foe !== r.uid) return null;
+      if (!r && !(x && x.j.ex27 && x.j.ex27.length)) return null; var f = root.gml_Script_s_get_human_fixture_by_week(m, m, num(m.gmlweek)); if (!C.exists(f)) return null; var me = num(m.gmlmyteam_id), foe = num(get(f, 'home_team'), -1); if (foe === me) foe = num(get(f, 'away_team'), -1); if (!(r && foe === r.uid) && !exTeam(x && x.s, false, foe)) return null;
       var t = root.gml_Script_s_get_team_by_id(m, m, foe); if (!C.exists(t) || String(get(f, 'human_win')) !== 'unplayed' && num(get(f, 'home_score'), -1) >= 0) return null; i = {me: me, foe: foe, mine: String(C.get(m.gmlmyteam, 'name') || ''), theirs: String(get(t, 'name')), f: f, year: num(m.gmlyear, 1), week: num(m.gmlweek), none: true};
     } else if (String(get(i.f, 'human_win')) !== 'unplayed' && num(get(i.f, 'home_score'), -1) >= 0) return null;
     return fill({key: 'c' + i.year + '.' + i.week, kind: i.none ? '' : i.name === 'RIVALRY WEEK' ? 'set' : 'named', name: i.name, us: i.mine, them: i.theirs, a: i.me, b: i.foe, level: 'college', seenPoster: !i.none}, x ? x.s : null, r, r && r.uid === i.foe);
@@ -59,7 +60,7 @@
     var human = num(c.gmlhuman_team) ? 1 : 0; a = num(get(t[human], 'uid'), -1); b = num(get(t[1 - human], 'uid'), -2);
     if (!root.global.gmlexhibition) { try { life = C.playerSeason(m) ? C.state(m) : null; } catch (_) {} } r = foeOf(life && life.journey && life.journey.rival27);
     var pro = a >= 900000 && b >= 900000, ca = a - 900000, cb = b - 900000, named = !pro && root.RBC27Rivalries && root.RBC27Rivalries.name(a, b), set = !pro && (num(get(t[human], 'rival'), -3) === b || num(get(t[1 - human], 'rival'), -3) === a), old = pro && archClubs(ca, cb);
-    o = fill({key: '', kind: old || named ? 'named' : set ? 'set' : pro && ca !== cb && ca >> 2 === cb >> 2 ? 'division' : '', name: String(named || ''), us: pro ? clubName(ca) : String(c.gmlteam_name[human] || ''), them: pro ? clubName(cb) : String(c.gmlteam_name[1 - human] || ''), pro: pro, level: pro ? 'pro' : 'college'}, life, r, r && (pro ? clubOf(r) === cb : r.uid === b)); if (!o) return null;
+    o = fill({key: '', kind: old || named ? 'named' : set ? 'set' : pro && ca !== cb && ca >> 2 === cb >> 2 ? 'division' : '', name: String(named || ''), us: pro ? clubName(ca) : String(c.gmlteam_name[human] || ''), them: pro ? clubName(cb) : String(c.gmlteam_name[1 - human] || ''), a: pro ? ca : a, b: pro ? cb : b, pro: pro, level: pro ? 'pro' : 'college'}, life, r, r && (pro ? clubOf(r) === cb : r.uid === b)); if (!o) return null;
     var n = root.global.gmlexhibition ? null : life ? o.j.beef27 : S.note(m, KEY); heat = n && n.them === o.them ? n.heat : o.base; o.heat = heat; o.note = n && n.them === o.them ? n : null; return o;
   }
 
@@ -75,11 +76,17 @@
       function hue(id, d) { if (o.pro) { var c = S.club(id); return S.floor('#' + c.primary, '#' + c.helmet); } var k = id != null && kits[id]; return S.floor(k ? k.shirt : d, k ? k.helmet : '#ffffff'); } var ca = hue(o.a, '#24407a'), cb = hue(o.b, '#8a1f2b'), W = S.W;
       function top(a, b) { S.word(a, W / 2, 24, 18, '#ffe08a', 'center', 336); if (b) S.word(b, W / 2, 42, 9, '#fff', 'center', 400); }
       var poster = {hold: 900, sound: 'slam', draw: function (t) { backdrop(t, ca, cb); var H = S.H, k = S.pop(S.span(t, 0, 420)), q = S.pop(S.span(t, 420, 420)); if (crest[0].img) S.badge(crest[0].img, W * 0.2, H * 0.44, 96 * k); if (crest[1].img) S.badge(crest[1].img, W * 0.8, H * 0.44, 96 * q);
-        S.word(o.rival && !o.kind ? 'IT IS PERSONAL' : o.level === 'pro' ? 'NO LOVE LOST' : 'RIVALRY WEEK', W / 2, 30, 26, '#ffe08a', 'center', 420); S.word(o.us.toUpperCase(), W * 0.2, H * 0.72, 13, '#fff', 'center', 170); S.word(o.them.toUpperCase(), W * 0.8, H * 0.72, 13, '#fff', 'center', 170); S.word('VS', W / 2, H * 0.46, 24, '#fff', 'center'); if (o.rival) S.fade(S.span(t, 800, 400), function () { S.word(o.rival.toUpperCase() + ' IS ON THE OTHER SIDELINE', W / 2, H * 0.84, 10, '#ff8f80', 'center', 420); }); }};
+        S.word(o.kind === 'revenge' ? 'REVENGE GAME' : o.rival && !o.kind ? 'IT IS PERSONAL' : o.level === 'pro' ? 'NO LOVE LOST' : 'RIVALRY WEEK', W / 2, 30, 26, '#ffe08a', 'center', 420); S.word(o.us.toUpperCase(), W * 0.2, H * 0.72, 13, '#fff', 'center', 170); S.word(o.them.toUpperCase(), W * 0.8, H * 0.72, 13, '#fff', 'center', 170); S.word('VS', W / 2, H * 0.46, 24, '#fff', 'center'); if (o.rival) S.fade(S.span(t, 800, 400), function () { S.word(o.rival.toUpperCase() + ' IS ON THE OTHER SIDELINE', W / 2, H * 0.84, 10, '#ff8f80', 'center', 420); }); }};
       var scenes = [{hold: 2300, sound: 'card', draw: function (t) { backdrop(t, ca, cb); top('THEY HAVE BEEN TALKING', o.us.toUpperCase() + ' VS ' + o.them.toUpperCase()); talk.forEach(function (z, i) { bubble(S.span(t, 250 + i * 700, 350), 56 + i * 55, z[0], z[1], z[2], z[3]); }); }},
-        {hold: 400, sound: 'chime', picks: Object.keys(picks).map(function (k) { return {t: picks[k].t, go: function () { said = k; answer(o, picks[k], k); }}; }), draw: function (t) { backdrop(t, ca, cb); top(o.s ? 'WHAT DO YOU SAY BACK?' : 'WHAT DO YOU TELL THE TEAM?', 'THE HOTTER IT GETS, THE MORE FIGHTS BREAK OUT ON THE FIELD'); bubble(1, 62, talk[0][0], talk[0][1], 0, talk[0][3]); meter(90, 128, 300, from); }},
+        {hold: 400, sound: 'chime', picks: Object.keys(picks).map(function (k) { return {t: picks[k].t, go: function () { said = k; answer(o, picks[k], k); }}; }), draw: function (t) { backdrop(t, ca, cb); if (o.ex) from = record(o).heat; top(o.s ? 'WHAT DO YOU SAY BACK?' : 'WHAT DO YOU TELL THE TEAM?', 'THE HOTTER IT GETS, THE MORE FIGHTS BREAK OUT ON THE FIELD'); bubble(1, 62, talk[0][0], talk[0][1], 0, talk[0][3]); meter(90, 128, 300, from); }},
         {hold: 1500, sound: 'low', draw: function (t) { backdrop(t, ca, cb); var p = picks[said] || {line: '', heat: 0}, to = K.clamp(from + p.heat, 5, 100); top(p.t || '', ''); S.wrap(p.line, W / 2, 74, 12, '#fff', 380, 18, 'center'); meter(90, 122, 300, from + (to - from) * S.smooth(S.span(t, 400, 1000))); S.fade(S.span(t, 1200, 400), function () { S.word(to >= 60 ? 'EXPECT FLAGS. EXPECT FISTS.' : 'KEEP YOUR HEAD ON A SWIVEL ANYWAY.', W / 2, 172, 10, '#ffe08a', 'center', 400); }); }}];
       if (!o.seenPoster) scenes.unshift(poster);
+      if (o.ex) { // the building that used to be yours
+        var V = root.RL27RevengeCore, pos = 'QB', done2 = null, love = o.ex.mood; try { pos = root.RBC27Journey.context().pos; } catch (_) {} o.pos = pos; function kit(id) { if (o.pro) { var q = S.club(id); return {shirt: '#' + q.primary, helmet: '#' + q.helmet, pants: '#' + q.pants, skin: '#8a5a3c'}; } var z = kits[id] || {shirt: '#24407a', helmet: '#ffffff', pants: '#ffffff'}; return {shirt: z.shirt, helmet: z.helmet, pants: z.pants, skin: '#8a5a3c'}; }
+        var pair = love === 'love' ? [kit(o.b), kit(o.a)] : [kit(o.a), kit(o.b)], paint = root.RL27Revenge.scene(o, pair);
+        talk[0] = ['THEIR FRONT OFFICE', V.SAY.front[o.ex.how] || V.SAY.front.left, 0, '#ff8f80']; talk[1] = [K.tag(o.them), V.say(love + 'Fan', words, rnd()), 0, '#ffb27a'];
+        scenes.splice(o.seenPoster ? 0 : 1, 0, {hold: 1400, sound: love === 'love' ? 'chime' : 'low', picks: Object.keys(V.ACTS).map(function (k) { return {t: V.ACTS[k].t, go: function () { done2 = V.ACTS[k][love]; answer(o, done2, 'act'); }}; }), draw: paint}, {hold: 1000, draw: function (t) { backdrop(t, ca, cb); if (done2) S.wrap(done2.line, W / 2, S.H * 0.42, 13, '#fff', 380, 20, 'center'); }});
+      }
       if (S.open({label: 'Rivalry week trash talk', scenes: scenes, done: function () { if (done) done(); else if (H && H.current && H.current()) H.refresh(); }}) === false && done) done();
     }).catch(function (e) { console.warn('[RL27] rivalry week', e); if (done) done(); }); return true;
   }

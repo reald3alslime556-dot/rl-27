@@ -16,7 +16,7 @@
   var ARCH = [['Bears', 'Packers'], ['Cowboys', 'Eagles'], ['Steelers', 'Ravens'], ['Chiefs', 'Raiders'], ['49ers', 'Seahawks'], ['Saints', 'Falcons'], ['Patriots', 'Jets'], ['Giants', 'Commanders'], ['Browns', 'Bengals'], ['Broncos', 'Chargers'], ['Bills', 'Dolphins'], ['Colts', 'Titans'], ['Texans', 'Jaguars'], ['Vikings', 'Lions'], ['Rams', 'Cardinals'], ['Buccaneers', 'Panthers']];
   function arch(a, b) { a = String(a || '').toLowerCase(); b = String(b || '').toLowerCase(); return ARCH.some(function (p) { var x = p[0].toLowerCase(), y = p[1].toLowerCase(); return x === a && y === b || x === b && y === a; }); }
   // kind: 'named' (a rivalry with a name, or the NFL's old ones), 'set', 'division', 'school'. mine: your own rival is on their team.
-  function base(kind, mine, rivalHeat) { return clamp({named: 55, set: 48, school: 45, division: 34}[kind] || (mine ? 30 : 0), 0, 100) + (mine ? 12 + Math.round(num(rivalHeat) * 0.2) : 0); }
+  function base(kind, mine, rivalHeat) { return clamp({named: 55, set: 48, school: 45, division: 34, revenge: 48}[kind] || (mine ? 30 : 0), 0, 100) + (mine ? 12 + Math.round(num(rivalHeat) * 0.2) : 0); }
   function warm(h) { h = clamp(num(h), 0, 100); return h >= 80 ? 'BOILING OVER' : h >= 60 ? 'BAD BLOOD' : h >= 40 ? 'HEATED' : 'SIMMERING'; }
   // Your answer before the game.
   var ANSWERS = {

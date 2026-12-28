@@ -39,6 +39,7 @@
     H.save();
   }
   function moved(x, from, to, how) {
+    x.j.left27 = {id: from, how: how === 'cut' ? 'cut' : x.j.trade27 ? 'asked' : 'trade'}; // rl27-revenge.js
     delete x.j.trade27; picks = [];
     var w = x.s.journey.wall27; if (w && w.c) w.c.school = to >= 0 ? club(to) : 'the market';
     var d = x.s.journey.social; if (d) { d.hc = 50; d.team = 45; }
