@@ -593,8 +593,8 @@
       if(!newCareer()||hs()||req.file!==root.global.gmlg_savename1)return;
       var school=data.teams.find(function(t){return /byrnes/i.test(t.name);})||data.teams[0];
       var h={stage:'senior',fname:'Jordan',lname:'Hill',week:0,stars:4,initialStars:4,
-        position:POSITIONS.includes(req.pos)?req.pos:'QB',skin:m.gmlmy_skin,faceX:m.gmlmyface_x,faceY:m.gmlmyface_y,
-        school:school,schedule:HS.schedule(data,school),journey:{testSlot:true}};
+        position:req.pos==='EDGE'?'DL':POSITIONS.includes(req.pos)?req.pos:'QB',skin:m.gmlmy_skin,faceX:m.gmlmyface_x,faceY:m.gmlmyface_y,
+        school:school,schedule:HS.schedule(data,school),journey:{testSlot:true}};if(req.pos==='EDGE')root.RBC27CareerBuilder.select(h,'EDGE');
       if(h.schedule.length!==10||!seniorYear(m,h))return;
       if(req.sign)for(var n=0;n<10;n++){
         var btn=root.document.querySelector('#rbc-recruit [data-act="sim"]');
@@ -742,7 +742,7 @@
       C.save(life, m);
     }
     var ev = root.RBC27CareerEvents;
-    var news = h.fname + ' ' + h.lname + ', a ' + h.stars + '-star '+(h.position||'QB')+' from ' + (h.school ? h.school.name : HS_NAMES[0]) + ', has committed to ' + String(C.get(m.gmlmyteam, 'name')) + '.';
+    var news = h.fname + ' ' + h.lname + ', a ' + h.stars + '-star '+(root.RL27Edge?.is(h)?'edge rusher':h.position||'QB')+' from ' + (h.school ? h.school.name : HS_NAMES[0]) + ', has committed to ' + String(C.get(m.gmlmyteam, 'name')) + '.';
     root.gml_Script_s_add_news(m, m, news + (ev ? ' ' + ev.line('commitQuip' + Math.min(h.stars, 5), {}) : ''));
   }
 

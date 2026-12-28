@@ -385,7 +385,7 @@
     return {title:r.drill[0],note,extra:html,tick};
   }
   function role(x,p){
-    return x.pos+p.rank+' / '+(!p.available?'UNAVAILABLE':p.starter?'STARTER':p.reps?p.reps+' REPS / '+p.reason:'RESERVE / SIM UNLESS NEEDED');
+    return (root.RL27PosTag?root.RL27PosTag(x):x.pos)+p.rank+' / '+(!p.available?'UNAVAILABLE':p.starter?'STARTER':p.reps?p.reps+' REPS / '+p.reason:'RESERVE / SIM UNLESS NEEDED');
   }
   const item=(label,detail,go,disabled=false)=>({label,detail,go,disabled});
   const link=(name,detail,id)=>item(name,detail,()=>H.open(id));
@@ -526,7 +526,7 @@
     const stats=[['PLAYBOOK',x.s.playbook||0],['HC TRUST',trust]];
     if(x.p!=null)stats.unshift(['CONDITION',C.get(x.p,'condition')??100]);
     let out=b(9,35,168,195,ink)+portrait(x,13,39,46)+t(shortName(athlete(x)),64,40,106,15,9,gold)+
-      t(x.pos+p.rank+' '+availability(x,p),64,57,108,15,8,p.available?mint:red);
+      t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+p.rank+' '+availability(x,p),64,57,108,15,8,p.available?mint:red);
     stats.forEach(([name,v],i)=>{
       const y=88+i*28;
       out+=t(name,17,y,112,13,8,muted)+t(v,130,y,37,13,8,'#fff','right')+bar(17,y+15,150,6,v);
@@ -587,7 +587,7 @@
     const mine=rows.indexOf(null),frame=H.frame(),pages=Math.ceil(rows.length/5);
     const page=Math.min(frame.roomPage??Math.floor(mine/5),pages-1),first=page*5;
     const top=Math.max(1,...rows.map(q=>q?Number(q.score)||0:+(d.me-p.fatigue)));
-    let out=b(9,34,296,197,ink)+t(x.pos+' ROOM'+(pages>1?'  '+(page+1)+'/'+pages:''),16,36,137,15,9,gold)+
+    let out=b(9,34,296,197,ink)+t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+' ROOM'+(pages>1?'  '+(page+1)+'/'+pages:''),16,36,137,15,9,gold)+
       t('OVR',222,37,30,13,7,muted,'center')+t('SCORE',255,37,44,13,7,muted,'right');
     rows.slice(first,first+5).forEach((q,i)=>{
       const rank=i+first+1,y=53+i*35,me=!q;
@@ -603,7 +603,7 @@
     });
     const trust=root.RBC27CareerSocial?.trust(x.s)||{};
     out+=b(311,34,159,73,ink)+t('YOUR STANDING',318,37,145,13,8,gold)+
-      t(p.available?x.pos+p.rank:availability(x,p),318,50,80,24,16,p.starter?mint:gold)+
+      t(p.available?(root.RL27PosTag?root.RL27PosTag(x):x.pos)+p.rank:availability(x,p),318,50,80,24,16,p.starter?mint:gold)+
       t(!p.available?'':p.starter?'STARTER':p.reps?p.reps+' REPS':'RESERVE',396,55,68,14,8,muted,'right')+
       t(gapLine(x,r),318,76,145,12,7,mint);
     out+=t('HC '+(trust.coach??'--')+'  OC '+(trust.coord??'--')+'  TEAM '+(trust.team??'--'),318,90,145,11,7,muted)+
@@ -749,7 +749,7 @@
   root.RBC27CareerPractice=api;
   fieldPage('practice',overview);
   H.page('fieldReport',fieldReport);
-  fieldPage('drills',x=>({title:x.pos+' DRILLS',note:'One session / up to '+drillSnaps(x.pos)+' snaps',
+  fieldPage('drills',x=>({title:(root.RL27PosTag?root.RL27PosTag(x):x.pos)+' DRILLS',note:'One session / up to '+drillSnaps(x.pos)+' snaps',
     items:drills[x.pos].map((d,i)=>item(d.name,d.label,()=>startTeam(x,'drill',i),!eligible(x,'drill')))}),drillCards);
   fieldPage('film',x=>({title:'FILM ROOM',note:'Read the assignment. Pick one answer before time expires.',
     items:[item('STUDY TAPE','Three reads',()=>start(x,'film',['FILM ROOM','read','awareness']),!eligible(x,'film')),

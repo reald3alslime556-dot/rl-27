@@ -395,7 +395,7 @@
     weekLines().slice(0, 4).forEach(function (l, i) { h += text(322, 90 + i * 13, 138, l, 'sr-s'+(l.indexOf('sr-result-score')>=0?' sr-result':'')); });
     h += frame(314, 154, 152, 68, 'YOUR STOCK');
     var g = S.seasonGrade(st);
-    h += text(322,163,138,UI.stars(st.stars)+' <span class="rbc-ui-dim">'+esc(st.position||'QB')+' '+Number(st.ability||st.stars).toFixed(1)+'</span>');
+    h += text(322,163,138,UI.stars(st.stars)+' <span class="rbc-ui-dim">'+esc(root.RL27Edge?.is(opts.h)?'EDGE':st.position||'QB')+' '+Number(st.ability||st.stars).toFixed(1)+'</span>');
     h += text(322, 179, 138, 'VISITS LEFT ' + st.visitsLeft + ' / ' + kk.crSrVisits, 'sr-s');
     h += text(322,193,138,chosen?'<span class="rbc-ui-gold">COMMITTED</span>':sign?'SIGNING DAY: PICK':'SIGN AFTER WK '+kk.crSrWeeks,'sr-s');
     h += text(322,207,138,chosen?esc(chosen.name):'<span class="rbc-ui-dim">WANTS: '+esc(st.wants[0])+'</span>','sr-s sr-c');
@@ -498,7 +498,7 @@
   }
   function demoNewsView(){
     var h=o.h,college=demoCollege(),info=h.demoInfo||{},ev=root.RBC27CareerEvents;
-    var story=h.fname+' '+h.lname+', a '+(info.stars||h.stars)+'-star '+(h.position||'QB')+
+    var story=h.fname+' '+h.lname+', a '+(info.stars||h.stars)+'-star '+(root.RL27Edge?.is(h)?'edge rusher':h.position||'QB')+
       ' from '+(h.school?h.school.name:'high school')+', has committed to '+college.school+'.';
     if(ev)story+=' '+ev.line('commitQuip'+Math.min(Number(info.stars||h.stars)||1,5),{});
     return UI.header('SIGNING DAY')+frame(34,52,412,167,'NEWS')+

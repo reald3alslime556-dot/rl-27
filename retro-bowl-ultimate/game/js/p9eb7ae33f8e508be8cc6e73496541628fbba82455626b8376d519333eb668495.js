@@ -375,7 +375,7 @@
     var ui=H.ui;
     return ui.box(10,34,161,197)+ui.text(caption,14,39,153,19,8,gold,'center')+
       portrait(x,18,60,144,pose)+ui.box(10,205,161,26,'#403059')+
-      ui.text('#'+B.profile(x.s).number+'  '+x.pos+'   '+B.grade(copy(x))+' OVR',14,206,153,23,8,'#fff','center');
+      ui.text('#'+B.profile(x.s).number+'  '+(root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   '+B.grade(copy(x))+' OVR',14,206,153,23,8,'#fff','center');
   }
   function editor(x,title,names,groups){
     var ui=H.ui,entry=H.frame();

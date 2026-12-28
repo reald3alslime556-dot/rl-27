@@ -37,7 +37,7 @@
       race?'HEISMAN   #'+race.place:'YEAR '+m.gmlyear;
     let out=box(10,70,147,159)+portrait(x,47,76,73)+
       t(name.toUpperCase(),16,151,135,17,9,gold,'center')+
-      t(x.pos+'    '+(s.g||0)+' GP    '+(s.w||0)+' W',16,168,135,16,8,muted,'center')+
+      t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+'    '+(s.g||0)+' GP    '+(s.w||0)+' W',16,168,135,16,8,muted,'center')+
       t(summary,16,187,135,18,8,green,'center')+
       t(mine.length+' HONORS',16,205,135,17,8,'#fff','center');
     ['HEISMAN','POSITION','ALL-AMERICA','FRESHMEN','MY CASE'].forEach((title,i)=>{

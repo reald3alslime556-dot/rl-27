@@ -19,7 +19,7 @@
     OL:['passBlock runBlock footwork handPlacement anchor recognition',
       'PASS PRO:passBlock footwork runBlock','MAULER:runBlock strength agility','PULLER:footwork acceleration anchor'],
     DL:['blockShed powerMoves finesseMoves pursuit tackling passRush',
-      'NOSE TACKLE:strength blockShed speed','EDGE:passRush finesseMoves strength','BULL RUSH:powerMoves acceleration agility'],
+      'NOSE TACKLE:strength blockShed speed','SPEED RUSHER:passRush finesseMoves strength','BULL RUSH:powerMoves acceleration agility'],
     LB:['recognition tackling pursuit passRush zoneCoverage blockShed',
       'FIELD CAPTAIN:recognition tackling passRush','BLITZER:passRush acceleration zoneCoverage','COVER LB:zoneCoverage agility strength'],
     DB:['manCoverage zoneCoverage press recoverySpeed ballSkills tackling',
@@ -45,6 +45,14 @@
     return b;
   }
   function select(s,pos){
+    if(pos==='EDGE'||pos==='DL'){ // RL 27: an edge rusher is a DL who lines up outside
+      var ok=choose(s,'DL');
+      root?.RL27Edge?.set(s,pos==='EDGE',{build:build});
+      return ok;
+    }
+    return choose(s,pos);
+  }
+  function choose(s,pos){
     if(!Object.hasOwn(positions,pos))return false;
     var b=build(s),prev=posOf(s);
     if(prev!==pos){
@@ -196,7 +204,8 @@
     return effective(x.s,bonus,rel.chemistry??50);
   }
   function save(x){if(x.p!=null)sync(x.s,x.m,x.p);H.save();}
-  function info(x){return x.pos+'  /  '+role(x.s)[0]+'  /  '+grade(x.s)+' OVR';}
+  function tag(x){return root.RL27PosTag?root.RL27PosTag(x):x.pos;}
+  function info(x){return tag(x)+'  /  '+role(x.s)[0]+'  /  '+grade(x.s)+' OVR';}
   function link(name,detail,id){return {label:name,detail:detail,go:function(){H.open(id);}};}
   function nameOf(x,key) {
     return String(x.s[key] || (x.p!=null?C.get(x.p,key):'') || (key==='fname'?'Alex':'Smith'));
@@ -227,12 +236,12 @@
     var ui=H.ui,b=build(x.s),creating=H.creating();
     function edit(k){return function(){field=k;H.open('name');};}
     var out=ui.box(10,34,137,195)+ui.portrait(x,23,35,112)+
-      ui.text(x.pos+'   '+grade(x.s)+' OVR',14,147,129,18,9,ui.gold,'center')+
+      ui.text(tag(x)+'   '+grade(x.s)+' OVR',14,147,129,18,9,ui.gold,'center')+
       H.button('APPEARANCE',14,168,129,28,go('appearance'))+
       H.button('LOCKER',14,199,129,28,go('equipment'),'j-tab');
     out+=ui.text('FIRST NAME',154,31,155,15,8,ui.muted)+ui.text('LAST NAME',315,31,155,15,8,ui.muted)+
       H.button(nameOf(x,'fname'),154,46,155,27,edit('fname'))+H.button(nameOf(x,'lname'),315,46,155,27,edit('lname'))+
-      H.button('POSITION   '+x.pos,154,77,155,27,editable(x)?go('positions'):null,'j-tab')+
+      H.button('POSITION   '+tag(x),154,77,155,27,editable(x)||x.pos==='DL'?go('positions'):null,'j-tab')+
       H.button(role(x.s)[0],315,77,155,27,go('archetypes'),'j-tab')+
       table(x,'number','NUMBER',154,108,b,1,0,99,'#'+b.number);
     if(creating)out+=table(x,'stars','RECRUIT RATING',315,108,x.s,1,1,5,(x.s.stars||3)+' STAR');
@@ -284,24 +293,26 @@
       H.button('DONE',318,237,152,29,H.back,'j-primary')};
   });
   function positionPicker(x){
-    var ui=H.ui,open=editable(x),out=ui.box(10,35,460,42)+ui.text(x.pos+'   '+role(x.s)[0],20,37,299,37,11,ui.gold)+
+    var ui=H.ui,open=editable(x),out=ui.box(10,35,460,42)+ui.text(tag(x)+'   '+role(x.s)[0],20,37,299,37,11,ui.gold)+
       ui.text(grade(x.s)+' OVR',325,37,135,37,11,'#fff','right');
-    Object.keys(positions).forEach(function(pos,i){
-      var left=10+92*(i%5),y=84+61*Math.floor(i/5);
+    var line=!open&&x.pos==='DL',list=Object.keys(positions);
+    list.splice(list.indexOf('DL')+1,0,'EDGE');
+    list.forEach(function(pos,i){
+      var left=10+77*(i%6),y=84+61*Math.floor(i/6),can=open||line&&(pos==='DL'||pos==='EDGE');
       var trial={...x.s,journey:{build:{...build(x.s),talents:{...build(x.s).talents}}},development:{...x.s.development}};
       select(trial,pos);
-      out+=ui.box(left,y,89,56)+H.button(pos,left,y,89,33,open?function(){
-        if(!editable(x))return;
-        select(x.s,pos);H.back();
-      }:null,pos===x.pos?'j-selected':'j-tab')+ui.text(grade(trial)+' OVR',left,y+33,89,22,8,ui.muted,'center');
+      out+=ui.box(left,y,74,56)+H.button(pos,left,y,74,33,can?function(){
+        if(!editable(x)&&x.pos!=='DL')return;
+        select(x.s,pos);if(!open)save(x);H.back();
+      }:null,pos===tag(x)?'j-selected':'j-tab')+ui.text(grade(trial)+' OVR',left,y+33,74,22,8,ui.muted,'center');
     });
-    out+=ui.text(open?'Choose a position. Your archetype and build follow it.':'Position locked after player creation.',10,209,460,22,8,ui.muted);
+    out+=ui.text(open?'Choose a position. DL plays tackle, EDGE plays end.':line?'Linemen can move inside (DL) or outside (EDGE) any time.':'Position locked after player creation.',10,209,460,22,8,ui.muted);
     return {title:'POSITION',extra:out};
   }
   H.page('positions',positionPicker);
   H.page('switch',positionPicker);
   H.page('archetypes',function(x){
-    var b=build(x.s),ui=H.ui,out=ui.text(x.pos+'   /   '+role(x.s)[0],11,32,222,25,10,ui.gold)+
+    var b=build(x.s),ui=H.ui,out=ui.text(tag(x)+'   /   '+role(x.s)[0],11,32,222,25,10,ui.gold)+
       ui.text('Training gains carry over.',240,32,230,25,8,ui.muted,'right');
     positions[x.pos].slice(1).forEach(function(row,i){
       var parts=row.split(':'),skills=parts[1].split(' ').map(label),left=10+(i%2)*232,y=60+58*Math.floor(i/2);
@@ -328,7 +339,7 @@
   var groups=['attributes','mental','specialties'];
   function group(x,start){
     var ui=H.ui,f=H.frame(),pos=posOf(x.s),day=dayRatings(x),r=ratings(x.s);
-    var sets=[physical,mental,skills(pos)],names=['ATHLETIC','MENTAL',pos+' SKILLS'];
+    var sets=[physical,mental,skills(pos)],names=['ATHLETIC','MENTAL',tag(x)+' SKILLS'];
     if(x.p!=null&&!x.pro){
       sets.push(['skill','speed','strength','stamina']);names.push('ROSTER');
     }

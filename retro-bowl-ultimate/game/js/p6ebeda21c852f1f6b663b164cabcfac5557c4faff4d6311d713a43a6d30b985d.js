@@ -52,7 +52,7 @@
   function stock(x,b){
     const {box,text:t,bar,portrait}=H.ui;
     return box(9,35,158,194,ink)+portrait(x,54,41,65)+t(title(x),14,111,148,18,10,gold,'center')+
-      t(x.pos+'   '+b.talent+' OVR',13,131,150,16,9,'#fff','center')+
+      t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   '+b.talent+' OVR',13,131,150,16,9,'#fff','center')+
       t('STOCK   '+b.score,15,157,146,16,9,muted,'center')+bar(24,178,127,6,b.score)+
       t(b.round,15,193,146,24,13,mint,'center');
   }
@@ -137,7 +137,7 @@
     let out=b(9,35,462,117,ink)+b(9,35,462,3,gold)+portrait(x,17,47,79)+
       t(pick?'ROUND '+Math.ceil(pick/32)+'     PICK '+pick:'UNDRAFTED',100,45,277,18,10,gold,'center')+
       t(pick?team(club):'FREE AGENCY',100,68,277,24,14,'#fff','center')+
-      t(title(x)+'   '+x.pos,100,94,277,20,10,mint,'center')+logo(club,387,48,74,true)+
+      t(title(x)+'   '+(root.RL27PosTag?root.RL27PosTag(x):x.pos),100,94,277,20,10,mint,'center')+logo(club,387,48,74,true)+
       t(q.club<0?'Review offers to earn a roster spot.':term(q)+'   /   '+salary(q)+' PER YEAR   /   '+salary({salary:q.years*q.salary})+' TOTAL',19,124,438,22,9,muted,'center');
     if(tracker.length)tracker.forEach((r,i)=>{
       const l=9+i*155;
@@ -157,7 +157,7 @@
     try{
       if(x.preview){x.pro.club=o.club;x.pro.player.start=o.gap>=0;x.pro.offers=[];}
       else if(!L().careerSign(x.m,o.club))return H.toast('Club no longer available');
-      H.news(x,'SIGNED',team(o.club)+' brings in a new '+x.pos+'.');H.home('pros');
+      H.news(x,'SIGNED',team(o.club)+' brings in a new '+(root.RL27PosTag?root.RL27PosTag(x):x.pos)+'.');H.home('pros');
     }catch(e){C.warn('contract',e);H.toast('Could not save that contract');}
   }
   function sim(x,result){
@@ -222,7 +222,7 @@
     const {box:b,text:t,logo,portrait}=H.ui,q=x.pro;
     return b(9,35,193,195,ink)+logo(q.club,19,45,54,true)+portrait(x,104,42,76)+
       t(team(q.club),15,119,181,18,10,gold,'center')+t(title(x),15,140,181,17,9,'#fff','center')+
-      t(x.pos+'   '+(q.rating??root.RBC27CareerBuilder.grade(x.s))+' OVR   AGE '+(q.age??'--'),15,163,181,16,8,muted,'center')+
+      t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   '+(q.rating??root.RBC27CareerBuilder.grade(x.s))+' OVR   AGE '+(q.age??'--'),15,163,181,16,8,muted,'center')+
       t(q.retired||x.j.retired?'RETIRED':q.finished?'OFFSEASON':q.club<0?'UNSIGNED':q.player?.start?'STARTER':'RESERVE',15,193,181,22,11,mint,'center');
   }
   function freeAgency(x){
@@ -234,7 +234,7 @@
       t(o.low?'They only have $'+o.room+'M of cap room. Work out a deal.':'Accepting closes all other offers.',139,136,320,19,8,o.low?gold:muted)+
       btn('CANCEL',reset,9,187,130,38)+(root.RL27Contract?.live(x)?btn('NEGOTIATE',()=>root.RL27Contract.with(o.club),145,187,160,38,o.low?'j-primary':'j-tab'):'')+(o.low?'':btn('SIGN CONTRACT',()=>sign(x,o),311,187,160,38,'j-primary'))};
     let out=t('ASKING PRICE',12,36,112,19,9,gold)+t(salary(q)+' / YEAR    '+term(q),129,36,198,19,9)+
-      t(x.pos+'   '+(q.rating??root.RBC27CareerBuilder.grade(x.s))+' OVR',337,36,130,19,9,mint,'right')+
+      t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   '+(q.rating??root.RBC27CareerBuilder.grade(x.s))+' OVR',337,36,130,19,9,mint,'right')+
       t('CLUB',16,60,91,16,8,muted)+t('ROLE',169,60,94,16,8,muted)+t('OVR EDGE',294,60,76,16,8,muted);
     q.offers.forEach((a,i)=>{
       const y=79+i*42;
@@ -269,7 +269,7 @@
       out=(opp.uid!=null&&ui.banner?ui.banner(x,10,40,460,46,{label:'NFL YEAR '+year+'  /  WEEK '+q.week,opp}):
         b(10,34,460,46,strip)+t('WEEK '+q.week,18,37,200,13,8,gold)+t(opp.name,18,52,440,20,11))+
         b(10,92,190,139,strip)+ui.portrait(x,16,96,64)+t(q.player.name||'',84,98,112,14,9,gold)+
-        t(x.pos+'   AGE '+q.age,84,113,112,12,7,muted)+t(q.player.start?'STARTER':'BACKUP',84,127,112,14,9,q.player.start?mint:gold)+
+        t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   AGE '+q.age,84,113,112,12,7,muted)+t(q.player.start?'STARTER':'BACKUP',84,127,112,14,9,q.player.start?mint:gold)+
         t(q.club>=0?salary(q)+' / YEAR':'NO CONTRACT',16,166,180,14,9,'#fff')+t(q.club>=0?term(q)+' LEFT':'',16,182,180,12,7,muted)+
         t(pre?'Camp score 85 earns the start.':playNow?'Ready for kickoff.':'Simulate to advance the league.',16,200,180,24,7,mint);
       out+=(ui.tile?root.RL27Endorse?.live(x)?ui.tile('PRACTICE','cone',206,92,85,62,()=>H.open('practice'))+ui.tile(pre?'PRESEASON':'DEPTH CHART','details',295,92,86,62,()=>H.open(pre?'camp':'depth'))+ui.tile('DEALS','star_b',385,92,85,62,()=>H.open('endorse'),root.RL27Endorse.unread(x)||0):
@@ -324,7 +324,7 @@
     const {text:t,box:b,bar,portrait,logo}=H.ui,q=x.pro,a=legacy(x);
     const games=(x.s.seasons||[]).concat(x.s.season||[]).reduce((n,r)=>n+(r.g||0),0);
     return b(10,35,460,100,ink)+portrait(x,19,45,78)+
-      t(title(x),110,45,237,20,11,gold)+t(q?draftLine(q):x.pos+'   COLLEGE',110,71,242,16)+
+      t(title(x),110,45,237,20,11,gold)+t(q?draftLine(q):(root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   COLLEGE',110,71,242,16)+
       t(games+' COLLEGE GAMES    '+(x.j.proYear||0)+' PRO YEARS',110,93,245,16,8,muted)+
       t('NFL PAY   '+fmt(x.j.proEarnings),110,111,245,16,8,mint)+
       logo(q?q.club:x.m.gmlmyteam_id,383,46,72,!!q)+

@@ -37,7 +37,7 @@
     if(x.s.suspended||x.p!=null&&C.get(x.p,'suspended'))return 'SUSPENDED';
     if(x.p!=null&&C.get(x.p,'injured'))return 'INJURED';
     if(!p.available)return 'INACTIVE';
-    return x.pos+p.rank+'   '+(p.starter?'STARTER':p.reps?p.reps+' REPS':'RESERVE');
+    return (root.RL27PosTag?root.RL27PosTag(x):x.pos)+p.rank+'   '+(p.starter?'STARTER':p.reps?p.reps+' REPS':'RESERVE');
   }
   function nextGame(x,left,y,width){
     const camp=x.j.phase!=null,week=x.pro?x.pro.week:x.m.gmlweek;
@@ -259,7 +259,7 @@
     const avg=k=>k.length?Math.round(k.reduce((n,v)=>n+(r[v]||0),0)/k.length):0;
     const lifts=[['LIFT','STRENGTH','strength',r.strength,1,1,'spanner'],['SPEED WORK','SPEED','speed',r.speed,1,1,'star'],
       ['FOOTWORK','AGILITY','agility',r.agility,1,1,'cone'],['CONDITIONING','STAMINA','stamina',r.stamina,1,1,'condition'],
-      ['POSITION GROUP',x.pos+' SKILLS','position',avg(skills),2,3,'details']];
+      ['POSITION GROUP',(root.RL27PosTag?root.RL27PosTag(x):x.pos)+' SKILLS','position',avg(skills),2,3,'details']];
     let out=box(10,34,460,22)+t('ONE SESSION A WEEK PER LIFT',18,34,260,22,8,muted)+t(x.time+' FREE BLOCKS',300,34,164,22,8,gold,'right');
     lifts.forEach(([label,stat,id,v,cost,pts,icon],i)=>{
       const l=i<3?10+i*155:10+(i-3)*232,y=i<3?60:146,w=i<3?150:227,h=82;
@@ -553,14 +553,14 @@
   // the older ones as headlines down the side.
   function frontPage(x,story,others){
     let out=box(10,34,300,197,'#efe9dc')+t('THE SPORTS DESK',18,38,284,22,13,'#241a35','center')+
-      box(18,62,284,1,'#241a35')+t(story.when,18,64,140,12,7,'#5b4a66')+t(x.pos+' / '+String(team(x).name).toUpperCase(),150,64,152,12,7,'#5b4a66','right')+
+      box(18,62,284,1,'#241a35')+t(story.when,18,64,140,12,7,'#5b4a66')+t((root.RL27PosTag?root.RL27PosTag(x):x.pos)+' / '+String(team(x).name).toUpperCase(),150,64,152,12,7,'#5b4a66','right')+
       box(18,77,284,2,'#241a35')+H.ui.para(String(story.title).toUpperCase(),18,84,284,2,12,'#241a35',16)+
       box(18,122,92,92,'#d6cfbf')+portrait(x,22,126,84)+
       H.ui.para(story.detail||name(x),118,124,184,7,8,'#241a35',13);
     return out;
   }
   H.page('news',x=>{
-    if(!x.j.covers?.length)news(x,'THE JOURNEY BEGINS',name(x)+'   /   '+x.pos+'   /   '+(x.s.highSchool||x.s.school?.name||'Senior year'));
+    if(!x.j.covers?.length)news(x,'THE JOURNEY BEGINS',name(x)+'   /   '+(root.RL27PosTag?root.RL27PosTag(x):x.pos)+'   /   '+(x.s.highSchool||x.s.school?.name||'Senior year'));
     const list=x.j.covers,f=H.frame(),pick=Math.min(f.story||0,list.length-1);
     let out=frontPage(x,list[pick])+box(316,34,154,197)+t('HEADLINES',324,37,100,13,8,gold)+t(list.length,424,37,40,13,7,muted,'right');
     const start=Math.max(0,Math.min(pick-1,list.length-5));

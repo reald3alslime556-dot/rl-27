@@ -453,15 +453,17 @@
   }
   function rosterRoleLookup(inst,other,roster,role,rank) {
     if(!roster||roster===-4||!ds_exists(roster,2))return -4;
-    var seen=0;
+    var seen=0,line=role==='DL'&&root.RL27Edge?[]:null;
     for(var i=0;i<ds_list_size(roster);i++){
       var p=ds_list_find_value(roster,i);
       if(!p||p===-4||!ds_exists(p,1))continue;
       if(rosterDepthRole(p)!==role||ds_map_find_value(p,'backup')||
          Number(ds_map_find_value(p,'condition'))<0||
          gml_Script_s_player_benched(inst,other,p))continue;
+      if(line){line.push(p);continue;} // RL 27: a career edge rusher plays end
       if(++seen===rank)return p;
     }
+    if(line&&line.length>=rank)return root.RL27Edge.slot(line)[rank-1];
     return -4;
   }
   // Both the on-field defensive rating lookup and native stat attribution
