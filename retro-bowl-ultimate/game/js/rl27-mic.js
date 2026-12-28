@@ -10,7 +10,7 @@
  * TO ADD A LINE: put name.mp3 in html5game/sound/rl27/mic and add it below.
  * kind picks the moment; q, d, l and b hold what a quarterback, a lineman, a
  * linebacker and a corner or safety say in it instead. def is any defender.
- * The voices are computer-made with Supertonic 2 (OpenRAIL-M).
+ * The voices are computer-made with ElevenLabs (Eleven v4), shouted on purpose.
  */
 (function (root) {
   'use strict';
