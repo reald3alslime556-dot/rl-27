@@ -140,7 +140,7 @@
     var season = s.season;
     season.g += 1; if (g.win) season.w += 1;
     season.yds += num(g.yds, 0); season.td += num(g.td, 0); season.int += num(g.int, 0); season.rush += num(g.rush, 0);
-    ['rec','targets','yac','tackles','sacks','fumbles','returnYds','returnTd','pbu','tdAllowed','comp','att'].forEach(function(k){season[k]=num(season[k],0)+num(g[k],0);});
+    ['rec','targets','yac','tackles','sacks','fumbles','returnYds','returnTd','pbu','tdAllowed','comp','att','rushes','rushWins','pressures','qbHits','hurries','forced','doubled','tfl','runStops'].forEach(function(k){season[k]=num(season[k],0)+num(g[k],0);});
     season.compPct=season.att?100*season.comp/season.att:0;
     season.position=g.position||s.position||'QB';
     season.rating += num(g.rating, 0);

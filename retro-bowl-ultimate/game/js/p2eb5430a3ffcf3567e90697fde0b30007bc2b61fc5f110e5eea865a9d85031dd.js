@@ -34,7 +34,7 @@
         goal('PULL AND LEAD','run','agility','blocks',2,'Make 2 run blocks'),
         goal('BLITZ PICKUP','pass','awareness','blocks',3,'Make 3 pass blocks'),
         goal('LEVERAGE','run','strength','blocks',3,'Make 3 run blocks')],
-    DL:[goal('PASS RUSH','pass','speed','sacks',1,'Sack the quarterback'),
+    DL:[goal('PASS RUSH','pass','speed','pressures',2,'Pressure the QB twice'),
         goal('SHED THE BLOCK','run','strength','tackles',1,'Tackle the runner'),
         goal('GAP DISCIPLINE','run','awareness','tackles',2,'Make 2 tackles'),
         goal('STUNT','pass','agility','stops',2,'Get 2 tackles or sacks')],
@@ -58,7 +58,7 @@
   const drillSnaps=pos=>pos==='K'?2:4;
   const goalUnits={
     rec:'PASSES CAUGHT',comp:'PASSES COMPLETED',yac:'YARDS AFTER CATCH',
-    td:'PASSING TD',rushTd:'RUSHING TD',scores:'TOUCHDOWN',sacks:'SACK',
+    td:'PASSING TD',rushTd:'RUSHING TD',scores:'TOUCHDOWN',sacks:'SACK',pressures:'PRESSURES',
     stops:'TACKLE OR SACK',coverage:'BREAKUP OR INT',int:'INTERCEPTION'
   };
   function liveGoal(session){

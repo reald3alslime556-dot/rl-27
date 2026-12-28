@@ -431,9 +431,10 @@
       var s=C.state(m),p=C.player(m),line=null;
       if(played&&!benched&&p&&s&&s.lastDevelopmentWeek!==key){
         line=readLine(p,s,false);
+        if(!line.rushes&&root.RL27RushCore){root.RL27RushCore.sim(line,line.position,s.ability,Math.random);line.rating=root.RBC27CareerSenior.performance(line);}
         // The native quick-sim box score has already populated stat_*.
         // If the stats were cleared, don't fabricate another game line.
-        var fields=Object.keys(line).filter(function(k){return !['rating','position','win','rush'].includes(k);});
+        var fields=Object.keys(line).filter(function(k){return !['rating','position','win','rush'].includes(k)&&!(root.RL27RushCore&&root.RL27RushCore.KEYS.includes(k));});
         if(!fields.some(function(k){return Number(line[k])!==0;}))line=null;
         try{
           var fix=root.gml_Script_s_get_human_fixture_by_week(m,m,Number(ctx.week));

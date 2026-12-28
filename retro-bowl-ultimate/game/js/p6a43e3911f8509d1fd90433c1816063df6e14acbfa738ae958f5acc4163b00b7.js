@@ -681,7 +681,7 @@
       var result=native.apply(this,arguments),m=C.master();
       if((C.active()||C.coachPosition?.())&&m){
         var p=C.player(m);
-        if(C.exists(p))['targets','pbu','yac','td_allowed'].forEach(function(k){C.set(p,'stat_career_'+k,0);});
+        if(C.exists(p))['targets','pbu','yac','td_allowed'].concat(root.RL27RushCore?.KEYS||[]).forEach(function(k){C.set(p,'stat_career_'+k,0);});
       }
       return result;
     };
@@ -692,8 +692,10 @@
   if(typeof format==='function')D.formatHudStats=function(map){
     var label=format.apply(this,arguments),pos=position(),c=RBC27.controller();
     if(isDefense(pos)&&map===statMap(c,pos)){
+      const prs=Number(C.get(map,'stat_career_pressures'))||0;
+      if(pos==='DL')return (Number(C.get(map,'stat_tackles'))||0)+' TOT '+(Number(C.get(map,'stat_sacks'))||0)+' SACKS '+prs+' PRESS '+(Number(C.get(map,'stat_career_qbHits'))||0)+' HITS';
       if((pos==='LB'||pos==='DL')&&!/SACK/.test(label))label+=' '+(Number(C.get(map,'stat_sacks'))||0)+' SACKS';
-      label+=' '+(Number(C.get(map,'stat_career_pbu'))||0)+' PBU';
+      label+=' '+(Number(C.get(map,'stat_career_pbu'))||0)+' PBU'+(prs?' '+prs+' PRESS':'');
     }
     return label;
   };

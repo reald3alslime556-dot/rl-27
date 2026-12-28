@@ -130,6 +130,9 @@
     return {count:players.length, players:players, stars:strongest ? num(strongest.stars, 0) : 0,
       name: strongest ? String(strongest.name || [strongest.fname, strongest.lname].filter(Boolean).join(' ')) : ''};
   }
+  // Pressures, hits and the rest (rl27-rush-core.js), for linemen and linebackers.
+  var Rush=typeof window!=='undefined'?window.RL27RushCore:typeof require==='function'?require('./rl27-rush-core.js'):null;
+  function rushStats(get){var o={};if(Rush)Rush.KEYS.forEach(function(k){o[k]=get(k);});return o;}
   function isDefense(p){return ['DL','LB','DB','S'].includes(position(p));}
   function statLine(pos,get){
     pos=position(pos);
@@ -139,7 +142,7 @@
     else if(pos==='K')Object.assign(line,{fg:n('complete'),fga:n('attempts'),xp:n('complete_XP'),xpa:n('attempts_XP'),longest:n('longest')});
     else if(pos==='OL')line.blocks=n('tackles');
     else if(pos==='RB')Object.assign(line,{carries:n('rush_attempts'),rushYds:n('rush_yards'),rushTd:n('rush_touchdowns'),rec:n('attempts'),yds:n('yards'),td:n('touchdowns'),fumbles:n('fumbles')});
-    else if(isDefense(pos))Object.assign(line,{tackles:n('tackles'),sacks:n('sacks'),int:n('int'),fumbles:n('fumbles'),returnYds:n('return_yards'),returnTd:n('return_tds'),pbu:n('career_pbu'),tdAllowed:n('career_td_allowed')});
+    else if(isDefense(pos))Object.assign(line,{tackles:n('tackles'),sacks:n('sacks'),int:n('int'),fumbles:n('fumbles'),returnYds:n('return_yards'),returnTd:n('return_tds'),pbu:n('career_pbu'),tdAllowed:n('career_td_allowed')},rushStats(function(k){return n('career_'+k);}));
     else Object.assign(line,{rec:n('attempts'),targets:Math.max(n('attempts'),n('career_targets')),yac:n('career_yac'),yds:n('yards'),td:n('touchdowns'),fumbles:n('fumbles')});
     return line;
   }
@@ -161,7 +164,7 @@
       if(v('targets')>=3)grade+=(v('rec')/v('targets')-.6)*3;
       grade+=v('yac')/35;
     }
-    if(isDefense(p))grade+=v('pbu')*1.5-v('tdAllowed')*2.5;
+    if(isDefense(p))grade+=v('pbu')*1.5-v('tdAllowed')*2.5+(Rush?Rush.grade(line,p):0);
     return clamp(grade,0,18);
   }
   // Ability is continuous, separate from the integer recruiting display.
@@ -201,7 +204,7 @@
       if(line.int){line.returnYds=roll(line.int*12,8);line.returnTd=count(line.int,.045);}
     }
     if(pos==='QB')line.compPct=line.att?100*line.comp/line.att:0;
-    else if(isDefense(pos)){line.pbu=count(pos==='LB'?3:5,.08+.05*a);line.tdAllowed=count(2,.21-.025*a);}
+    else if(isDefense(pos)){line.pbu=count(pos==='LB'?3:5,.08+.05*a);line.tdAllowed=count(2,.21-.025*a);if(Rush)Rush.sim(line,pos,a,rnd);}
     else if(pos==='WR'||pos==='TE')line.yac=Math.min(line.yds,roll(line.rec*(2+a*.65),4));
     line.g=performance(line);
     return line;
@@ -213,11 +216,12 @@
     if(p==='K')return (g.fg||0)+'/'+(g.fga||0)+' FG '+(g.xp||0)+'/'+(g.xpa||0)+' XP';
     if(p==='OL')return (g.blocks||0)+' BLOCKS';
     if(p==='RB')return (g.carries||0)+' CAR '+(g.rushYds||0)+' YDS '+(g.rushTd||0)+' TD';
+    if(p==='DL'&&g.pressures)return (g.tackles||0)+' TKL '+(g.sacks||0)+' SACK '+g.pressures+' PRESSURES';
     if(isDefense(p))return (g.tackles||0)+' TKL '+(g.sacks||0)+' SACK '+(g.int||0)+' INT';
     return (g.rec||0)+' REC '+(g.yds||0)+' YDS '+(g.td||0)+' TD';
   }
   function totals(games,pos){
-    var keys=pos==='QB'?['comp','att','yds','td','int','rushYds','rushTd','sacks','fumbles']:isDefense(pos)?['tackles','sacks','int','fumbles','returnYds','returnTd','pbu','tdAllowed']:['rec','targets','yds','td','fumbles','yac'];
+    var keys=pos==='QB'?['comp','att','yds','td','int','rushYds','rushTd','sacks','fumbles']:isDefense(pos)?['tackles','sacks','int','fumbles','returnYds','returnTd','pbu','tdAllowed'].concat(Rush?Rush.KEYS:[]):['rec','targets','yds','td','fumbles','yac'];
     if(pos==='K')keys=['fg','fga','xp','xpa'];
     if(pos==='OL')keys=['blocks'];
     if(pos==='RB')keys=['carries','rushYds','rushTd','rec','yds','td','fumbles'];

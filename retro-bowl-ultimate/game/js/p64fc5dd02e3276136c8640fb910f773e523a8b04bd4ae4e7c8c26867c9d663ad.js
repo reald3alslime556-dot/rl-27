@@ -466,7 +466,7 @@
         if(p===null&&fallback!==null){p=fallback;C.set(p,'position',9);C.set(p,'rb_depth_pos','S');}
         if(p===null){C.warn('hs roster position missing',h.position);return r;}
         C.set(p, 'fname', h.fname); C.set(p, 'lname', h.lname);
-        C.set(p,'rb_career_hs',1);['targets','pbu','yac','td_allowed'].forEach(function(k){C.set(p,'stat_career_'+k,0);});
+        C.set(p,'rb_career_hs',1);['targets','pbu','yac','td_allowed'].concat(root.RL27RushCore?.KEYS||[]).forEach(function(k){C.set(p,'stat_career_'+k,0);});
         var ability=Number(h.ability)||Number(h.stars)||3;
         ['skill','speed','strength','stamina'].forEach(function(k){C.set(p,k,k==='speed'?5+Math.max(1,Math.min(5,Math.round(ability))):Math.max(1,Math.min(10,Math.round(ability*2))));});
         C.set(p, 'skin', h.skin ?? m.gmlmy_skin); C.set(p, 'face_x', h.faceX ?? m.gmlmyface_x); C.set(p, 'face_y', h.faceY ?? m.gmlmyface_y);

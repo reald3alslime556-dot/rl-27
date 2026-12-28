@@ -61,7 +61,7 @@
     RB: ['100 yards or 2 TDs', function (s) { return num(s.rush_yards) + num(s.yards) >= 100 || num(s.rush_touchdowns) + num(s.touchdowns) >= 2; }],
     WR: ['90 yards or 2 TDs', function (s) { return num(s.yards) >= 90 || num(s.touchdowns) >= 2; }],
     TE: ['60 yards or a TD', function (s) { return num(s.yards) >= 60 || num(s.touchdowns) >= 1; }],
-    DL: ['a sack or 5 tackles', function (s) { return num(s.sacks) >= 1 || num(s.tackles) >= 5; }],
+    DL: ['a sack, 4 pressures or 5 tackles', function (s) { return num(s.sacks) >= 1 || num(s.pressures) >= 4 || num(s.tackles) >= 5; }],
     LB: ['8 tackles, a sack or a pick', function (s) { return num(s.tackles) >= 8 || num(s.sacks) >= 1 || num(s.int) >= 1; }],
     DB: ['a pick or 7 tackles', function (s) { return num(s.int) >= 1 || num(s.tackles) >= 7; }]};
   function spot(pos) { pos = String(pos || ''); return /LB$/.test(pos) ? 'LB' : /^(DB|CB|S|SS|FS)$/.test(pos) ? 'DB' : /^D/.test(pos) ? 'DL' : pos; }

@@ -529,25 +529,26 @@
   H.page('stats',x=>{
     const rows=(x.s.seasons||[]).slice();
     if(x.s.season&&(x.s.season.g||x.s.season.benched))rows.push(x.s.season);
-    const yds=rows.map(r=>r.yds||0),best=Math.max(1,...yds),top=yds.indexOf(Math.max(...yds));
-    let out=box(10,34,460,140)+t('SEASON',18,37,60,12,7,muted)+t('YARDS',90,37,60,12,7,muted)+
-      t('GP',300,37,30,12,7,muted,'right')+t('W',330,37,26,12,7,muted,'right')+t('TD',360,37,30,12,7,muted,'right')+
+    const dl=x.pos==='DL',def=dl||['LB','DB','S'].includes(x.pos),main=dl?'pressures':def?'tackles':'yds',tdKey=def?'sacks':'td';
+    const yds=rows.map(r=>r[main]||0),best=Math.max(1,...yds),top=yds.indexOf(Math.max(...yds));
+    let out=box(10,34,460,140)+t('SEASON',18,37,60,12,7,muted)+t(dl?'PRESSURES':def?'TACKLES':'YARDS',90,37,80,12,7,muted)+
+      t('GP',300,37,30,12,7,muted,'right')+t('W',330,37,26,12,7,muted,'right')+t(def?'SACK':'TD',356,37,34,12,7,muted,'right')+
       t('INT',392,37,30,12,7,muted,'right')+t('RTG',426,37,38,12,7,muted,'right');
     if(!rows.length)out+=t('College stats appear after your first game.',18,92,444,24,9,muted,'center');
     rows.slice(0,5).forEach((r,i)=>{
       const y=54+i*24,me=i===top&&rows.length>1;
-      out+=t('YEAR '+(i+1),18,y,66,20,8,me?gold:'#fff')+box(90,y+6,200,8,'var(--j-well,#160e28)')+box(90,y+6,200*(r.yds||0)/best,8,me?gold:green)+
-        t(r.yds||0,90,y+16,200,8,6,muted)+t(r.g||0,300,y,30,20,8,'#fff','right')+t(r.w||0,330,y,26,20,8,'#fff','right')+
-        t(r.td||0,360,y,30,20,8,'#fff','right')+t(r.int||0,392,y,30,20,8,'#fff','right')+
+      out+=t('YEAR '+(i+1),18,y,66,20,8,me?gold:'#fff')+box(90,y+6,200,8,'var(--j-well,#160e28)')+box(90,y+6,200*(r[main]||0)/best,8,me?gold:green)+
+        t(r[main]||0,90,y+16,200,8,6,muted)+t(r.g||0,300,y,30,20,8,'#fff','right')+t(r.w||0,330,y,26,20,8,'#fff','right')+
+        t(r[tdKey]||0,360,y,30,20,8,'#fff','right')+t(r.int||0,392,y,30,20,8,'#fff','right')+
         t(((r.rating||0)/Math.max(1,r.g||0)).toFixed(1),426,y,38,20,8,me?gold:'#fff','right');
       if(me)out+=H.ui.sprite('star_b',72,y+4,12);
     });
     const total=k=>rows.reduce((n,r)=>n+Number(r[k]||0),0);
-    [['GAMES',total('g')],['WINS',total('w')],['YARDS',total('yds')],['TD',total('td')],['INT',total('int')],
+    [['GAMES',total('g')],['WINS',total('w')],[dl?'PRESSURES':def?'TACKLES':'YARDS',total(main)],[def?'SACKS':'TD',total(tdKey)],['INT',total('int')],
       ['RATING',(total('rating')/Math.max(1,total('g'))).toFixed(1)]].forEach(([k,v],i)=>{
       out+=box(10+i*77.5,180,73,51)+t(v,10+i*77.5,186,73,22,13,i===2?gold:'#fff','center')+t(k,10+i*77.5,212,73,12,7,muted,'center');
     });
-    return {title:'COLLEGE STATS',extra:out,footer:x.pro?btn('NFL SEASONS','proHistory',166,237,147,28)+btn('NFL STATS','proStats',320,237,150,28):''};
+    return {title:'COLLEGE STATS',extra:out,footer:(dl||x.pos==='LB')&&root.RL27Rush?btn('PASS RUSH','rush27',x.pro?154:320,237,x.pro?100:150,28,'j-primary')+(x.pro?btn('NFL SEASONS','proHistory',258,237,112,28)+btn('NFL STATS','proStats',374,237,96,28):''):x.pro?btn('NFL SEASONS','proHistory',166,237,147,28)+btn('NFL STATS','proStats',320,237,150,28):''};
   });
   H.page('proHistory',x=>({title:'NFL SEASONS',body:(x.j.proLog||[]).map(a=>a.summary).join('\n\n')||'Finish an NFL season to see your year in review.'}));
   // NEWSSTAND: the newest story as a front page with the player's photo,
