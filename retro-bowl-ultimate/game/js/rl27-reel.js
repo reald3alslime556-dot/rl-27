@@ -13,7 +13,7 @@
   R.feature({id: ID, area: 'gameday', name: 'RL 27 highlight reel', default: true, online: 'off'});
   var api = root.RL27Reel = {enabled: true, scenes: scenes, list: function (s) { return s && s.journey && s.journey.reel27 && s.journey.reel27.list || []; }, show: show, last: null}, num = S.num, rec = null, tick = 0;
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
-  function state() { var h = root.global && root.global.rbCareerHS, m = R.master(); if (h && h.stage === 'game') return h; if (root.global.gmlexhibition) return null; try { return C.playerSeason(m) ? C.state(m) : null; } catch (_) { return null; } }
+  function state() { var h = root.global && root.global.rbCareerHS, m = R.master(); if (h && h.stage === 'game') return h; if (root.global.gmlexhibition || root.RL27After && root.RL27After.coaching) return null; try { return C.playerSeason(m) ? C.state(m) : null; } catch (_) { return null; } }
   function off(c) { var m = R.master(), T = root.RBC27CareerStart; return !api.enabled || !R.on(ID) || R.online() || !m || num(m.gmlgamepractice) || T && T.practice && T.practice() || root.RL27OT7 && root.RL27OT7.live || root.RL27Commentary && root.RL27Commentary.practice(c); }
   function put(k, v) { try { if (v == null) root.localStorage.removeItem(k); else root.localStorage.setItem(k, v); return true; } catch (_) { return false; } }
   function key(r, id) { return 'rl27-reel:' + r.id + ':' + id; }

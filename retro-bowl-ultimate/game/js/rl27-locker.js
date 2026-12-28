@@ -19,7 +19,7 @@
   root.setTimeout(function () { S.kits().then(function (k) { kits = k; }); }, 9200);
   function get(t, k) { return root.ds_map_find_value(t, k); }
   function hs() { var h = root.global && root.global.rbCareerHS; return h && h.stage === 'game' ? h : null; }
-  function state(m) { if (hs()) return hs(); if (root.global.gmlexhibition) return null; try { return C.playerSeason(m) ? C.state(m) : null; } catch (_) { return null; } }
+  function state(m) { if (hs()) return hs(); if (root.global.gmlexhibition || root.RL27After && root.RL27After.coaching) return null; try { return C.playerSeason(m) ? C.state(m) : null; } catch (_) { return null; } }
   function off(c) { var m = R.master(), T = root.RBC27CareerStart, W = root.RBC27ExhibitionSides; return !api.enabled || !R.on(ID) || R.online() || !m || num(m.gmlgamepractice) || T && T.practice && T.practice() || root.RL27OT7 && root.RL27OT7.live || W && (W.watching && W.watching() || W.localTwoPlayer && W.localTwoPlayer()) || root.RL27Commentary && root.RL27Commentary.practice(c); }
   function look(side) { // a team's colors and badge in this match
     var m = R.master(), c = R.controller(), t = m && m.gmlteam && m.gmlteam[side], uid = num(t && get(t, 'uid'), -1), k, q, h = hs(); if (uid >= 900000) { q = S.club(uid - 900000); return {shirt: '#' + q.primary, helmet: '#' + q.helmet, pants: '#' + q.pants, crest: S.crest(uid - 900000, true), name: q.mascot || q.name}; }

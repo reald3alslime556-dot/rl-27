@@ -355,8 +355,8 @@
       btn('KEEP PLAYING',H.back,47,190,185,37,'j-primary')+btn('RETIRE',retire,241,190,185,37)};
   });
   H.page('retired',x=>(root.RL27Hof?.due(x),{title:legacy(x).score>=75?'HALL OF FAME':'RETIREMENT',extra:summary(x)+
-    btn('CAREER STATS','stats',10,180,112,37)+btn('SCRAPBOOK','news',127,180,100,37)+
-    btn('HONORS','honors',232,180,85,37)+btn('BECOME A COACH','coachCopy',322,180,148,37,'j-primary'),
+    btn('STATS','stats',10,180,72,37)+btn('SCRAPBOOK','news',86,180,86,37)+
+    btn('HONORS','honors',176,180,68,37)+btn('COACH MODE','coachCopy',248,180,86,37)+btn(x.j.after27?'YOUR NEW JOB':'WHAT IS NEXT?',root.RL27After?'after':'coachCopy',338,180,132,37,'j-primary'),
     footer:root.RL27Hof?btn(legacy(x).score>=75?'WATCH INDUCTION':'WATCH FAREWELL',()=>root.RL27Hof.play(H.context()),330,237,140,28,'j-tab'):''}));
   function empty(kind){
     return root.RBC27Saves.list(kind).find(a=>a.empty&&!a.active&&!C.hsSaved(a.file)&&!root.RBSaveStorage.has(a.file));

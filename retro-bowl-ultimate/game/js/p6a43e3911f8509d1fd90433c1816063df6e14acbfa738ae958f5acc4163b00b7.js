@@ -32,7 +32,7 @@
 
   function hsGame() { var h = root.global && root.global.rbCareerHS; return !!(h && h.stage === 'game'); }
   function practice() { return root.RBC27CareerStart?.practice?.(); }
-  function careerMatch() { return C.room() === ROOM_MATCH && !C.onlineBusy() && !root.RL27OT7?.coaching && (practice() || hsGame() || C.coachPosition?.() || C.active()); }
+  function careerMatch() { return C.room() === ROOM_MATCH && !C.onlineBusy() && !root.RL27OT7?.coaching && !root.RL27After?.coaching && (practice() || hsGame() || C.coachPosition?.() || C.active()); }
 
   var drawCrowd = root.rb_crowd_draw;
   if (typeof drawCrowd === 'function') root.rb_crowd_draw = function () {

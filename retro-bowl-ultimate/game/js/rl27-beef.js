@@ -58,7 +58,7 @@
     var m = R.master(), t = m && m.gmlteam, a, b, h = hs(), o = null, heat, s = null, r, life = null; if (!on() || !t || !C.exists(t[0]) || !C.exists(t[1])) return null;
     if (h && h.stage === 'game') { o = school(h); return o ? Object.assign(o, {heat: record(o).heat}) : null; }
     var human = num(c.gmlhuman_team) ? 1 : 0; a = num(get(t[human], 'uid'), -1); b = num(get(t[1 - human], 'uid'), -2);
-    if (!root.global.gmlexhibition) { try { life = C.playerSeason(m) ? C.state(m) : null; } catch (_) {} } r = foeOf(life && life.journey && life.journey.rival27);
+    if (!root.global.gmlexhibition && !(root.RL27After && root.RL27After.coaching)) { try { life = C.playerSeason(m) ? C.state(m) : null; } catch (_) {} } r = foeOf(life && life.journey && life.journey.rival27);
     var pro = a >= 900000 && b >= 900000, ca = a - 900000, cb = b - 900000, named = !pro && root.RBC27Rivalries && root.RBC27Rivalries.name(a, b), set = !pro && (num(get(t[human], 'rival'), -3) === b || num(get(t[1 - human], 'rival'), -3) === a), old = pro && archClubs(ca, cb);
     o = fill({key: '', kind: old || named ? 'named' : set ? 'set' : pro && ca !== cb && ca >> 2 === cb >> 2 ? 'division' : '', name: String(named || ''), us: pro ? clubName(ca) : String(c.gmlteam_name[human] || ''), them: pro ? clubName(cb) : String(c.gmlteam_name[1 - human] || ''), a: pro ? ca : a, b: pro ? cb : b, pro: pro, level: pro ? 'pro' : 'college'}, life, r, r && (pro ? clubOf(r) === cb : r.uid === b)); if (!o) return null;
     var n = root.global.gmlexhibition ? null : life ? o.j.beef27 : S.note(m, KEY); heat = n && n.them === o.them ? n.heat : o.base; o.heat = heat; o.note = n && n.them === o.them ? n : null; return o;
