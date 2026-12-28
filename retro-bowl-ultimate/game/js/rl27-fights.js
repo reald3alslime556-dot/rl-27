@@ -9,6 +9,10 @@
  * set up). Swing a second time
  * and you are thrown out (rl27-locker.js).
  *
+ * You can also start one: after the whistle, in any career game, START
+ * SOMETHING (or T) walks your player over to the nearest man. Then you talk,
+ * shove or swing. Twice a game; the officials blame whoever started it.
+ *
  * The dead-ball countdown is held while it runs. Players' positions are moved
  * only while the ball is dead. Layers obj_player's draw event and
  * obj_camera's end step. Offline only.
@@ -18,8 +22,8 @@
   'use strict';
   var R = root.RBC27, D = root.RBDefense, K = root.RL27BeefCore, B = root.RL27Beef, F = root.RL27Celebrations, M = root.RBC27CareerMatchday, doc = root.document, ID = 'rl27Fights', rnd = Math.random;
   if (!R || !D || !K || !B || !F || !root.JSON_game || root.RL27Fights) return;
-  R.feature({id: ID, area: 'gameplay', name: 'RL 27 fights in rivalry games', default: true, online: 'off'});
-  var api = root.RL27Fights = {enabled: true, force: false, log: [], choose: choose, get now() { return f; }, get pending() { return owed; }}, f = null, owed = null, tick = 0;
+  R.feature({id: ID, area: 'gameplay', name: 'RL 27 fights', default: true, online: 'off'});
+  var api = root.RL27Fights = {enabled: true, force: false, log: [], choose: choose, start: pickOne, get canStart() { return !!offer; }, get now() { return f; }, get pending() { return owed; }}, f = null, owed = null, tick = 0, offer = null;
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   function everyone() { return list(0x6c).concat(list(0x6d)); }
@@ -62,13 +66,22 @@
   function off(c) { var T = root.RBC27CareerStart, m = R.master(); return !api.enabled || !R.on(ID) || R.online() || !m || num(m.gmlgamepractice) || T && T.practice && T.practice() || root.RL27OT7 && root.RL27OT7.live || root.RBC27ExhibitionSides && root.RBC27ExhibitionSides.watching && root.RBC27ExhibitionSides.watching() || root.RL27Commentary && root.RL27Commentary.practice(c); }
   function me(c) { try { return M && everyone().filter(function (p) { return M.mine(p, c); })[0] || null; } catch (_) { return null; } }
   function able(p) { return p && !p.gmldead && num(p.gmlposition) !== 6; }
-  function begin(c, g, b) {
-    var all = everyone().filter(able), you = g.o && g.o.s ? me(c) : null, near = function (p) { return Math.hypot(num(p.x) - num(b.x), num(p.y) - num(b.y)); }, a, z, spot; if (you && near(you) > 420) you = null;
-    var talk = you && (g.swings < 1 || rnd() < 0.7) && rnd() < (g.o.rival ? 0.85 : 0.6) || api.force === 'me' && you, human = num(c.gmlhuman_team), mine = all.filter(function (p) { return side(p, c) === human; }), foes = all.filter(function (p) { return side(p, c) !== human; });
+  // An ordinary career game has no rivalry behind it: just your life and the two names.
+  function plain(c) {
+    var h = root.global && root.global.rbCareerHS, C = root.RBC27Career, m = R.master(), t = m && m.gmlteam, i = num(c.gmlhuman_team) ? 1 : 0, s = null, level = 'hs'; if (h && h.stage === 'game') s = h; else if (!root.global.gmlexhibition && !(root.RL27After && root.RL27After.coaching)) { try { s = C.playerSeason(m) ? C.state(m) : null; } catch (_) {} level = t && C.exists(t[i]) && num(C.get(t[i], 'uid')) >= 900000 ? 'pro' : 'college'; }
+    if (!s || !s.journey) return null; var last = String(s.lname || ''); if (!last) try { last = String(C.get(C.player(m), 'lname') || ''); } catch (_) {} return {s: s, j: s.journey, us: String(c.gmlteam_name[i] || ''), them: String(c.gmlteam_name[1 - i] || ''), level: level, pro: level === 'pro', rival: '', handle: '', last: last, heat: 0, note: null};
+  }
+  function nearest(a, c) { var human = num(c.gmlhuman_team), d = function (p) { return Math.hypot(num(p.x) - num(a.x), num(p.y) - num(a.y)); }; return everyone().filter(able).filter(function (p) { return side(p, c) !== human && d(p) < 420; }).sort(function (p, q) { return d(p) - d(q); })[0] || null; }
+  function pickOne() { // the button, or T
+    if (!offer || f) return false; var o = offer, c = o.c, g = game(c); if (c !== R.controller() || num(c.gmlstate) !== 2 || o.play !== num(c.gmlplaystart_time)) { offered(null); return false; } if (!g.o) g.o = plain(c); offered(null); if (!g.o || !g.o.s || !begin(c, g, D.ball(), true)) return false; g.picked = num(g.picked) + 1; g.gap = 0; return true;
+  }
+  function begin(c, g, b, mine27) {
+    var all = everyone().filter(able), you = g.o && g.o.s ? me(c) : null, near = function (p) { return Math.hypot(num(p.x) - num(b.x), num(p.y) - num(b.y)); }, a, z, spot; if (you && near(you) > 420 && !mine27) you = null; if (mine27 && !you) return false;
+    var talk = mine27 || you && (g.swings < 1 || rnd() < 0.7) && rnd() < (g.o.rival ? 0.85 : 0.6) || api.force === 'me' && you, human = num(c.gmlhuman_team), mine = all.filter(function (p) { return side(p, c) === human; }), foes = all.filter(function (p) { return side(p, c) !== human; });
     if (you && !talk) mine = mine.filter(function (p) { return p !== you; }); a = talk ? you : mine.sort(function (p, q) { return near(p) - near(q); })[0]; if (!a) return false; z = foes.sort(function (p, q) { return Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y); })[0]; if (!z || Math.hypot(z.x - a.x, z.y - a.y) > 420) return false;
     var pal = function (l) { return l.filter(function (p) { return p !== a && p !== z && p !== you && Math.hypot(p.x - a.x, p.y - a.y) < 330; }).slice(0, 2); }, left = num(a.x) <= num(z.x), pa = pal(mine), pz = pal(foes), n = Math.min(pa.length, pz.length);
     spot = K.clear((num(a.x) + num(z.x)) / 2, (num(a.y) + num(z.y)) / 2, all.filter(function (p) { return p !== a && p !== z; }).map(function (p) { return {x: num(p.x), y: num(p.y), down: num(p.gmlanim) === 4}; }));
-    f = {c: c, g: g, x: spot.x, y: spot.y, t: 0, step: 'walk', you: !!talk, left: left, men: [], pals: [pa.slice(0, n), pz.slice(0, n)], refs: [], puffs: [], play: num(c.gmlplaystart_time), clock: [c.gmlminutes, c.gmlseconds, c.gmltime_subtract], start: api.force === 'walk' ? 'shove' : K.start(rnd())}; g.fights++; g.since = 0;
+    f = {c: c, g: g, x: spot.x, y: spot.y, t: 0, step: 'walk', you: !!talk, began: !!mine27, left: left, men: [], pals: [pa.slice(0, n), pz.slice(0, n)], refs: [], puffs: [], play: num(c.gmlplaystart_time), clock: [c.gmlminutes, c.gmlseconds, c.gmltime_subtract], start: api.force === 'walk' ? 'shove' : K.start(rnd())}; g.fights++; g.since = 0;
     var s = K.slots(spot.x, spot.y, 1)[0]; add(a, s[left ? 0 : 1], left ? 1 : -1, 0); add(z, s[left ? 1 : 0], left ? -1 : 1, 1); api.log.push('start'); return true;
   }
   function add(p, at, face, team) { var m = {p: p, tx: at[0], ty: at[1], face: face, team: team, pose: 'run', at: tick, pace: Math.max(2.1, Math.min(5, Math.hypot(at[0] - p.x, at[1] - p.y) / 48)), power: power(p)}; if (p.gmltackling && p.gmltackling !== -4) { try { var o = root.GetWithArray(p.gmltackling)[0]; if (o) o.gmltackling = -4; } catch (_) {} } p.gmltackling = -4; f.men.push(m); return m; }
@@ -93,10 +106,14 @@
     var a = f.men[0], z = f.men[1], t = f.t++, k = f.choice, c = f.c; f.men.forEach(function (m) { var p = m.p; p.hspeed = p.vspeed = 0; p.gmljforce = 0; p.gmlz = 0; if (num(p.gmlanim) === 4 || num(p.gmlanim) === 5) p.gmlanim = 0; });
     room(); c.gmlminutes = f.clock[0]; c.gmlseconds = f.clock[1]; c.gmltime_subtract = f.clock[2]; // the clock stops
     if (f.step === 'walk') { var x = go(a), y = go(z); if (x) pose(a, 'jaw'); if (y) pose(z, 'jaw'); if (x && y || t > 130) next('jaw'); return; }
-    if (f.step === 'jaw') { pose(a, 'jaw'); pose(z, t > 20 ? 'jaw' : 'stare'); if (t === 34 && f.you) { again(z, 'shove'); again(a, 'reel'); hit(a); } if (t < (f.you ? 66 : 54)) return; if (f.you) { ask(); next('ask'); } else { f.choice = f.start; next('act'); } return; }
-    if (f.step === 'ask') { pose(a, 'stare'); pose(z, 'jaw'); if (t > 270) choose('walk'); return; }
+    if (f.step === 'jaw') { pose(a, 'jaw'); pose(z, t > (f.began ? 44 : 20) ? 'jaw' : 'stare'); if (t === 34 && f.you && !f.began) { again(z, 'shove'); again(a, 'reel'); hit(a); } if (t < (f.you ? 66 : 54)) return; if (f.you) { ask(); next('ask'); } else { f.choice = f.start; next('act'); } return; }
+    if (f.step === 'ask') { pose(a, 'stare'); pose(z, 'jaw'); if (t > 270) choose(f.began ? 'talk' : 'walk'); return; }
     if (f.step === 'act') {
       if (k === 'walk') { pose(a, 'leave'); a.dir = -a.face; if (t < 60) a.p.x = num(a.p.x) - a.face * 0.7; pose(z, 'jaw'); if (t > 74) stop(); return; }
+      if (k === 'talk') { // words only, unless he takes it further
+        if (t === 0) { f.re = api.react || K.react(rnd(), f.g.heat); pose(a, 'jaw'); } if (f.re === 'walk' && t > 50) { pose(z, 'leave'); z.dir = -z.face; if (t < 120) z.p.x = num(z.p.x) - z.face * 0.7; } else pose(z, t > 30 ? 'jaw' : 'stare');
+        if (f.re === 'shove' && t === 64) { f.hands = 1; f.choice = 'shove'; f.t = 36; return; } if (t > 126) { f.clean = 1; stop(); } return;
+      }
       if (k === 'shove') { if (t === 0 || t === 72) { again(a, 'shove'); again(z, 'reel'); hit(z); } if (t === 36) { again(z, 'shove'); again(a, 'reel'); hit(a); rally(); } if (t === 34 || t === 106) { pose(a, 'jaw'); pose(z, 'jaw'); } others(); if (t > 128) stop(); return; }
       if (t === 0) { rally(); sound('audience_catch'); f.won = K.wins(a.power, z.power, rnd()); } others();
       if (t < 150) { pose(a, 'punch'); pose(z, 'punch'); if (t % 31 === 12) hit(z); if (t % 31 === 28) hit(a); }
@@ -104,7 +121,7 @@
     }
     if (f.step === 'break') { // officials, whistle, flag
       f.refs.forEach(function (r) { var dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy); if (d <= 4) { r.x = r.tx; r.y = r.ty; r.there = 1; } else { r.x += dx / d * 4; r.y += dy / d * 4; r.dir = dx > 0 ? 1 : -1; } });
-      if (t === 26) f.flag = {t: 0, x: f.x, y: f.y - 20, to: [f.x + 4, f.y + 20]}; if (f.flag) f.flag.t++;
+      if (t === 26 && !f.clean) f.flag = {t: 0, x: f.x, y: f.y - 20, to: [f.x + 4, f.y + 20]}; if (f.flag) f.flag.t++;
       f.men.forEach(function (m, i) { if (m.pose === 'fall' && t < 70) return; if (t > 18) { if (m.gone == null) { m.gone = num(m.p.x); m.face0 = m.face; } var far = i < 2 ? 17 : 6, q = Math.min(1, (t - 18) / 40); m.p.x = m.gone - m.face0 * far * q; pose(m, q < 1 ? 'grab' : i % 2 ? 'jaw' : 'stare'); if (q < 1 && m.pose === 'grab') pose(m, 'leave'); m.dir = m.face; } }); if (t > 78) { call(); next('call'); } return;
     }
     if (f.step === 'call') { f.men.forEach(function (m, i) { pose(m, i % 2 ? 'jaw' : 'stare'); }); if (t > 120) { var out = f.out, c2 = f.c, o2 = f.g.o; end(); if (out) root.RL27Locker.eject(c2, o2); } }
@@ -121,7 +138,8 @@
 
   // ---- The flag --------------------------------------------------------------------------------------------------
   function call() {
-    var c = f.c, b = D.ball(), human = num(c.gmlhuman_team), poss = num(c.gmlpossession), dir = num(c.gmldrivedir) === -1 ? -1 : 1, state = num(b && b.gmlstate), at = state === 7 ? num(c.gmlscrimmage) : (num(b.gmlxdead) - 1300) * dir / 20, first = state !== 7 && (num(b.gmlxdead) - num(c.gmlx_yards)) * dir > 0, h = b && b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0], who = K.flag(f.you ? f.choice : '', rnd());
+    var c = f.c, b = D.ball(), human = num(c.gmlhuman_team), poss = num(c.gmlpossession), dir = num(c.gmldrivedir) === -1 ? -1 : 1, state = num(b && b.gmlstate), at = state === 7 ? num(c.gmlscrimmage) : (num(b.gmlxdead) - 1300) * dir / 20, first = state !== 7 && (num(b.gmlxdead) - num(c.gmlx_yards)) * dir > 0, h = b && b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0], who = K.flag(f.hands ? 'talk' : f.you ? f.choice : '', rnd(), f.began && !f.hands);
+    if (f.clean) { f.who = 'none'; banner(f.re === 'walk' ? 'HE WALKED AWAY' : 'JUST TALK', f.re === 'walk' ? 'YOU GOT IN HIS HEAD. NO FLAG.' : 'THE OFFICIAL SPLITS YOU UP. NO FLAG.', settle('none')); api.log.push('no flag'); return; }
     if (api.flag) who = api.flag; if (num(c.gmldown) === 4 && !first || h && !h.gmloffense && state !== 7) who = 'both'; // the ball is changing hands: they cancel out
     f.who = who; var a = 'BOTH SIDES FLAGGED', d = 'OFFSETTING FOULS. NO YARDS.', o = f.g.o || {}, foul = who === 'us' ? human : 1 - human;
     if (who !== 'both') { var w = K.walkOff({at: at, need: 10, down: 1}, foul === poss); owed = {c: c, off: foul === poss, poss: poss, drives: num(c.gmldrives)}; a = 'FLAG ON ' + String(who === 'us' ? o.us || c.gmlteam_name[human] : o.them || c.gmlteam_name[1 - human]).toUpperCase(); d = 'PERSONAL FOUL. ' + w.yards + ' YARDS' + (foul === poss ? '.' : ' AND A FIRST DOWN.'); }
@@ -129,8 +147,8 @@
   }
   function heat(n) { f.g.heat = K.clamp(f.g.heat + n, 0, 100); var o = f.g.o; if (o && o.note) o.note.heat = f.g.heat; }
   function settle(who) { // what it does to your career
-    var o = f.g.o, k = f.choice, s = o.s, F2 = root.RL27Fans, e = K.cost(k, f.won, who === 'us'), fans = F2 ? F2.shares(e.fans * 25, num(o.j.social && o.j.social.fans)) : 0; if (k === 'swing') f.g.swings++; heat(k === 'walk' ? -8 : k === 'shove' ? 8 : 15); if (F2) { F2.apply(s, {fans: fans, rep: e.rep, team: e.team}, null); F2.add(s, K.after({the: !!o.pro, last: o.last, rival: o.rival, handle: o.handle, us: o.us, them: o.them}, k, f.won, who === 'us', rnd)); }
-    B.trust(s, e.coach); var r = o.rival && o.j.rival27; if (r) { r.heat = K.clamp(num(r.heat) + (k === 'walk' ? 3 : 12), 0, 100); r.log.unshift(k === 'walk' ? 'You walked away from him' : k === 'shove' ? 'You two shoved at midfield' : f.won ? 'You dropped him in a fight' : 'He dropped you in a fight'); r.log = r.log.slice(0, 8); } B.save(o);
+    var o = f.g.o, k = f.choice, s = o.s, F2 = root.RL27Fans, e = K.cost(k, f.won, who === 'us', f.began && !f.hands), fans = F2 ? F2.shares(e.fans * 25, num(o.j.social && o.j.social.fans)) : 0; if (k === 'swing') f.g.swings++; heat(k === 'walk' ? -8 : k === 'swing' ? 15 : 8); if (F2) { F2.apply(s, {fans: fans, rep: e.rep, team: e.team}, null); F2.add(s, K.after({the: !!o.pro, last: o.last, rival: o.rival, handle: o.handle, us: o.us, them: o.them}, k, f.won, who === 'us', rnd, f.began && !f.hands)); }
+    B.trust(s, e.coach); var r = o.rival && o.j.rival27; if (r) { r.heat = K.clamp(num(r.heat) + (k === 'walk' ? 3 : 12), 0, 100); r.log.unshift(k === 'talk' ? 'You went over and told him about it' : k === 'walk' ? 'You walked away from him' : k === 'shove' ? 'You two shoved at midfield' : f.won ? 'You dropped him in a fight' : 'He dropped you in a fight'); r.log = r.log.slice(0, 8); } B.save(o);
     return [['COACH', e.coach], ['TEAM', e.team], ['REPUTATION', e.rep], ['FOLLOWERS', fans]].filter(function (q) { return q[1]; }).map(function (q) { return q[0] + ' ' + (q[1] > 0 ? '+' : '') + Math.round(q[1]).toLocaleString('en-US'); });
   }
   // The yards go on as the next down is set up, when the spot and the down are final.
@@ -139,10 +157,16 @@
   }; });
 
   function end() { shut(); f.men.forEach(function (m) { m.p.gmlz = 0; }); f = null; }
+  function life(c, g) { if (g.life == null) g.life = plain(c) ? 1 : 0; return g.life; }
+  function may(c, g, s) { // is there somebody to walk up to right now?
+    var on = !f && num(c.gmlstate) === 2 && [4, 7].indexOf(s) >= 0 && c.alarm && c.alarm[0] > 0 && !(root.RL27Touchdown && root.RL27Touchdown.active) && life(c, g) && K.mayStart({kicking: num(c.gmlkicking) || c.rbLivePunt, down: num(c.gmldown), picked: g.picked, gap: g.gap}), play = num(c.gmlplaystart_time), you;
+    if (on && offer && offer.play === play) return; if (on) { you = me(c); on = you && !you.gmldead && nearest(you, c); } offered(on ? {c: c, play: play} : null);
+  }
   function step(c) {
     tick++; if (f && (f.c !== c || f.play !== num(c.gmlplaystart_time))) end(); if (num(c.gmlstate) === 10) return hide(true); hide(false);
-    var g = game(c); if (!g.o && !api.force) return; if (off(c)) { if (f) end(); return; } if (!make()) return; var b = D.ball && D.ball(), s = b ? num(b.gmlstate, -1) : -1; if (f) { if (num(c.gmlstate) !== 2 || [4, 7].indexOf(s) < 0) return end(); return run(); }
-    if (num(c.gmlstate) !== 2 || g.play === num(c.gmlplaystart_time) || [4, 7].indexOf(s) < 0 || !(c.alarm && c.alarm[0] > 0)) return; g.play = num(c.gmlplaystart_time); g.since++;
+    var g = game(c); if (!g.o && !api.force && !life(c, g)) return offered(null); if (off(c)) { offered(null); if (f) end(); return; } if (!make()) return; var b = D.ball && D.ball(), s = b ? num(b.gmlstate, -1) : -1; if (f) { if (num(c.gmlstate) !== 2 || [4, 7].indexOf(s) < 0) return end(); return run(); }
+    may(c, g, s);
+    if (num(c.gmlstate) !== 2 || g.play === num(c.gmlplaystart_time) || [4, 7].indexOf(s) < 0 || !(c.alarm && c.alarm[0] > 0)) return; g.play = num(c.gmlplaystart_time); g.since++; g.gap = num(g.gap, 9) + 1; if (!g.o && !api.force) return;
     if (root.RL27Touchdown && root.RL27Touchdown.active && !api.force) return; var p = K.chance({heat: g.heat, fights: g.fights, since: g.since, quarter: num(c.gmlquarter, 1), seconds: num(c.gmlminutes) * 60 + num(c.gmlseconds), down: num(c.gmldown), kicking: num(c.gmlkicking) || c.rbLivePunt}); if (!g.o) g.o = {us: String(c.gmlteam_name[num(c.gmlhuman_team)]), them: String(c.gmlteam_name[1 - num(c.gmlhuman_team)])}; if ((api.force || rnd() < p) && num(c.gmldown) <= 4 && begin(c, g, b)) api.force = false;
   }
   R.modifiers('match.step').add(ID, function (v, c) { try { if (c) step(c); } catch (e) { console.warn('[RL27] fight', e); f = null; shut(); } return v; });
@@ -150,21 +174,26 @@
   R.modifiers('replay.record').add(ID, function (v) { return f ? false : v; });
 
   // ---- The choice and the call --------------------------------------------------------------------------------------
-  var menu = null, card = null;
+  var menu = null, card = null, knob = null;
   function box() { var r = doc.getElementById('canvas').getBoundingClientRect(); return {r: r, u: Math.min(r.width / 480, r.height / 222)}; }
+  function offered(o) { // the small button by the left edge, only while the ball is dead
+    offer = o; if (!o) { if (knob) { knob.remove(); knob = null; } return; } if (knob) return; var q = box(), u = q.u, b = knob = doc.createElement('button'), touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches; b.type = 'button'; b.id = 'rl27-start'; b.textContent = 'START SOMETHING' + (touch ? '' : '  T'); b.setAttribute('aria-label', 'Start something with the nearest opponent');
+    b.style.cssText = 'position:fixed;z-index:70;left:' + (q.r.left + 6 * u) + 'px;top:' + (q.r.top + 80 * u) + 'px;height:' + 20 * u + 'px;padding:0 ' + 6 * u + 'px;border:' + Math.max(1, 1.2 * u) + 'px solid #ff8f80;background:rgba(110,20,28,.88);color:#fff;font:400 ' + 5.6 * u + 'px RBUBoot,RBCOperator8,monospace;white-space:pre;cursor:pointer;touch-action:manipulation';
+    ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'pointerdown' || k === 'click') { e.preventDefault(); pickOne(); } }); }); doc.body.appendChild(b);
+  }
   function shut() { if (menu) { menu.remove(); menu = null; } }
-  function hide(v) { if (menu) menu.style.visibility = v ? 'hidden' : 'visible'; }
+  function hide(v) { if (knob) knob.style.visibility = v ? 'hidden' : 'visible'; if (menu) menu.style.visibility = v ? 'hidden' : 'visible'; }
   function ask() {
     shut(); var q = box(), r = q.r, u = q.u, o = f.g.o, head = doc.createElement('div'); menu = doc.createElement('div'); menu.id = 'rl27-fight'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'He is in your face');
     menu.style.cssText = 'position:fixed;z-index:2147483000;width:' + 330 * u + 'px;left:' + (r.left + r.width / 2 - 165 * u) + 'px;top:' + (r.top + 13 * u) + 'px;display:grid;grid-template-columns:repeat(3,1fr);gap:' + 4 * u + 'px;font-family:RBUBoot,RBCOperator8,monospace';
-    head.textContent = (o.rival ? o.rival.toUpperCase() : 'HE') + (o.rival ? ' GETS IN YOUR FACE' : ' IS IN YOUR FACE'); head.style.cssText = 'grid-column:1/4;text-align:center;color:#ffe08a;background:rgba(14,18,44,.86);padding:' + 3 * u + 'px;font-size:' + 8 * u + 'px'; menu.appendChild(head);
-    [['walk', 'WALK AWAY', '#1d5a46'], ['shove', 'SHOVE BACK', '#6b4a12'], ['swing', f.g.swings ? 'SWING: YOU ARE OUT' : 'SWING', f.g.swings ? '#c8101c' : '#7a1c22']].forEach(function (z, i) {
+    head.textContent = (o.rival ? o.rival.toUpperCase() : 'HE') + (f.began ? ' IS RIGHT THERE. WHAT NOW?' : o.rival ? ' GETS IN YOUR FACE' : ' IS IN YOUR FACE'); head.style.cssText = 'grid-column:1/4;text-align:center;color:#ffe08a;background:rgba(14,18,44,.86);padding:' + 3 * u + 'px;font-size:' + 8 * u + 'px'; menu.appendChild(head);
+    [f.began ? ['talk', 'TALK TRASH', '#23456e'] : ['walk', 'WALK AWAY', '#1d5a46'], ['shove', f.began ? 'SHOVE HIM' : 'SHOVE BACK', '#6b4a12'], ['swing', f.g.swings ? 'SWING: YOU ARE OUT' : 'SWING', f.g.swings ? '#c8101c' : '#7a1c22']].forEach(function (z, i) {
       var b = doc.createElement('button'); b.type = 'button'; b.textContent = z[1]; b.setAttribute('data-fight', z[0]); b.style.cssText = 'height:' + 27 * u + 'px;padding:0;border:' + Math.max(1, 1.4 * u) + 'px solid #fff;background:' + z[2] + ';color:#fff;font:400 ' + (z[1].length > 12 ? 5.4 : 7.4) * u + 'px RBUBoot,RBCOperator8,monospace;cursor:pointer;touch-action:manipulation';
       ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'pointerdown') { e.preventDefault(); choose(z[0]); } }); }); b.addEventListener('click', function (e) { e.stopPropagation(); choose(z[0]); }); menu.appendChild(b);
     }); doc.body.appendChild(menu);
   }
-  root.addEventListener('keydown', function (e) { var k = {Digit1: 'walk', Digit2: 'shove', Digit3: 'swing'}[e.code]; if (!menu || !k) return; if (choose(k)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  root.setInterval(function () { if ((f || menu) && !R.controller()) { f = null; owed = null; shut(); } }, 500);
+  root.addEventListener('keydown', function (e) { if (e.code === 'KeyT' && offer && !e.repeat && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) { if (pickOne()) { e.preventDefault(); e.stopImmediatePropagation(); } return; } var k = {Digit1: f && f.began ? 'talk' : 'walk', Digit2: 'shove', Digit3: 'swing'}[e.code]; if (!menu || !k) return; if (choose(k)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  root.setInterval(function () { if ((f || menu || knob) && !R.controller()) { f = null; owed = null; shut(); offered(null); } }, 500);
   function banner(a, b, notes) {
     if (card) card.remove(); var q = box(), u = q.u, k = card = doc.createElement('div'); k.id = 'rl27-flag'; k.setAttribute('role', 'status'); k.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;width:' + 300 * u + 'px;left:' + (q.r.left + q.r.width / 2 - 150 * u) + 'px;top:' + (q.r.top + 13 * u) + 'px;background:rgba(14,14,20,.94);border-left:' + 6 * u + 'px solid #ffd21f;color:#fff;font-family:RBUBoot,RBCOperator8,monospace;padding:' + 5 * u + 'px ' + 8 * u + 'px;box-sizing:border-box';
     [[a, 10, '#ffd21f'], [b, 7, '#fff'], [notes.join('   '), 5.6, '#a9e8cf']].forEach(function (z) { if (!z[0]) return; var d = doc.createElement('div'), s = Math.min(z[1], 278 / z[0].length); d.textContent = z[0]; d.style.cssText = 'white-space:pre;line-height:1.5;color:' + z[2] + ';font-size:' + s * u + 'px'; k.appendChild(d); }); doc.body.appendChild(k); root.setTimeout(function () { k.remove(); if (card === k) card = null; }, 2300);

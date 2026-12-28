@@ -40,7 +40,11 @@
   }
   function start(r) { return r < 0.4 ? 'shove' : 'swing'; }
   // Who gets the flag: 'us', 'them' or 'both' (offsetting, no yards).
-  function flag(choice, r) {
+  // began: you walked over and started it, so the officials saw you first.
+  function flag(choice, r, began) {
+    if (began && choice === 'shove') return r < 0.6 ? 'us' : 'both';
+    if (began && choice === 'swing') return r < 0.8 ? 'us' : 'both';
+    if (choice === 'talk') return r < 0.65 ? 'them' : 'both'; // he put his hands on you
     if (choice === 'walk') return r < 0.75 ? 'them' : 'both';
     if (choice === 'shove') return r < 0.6 ? 'both' : r < 0.8 ? 'them' : 'us';
     if (choice === 'swing') return r < 0.5 ? 'us' : 'both';
@@ -48,8 +52,12 @@
   }
   // Does your side win the scrap? Strength decides, luck helps.
   function wins(a, b, r) { return r < clamp(0.5 + (num(a, 5) - num(b, 5)) * 0.07, 0.15, 0.85); }
-  var COST = {walk: {coach: 4, rep: 3, team: 0, fans: 0}, shove: {coach: 0, rep: -1, team: 3, fans: 0.02}, swing: {coach: -6, rep: -7, team: 3, fans: 0.05}};
-  function cost(choice, won, flagged) { var c = Object.assign({}, COST[choice]); if (choice === 'swing' && won) c.fans += 0.03; if (flagged) c.coach -= 3; return c; }
+  // You talk first: he walks off, talks back, or puts his hands on you.
+  function react(r, heat) { var h = clamp(num(heat), 0, 100) / 100; return r < 0.2 + h * 0.4 ? 'shove' : r < 0.65 + h * 0.2 ? 'back' : 'walk'; }
+  // After the whistle, twice a game at most, and not on every play.
+  function mayStart(g) { return !g.busy && !g.kicking && g.down >= 1 && g.down <= 4 && num(g.picked) < 2 && num(g.gap, 9) >= 3; }
+  var COST = {talk: {coach: -1, rep: -2, team: 1, fans: 0.02}, walk: {coach: 4, rep: 3, team: 0, fans: 0}, shove: {coach: 0, rep: -1, team: 3, fans: 0.02}, swing: {coach: -6, rep: -7, team: 3, fans: 0.05}};
+  function cost(choice, won, flagged, began) { var c = Object.assign({}, COST[choice]); if (began && choice !== 'talk') { c.coach -= 3; c.rep -= 2; c.fans += 0.01; } if (choice === 'swing' && won) c.fans += 0.03; if (flagged) c.coach -= 3; return c; }
   // Fifteen yards, or half the distance. off: the flag is on the offense. at: yards past midfield, their way.
   function walkOff(s, off) {
     if (off) { var back = Math.min(15, Math.floor((s.at + 50) / 2)); return {at: s.at - back, need: s.need + back, down: s.down, yards: back}; }
@@ -65,6 +73,8 @@
     hot: ['I am telling you now: somebody is getting a flag for {S} and {O}. Maybe everybody.', 'These two teams do not shake hands. They count fingers after.', 'I talked to people on both sides this week. I have never heard language like it.'],
     page: ['RIVALRY WEEK: {s} vs {o}. Who you got?', '{s}. {o}. No love lost.', 'Circle it. {s} vs {o} is here.'],
     mate: ['Nobody on this team is backing down from {O}. Nobody.', 'If they start something, {L}, you will not be by yourself.'],
+    fightTalk: ['{L} walked all the way across the field just to say something. I need the audio.', 'What did {L} say to that man? Whatever it was, it worked.'],
+    fightBegan: ['{L} went looking for that one. Nobody made him do it.', '{L} STARTED it. I am watching it back and he started it.'],
     fightWalk: ['{L} had a guy screaming in his face and just walked away. That is a grown man.', 'They wanted a reaction out of {L}. They got nothing.'],
     fightShove: ['{L} got pushed and pushed right back. This is what this game is about.', 'Whole field was shoving. {L} started none of it and finished most of it.'],
     fightWon: ['{L} SWUNG ON HIM. In THIS game. I have watched it forty times.', 'He wanted smoke with {L} and got the whole chimney.'],
@@ -81,9 +91,9 @@
     if (c.rival) out.unshift({kind: 'troll', mood: 'bad', who: c.handle, tag: 'YOUR RIVAL', check: 1, text: say('rival', c, rnd())});
     out.push({kind: 'troll', mood: 'bad', who: tag(c.them), tag: '', text: say('theirs', c, rnd())}, {kind: 'fan', mood: 'good', who: tag(c.us), tag: '', text: say('ours', c, rnd())}, {kind: 'hot', mood: 'ok', who: 'Rick Vance', tag: 'Hot Mic', check: 1, text: say('hot', c, rnd())}); return out;
   }
-  function after(c, choice, won, flagged, rnd) {
-    var out = [{kind: 'crowd', mood: 'good', who: tag(c.us), tag: '', text: say(choice === 'walk' ? 'fightWalk' : choice === 'shove' ? 'fightShove' : won ? 'fightWon' : 'fightLost', c, rnd())}];
-    if (c.rival) out.push({kind: 'troll', mood: 'bad', who: c.handle, tag: 'YOUR RIVAL', check: 1, text: say('rivalAfter', c, rnd())});
+  function after(c, choice, won, flagged, rnd, began) {
+    var out = [{kind: 'crowd', mood: 'good', who: tag(c.us), tag: '', text: say(choice === 'talk' ? 'fightTalk' : began && choice === 'shove' ? 'fightBegan' : choice === 'walk' ? 'fightWalk' : choice === 'shove' ? 'fightShove' : won ? 'fightWon' : 'fightLost', c, rnd())}];
+    if (c.rival && !began) out.push({kind: 'troll', mood: 'bad', who: c.handle, tag: 'YOUR RIVAL', check: 1, text: say('rivalAfter', c, rnd())});
     if (choice === 'swing' && flagged) out.push({kind: 'hot', mood: 'poor', who: 'Rick Vance', tag: 'Hot Mic', check: 1, text: say('hotAfter', c, rnd())}); return out;
   }
   // High school: the last game of the regular season, unless your rival's school is on the schedule.
@@ -100,7 +110,7 @@
       var cx = clamp(x + dx, 390, 2210), cy = clamp(y + dy, 200, 400), n = Math.hypot(cx - x, cy - y) * 0.02; men.forEach(function (m) { var d = Math.hypot((m.x - cx) * 0.7, m.y - cy); if (d < 58) n += (58 - d) * (m.down ? 0.12 : 0.05); }); if (!best || n < best.n) best = {x: cx, y: cy, n: n};
     } return best;
   }
-  var api = {arch: arch, base: base, warm: warm, ANSWERS: ANSWERS, SPEECH: SPEECH, most: most, chance: chance, start: start, flag: flag, wins: wins, cost: cost, walkOff: walkOff, say: say, SAY: SAY, week: week, after: after, tag: tag, schoolGame: schoolGame, slots: slots, clear: clear, ROWS: ROWS, GAP: GAP, clamp: clamp};
+  var api = {arch: arch, base: base, warm: warm, ANSWERS: ANSWERS, SPEECH: SPEECH, most: most, chance: chance, start: start, flag: flag, wins: wins, react: react, mayStart: mayStart, cost: cost, walkOff: walkOff, say: say, SAY: SAY, week: week, after: after, tag: tag, schoolGame: schoolGame, slots: slots, clear: clear, ROWS: ROWS, GAP: GAP, clamp: clamp};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.RL27BeefCore = api;
 })(typeof window !== 'undefined' ? window : null);
