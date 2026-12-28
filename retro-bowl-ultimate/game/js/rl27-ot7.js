@@ -22,7 +22,7 @@
   var api = root.RL27OT7 = {enabled: true, play: play, load: load, save: save, start: start, allowed: allowed, career: career, team: team, onReturn: null,
     // Both end zones and midfield carry the league's name, whoever plays.
     fieldArt: function () { return run && !run.over ? {uid: 'ot7', name: 'OT7', mascot: 'OT7', primary: '#0B0C0F', secondary: '#C6FF00', crest: mark} : null; },
-    get live() { return !!run && !run.over; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
+    get live() { return !!run && !run.over; }, get coaching() { return !!run && !run.h; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
   // The league mark for midfield, twice its size so every pixel stays square.
   var mark = null, art = new root.Image(); art.onload = function () { mark = root.document.createElement('canvas'); mark.width = mark.height = 104; var g = mark.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, 104, 104); }; art.src = 'html5game/ot7/logo.png';
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
@@ -31,14 +31,16 @@
   // ---- The season ------------------------------------------------------------------
   // The high school career you are in, if any (its season page is open).
   function career() { var h = root.global && root.global.rbCareerHS; return h && h.ot7 ? h.ot7.real : h && h.school && h.stage === 'senior' ? h : null; }
-  function allowed(h) { return !LINE[h && h.position || 'QB'] ; }
+  function allowed(h) { return !!(h && h.pro27) || !LINE[h && h.position || 'QB'] ; }
   function box() { try { return JSON.parse(root.localStorage.getItem(KEY) || 'null') || {titles: []}; } catch (_) { return {titles: []}; } }
-  function load(h) { if (h) { var j = h.journey || (h.journey = {}); return j.ot7 || (j.ot7 = {titles: []}); } return box(); }
+  // h is a high school career, {pro27: x} for a pro who runs a club, or nothing (the menu).
+  function load(h) { if (h && h.pro27) { var q = h.pro27.j; return q.ot7pro || (q.ot7pro = {titles: []}); } if (h) { var j = h.journey || (h.journey = {}); return j.ot7 || (j.ot7 = {titles: []}); } return box(); }
   function save(data, h) {
+    if (h && h.pro27) { h.pro27.j.ot7pro = data; try { root.RBC27Journey.save(); } catch (e) { console.warn('[RL27] OT7 save', e); } return; }
     if (h) { h.journey.ot7 = data; try { C.hsKeep(h, root.RBC27CareerRecruit.state()); } catch (e) { console.warn('[RL27] OT7 save', e); } return; }
     try { root.localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
   }
-  function start(data, me, h) { data.years = (data.years || 0) + 1; data.season = K.create(me, Math.floor(Math.random() * 2147483646) + 1, data.years); save(data, h); return data.season; }
+  function start(data, me, h) { data.years = (data.years || 0) + 1; data.season = K.create(me, Math.floor(Math.random() * 2147483646) + 1, data.years); if (h && !h.pro27) root.RL27OT7Life.begin(h, data.season); save(data, h); return data.season; }
 
   // ---- The teams, dressed for 7-on-7 ---------------------------------------------------
   // No helmets: the helmet and mask colors become hair and skin, the socks bare legs.
@@ -54,7 +56,7 @@
   function play(o) { // {us, them, home, stage, h, done}
     var m = C.master(), g = root.global;
     if (!api.enabled || run || !m || R.online() || g.rbCollegeExhibition || C.onlineBusy && C.onlineBusy() || !root.RBC27HighSchools.enabled) return false;
-    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h || null, done: o.done, kicked: false, seen: false, over: false, at: Date.now(), cpu: api.cpu};
+    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, kicked: false, seen: false, over: false, at: Date.now(), cpu: api.cpu};
     var pair = o.home ? [team(o.them), team(o.us)] : [team(o.us), team(o.them)];
     try {
       if (run.h) { // your player, on a copy of the career's record
@@ -67,10 +69,13 @@
       m.gmlplayerteamindex = o.home ? 1 : 0;
       if (!root.RBC27HighSchools.startCareerMatch(pair)) throw Error('teams');
       F.begin({us: o.us, them: o.them, side: o.home ? 1 : 0});
-      if (root.RBC27Home) root.RBC27Home.close();
+      if (root.RBC27Home) root.RBC27Home.close(); if (run.pro) root.RBC27Journey.close();
       return true;
     } catch (e) { console.warn('[RL27] OT7 start', e); leave(null); return false; }
   }
+  // Squad and rival names go on once both rosters are built.
+  var rosters = root.rb_college_exh_rosters;
+  if (typeof rosters === 'function') root.rb_college_exh_rosters = function () { var out = rosters.apply(this, arguments); try { if (run && run.h && root.RL27OT7Life) root.RL27OT7Life.dress(run); } catch (e) { console.warn('[RL27] OT7 names', e); } return out; };
   function list(asset) { try { return root.GetWithArray(root.YYASSET_REF(asset)) || []; } catch (_) { return []; } }
   function kickoff() {
     var m = C.master(); run.kicked = true; m.gmlplayerteamindex = run.home ? 1 : 0;
@@ -91,6 +96,7 @@
     if (x.h) g.rbCareerHS = x.h;
     try { if (g.rbCollegeExhibition) root.rb_college_exh_exit(m, m); } catch (e) { console.warn('[RL27] OT7 exit', e); }
     if (x.h) { x.h.stage = 'senior'; if (board) board.reopen(); }
+    if (x.pro) { var hub = (root.JSON_game.GMRooms || []).findIndex(function (r) { return r && r.pName === 'rm_home'; }); if (hub >= 0) root.room_goto(root.YYASSET_REF(0x03000000 + hub)); }
     if (x.done) x.done(score && score[0] !== score[1] ? score : null, x.copy && x.copy.stats || null);
   }
   root.setInterval(function () {

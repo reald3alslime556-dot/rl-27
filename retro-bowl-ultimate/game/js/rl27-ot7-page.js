@@ -5,11 +5,12 @@
  */
 (function (root) {
   'use strict';
-  var L = root.RL27OT7, K = root.RL27OT7Core, U = root.RBC27UI, S = root.RL27Stage, doc = root.document;
+  var L = root.RL27OT7, K = root.RL27OT7Core, X = root.RL27OT7Life, U = root.RBC27UI, S = root.RL27Stage, doc = root.document;
   if (!L || !K || !U || root.RL27OT7Page) return;
   var NEON = '#c6ff00', DIM = '#9aa3ad', el = null, h = null, view = 'home', pick = null, last = null, acts = [], tab = 'gold';
   var BONUS = {'OT7 CHAMPIONS': 0.35, 'OT7 RUNNERS-UP': 0.25, 'LOST IN THE SEMIFINALS': 0.2, 'OUT IN THE GROUP STAGE': 0.12, 'OUT IN THE CONFERENCE TOURNAMENT': 0.05};
   root.RL27OT7Page = {open: open, close: close, get visible() { return !!el && el.style.display !== 'none'; }, show: function (v) { view = v; draw(); }, trophy: trophy};
+  function hs() { return h && !h.pro27 ? h : null; } // a high school career; h alone may also be a pro's club
   function season() { return L.load(h).season || null; }
   function esc(s) { return U.esc(String(s)); }
 
@@ -39,7 +40,7 @@
   function note(s) { if (root.RBC27Journey && root.RBC27Journey.toast) root.RBC27Journey.toast(s); else if (root.RBC27Home) root.RBC27Home.toast(s); }
   function shell(title, body, back) { acts = acts || []; el.innerHTML = '<div class="rbc-ui-stage">' + box(0, 0, 480, 26, '#000') + '<img alt="" src="html5game/ot7/logo.png" style="position:absolute;image-rendering:pixelated;' + U.at(6, 2, 22, 22) + '">' + T(title, 34, 7, 330, 11, NEON) + box(0, 26, 480, 1.5, NEON) + body + B('BACK', 418, 4, 56, 19, back || close, {size: 7}) + '</div>'; }
   function go(v) { return function () { view = v; draw(); }; }
-  function draw() { acts = []; var s = season(); if (view === 'pick' || !s) return picker(); if (view === 'table') return tables(s); if (view === 'bracket') return bracket(s); if (view === 'games') return games(s); home(s); }
+  function draw() { acts = []; var s = season(); if (view === 'pick' || !s) return picker(); if (view === 'table') return tables(s); if (view === 'bracket') return bracket(s); if (view === 'games') return games(s); if (view === 'squad') return squad(s); home(s); }
 
   // ---- Pick a team ----------------------------------------------------------------
   function picker() {
@@ -47,20 +48,20 @@
     ['gold', 'diamond'].forEach(function (c, k) {
       var x = 8 + k * 236; out += T((c === 'gold' ? 'GOLD' : 'DIAMOND') + ' CONFERENCE', x, 31, 228, 7, c === 'gold' ? '#ffd86b' : '#bcd2f2');
       K.conf(c).forEach(function (id, i) {
-        var t = K.TEAMS[id], bx = x + (i % 2) * 115, by = 42 + Math.floor(i / 2) * 45, on = pick === id;
-        out += B('', bx, by, 112, 42, function () { pick = id; draw(); }, {fill: on ? '#2f3d08' : '#1b1e25', label: t.name}) + '<div style="pointer-events:none">' + badge(id, bx + 5, by + 6, 30) + T(t.name, bx + 39, by + 7, 71, t.name.length > 11 ? 5.6 : 7, on ? NEON : '#fff') + T(t.city, bx + 39, by + 18, 71, 5.2, DIM) + T('2026: ' + t.w + '-' + t.l, bx + 39, by + 27, 71, 5.2, DIM) + '</div>';
+        var shut = hs() && !X.invited(id), t = K.TEAMS[id], bx = x + (i % 2) * 115, by = 42 + Math.floor(i / 2) * 45, on = pick === id;
+        out += B('', bx, by, 112, 42, shut ? null : function () { pick = id; draw(); }, {fill: on ? '#2f3d08' : '#1b1e25', label: t.name}) + '<div style="pointer-events:none">' + badge(id, bx + 5, by + 6, 30) + T(t.name, bx + 39, by + 7, 71, t.name.length > 11 ? 5.6 : 7, on ? NEON : '#fff') + T(t.city, bx + 39, by + 18, 71, 5.2, DIM) + T(shut ? 'NEEDS ' + X.need(id) + ' STARS' : hs() ? 'INVITED YOU' : '2026: ' + t.w + '-' + t.l, bx + 39, by + 27, 71, 5.2, shut ? '#ff7a6b' : hs() ? '#74e5bd' : DIM) + '</div>';
       });
     });
     var t = pick == null ? null : K.TEAMS[pick], data = L.load(h);
-    out += T(t ? t.name : h ? 'WHO DO YOU PLAY FOR THIS SPRING?' : 'PICK YOUR TEAM', 12, 236, 230, 10, t ? NEON : '#fff') + T(data.titles.length ? 'TITLES: ' + data.titles.length : h ? 'YOU PLAY AS YOURSELF. SCOUTS WATCH OT7.' : '16 TEAMS. ONE TROPHY.', 12, 250, 230, 6.5, DIM);
-    out += B(t ? 'JOIN ' + t.name : 'JOIN', 252, 233, 220, 31, t ? function () { L.start(data, pick, h); tab = t.conf; view = 'home'; last = null; draw(); } : null, {fill: t ? '#6b8a00' : '#1b1e25', size: 9});
-    shell(h ? 'OT7   7 ON 7   ' + [h.fname, h.lname].join(' ').toUpperCase() : 'OT7   7 ON 7 TOURNAMENTS', out, function () { if (season()) { view = 'home'; draw(); } else close(); });
+    out += T(t ? t.name : hs() ? 'WHO DO YOU PLAY FOR THIS SPRING?' : h ? 'WHICH CLUB IS YOURS?' : 'PICK YOUR TEAM', 12, 236, 230, 10, t ? NEON : '#fff') + T(data.titles.length ? 'TITLES: ' + data.titles.length : hs() ? 'YOU ARE A ' + X.stars() + ' STAR.  PLAY WELL AND SCOUTS COME.' : h ? 'YOUR NAME ON THE JERSEYS. ONE SPRING A YEAR.' : '16 TEAMS. ONE TROPHY.', 12, 250, 230, 6.5, DIM);
+    out += B(t ? 'JOIN ' + t.name : 'JOIN', 252, 233, 220, 31, t ? function () { var q = L.start(data, pick, h); if (h && h.pro27) { q.proYear = X.proYear(h.pro27); L.save(data, h); } tab = t.conf; view = 'home'; last = null; draw(); } : null, {fill: t ? '#6b8a00' : '#1b1e25', size: 9});
+    shell(hs() ? 'OT7   7 ON 7   ' + [h.fname, h.lname].join(' ').toUpperCase() : h ? 'OT7   YOUR CLUB' : 'OT7   7 ON 7 TOURNAMENTS', out, function () { if (season()) { view = 'home'; draw(); } else close(); });
   }
 
   // ---- Your next game ------------------------------------------------------------------
   function home(s) {
     var g = K.next(s), me = K.TEAMS[s.me], out = '', rec = K.record(s, s.me), nav = '';
-    [['TABLE', 'table'], ['BRACKET', 'bracket'], ['RESULTS', 'games']].forEach(function (b, i) { nav += B(b[0], 8 + i * 80, 239, 76, 26, go(b[1]), {size: 7.5}); });
+    [['TABLE', 'table'], ['BRACKET', 'bracket'], ['RESULTS', 'games']].concat(hs() && s.squad ? [['SQUAD', 'squad']] : []).forEach(function (b, i) { nav += B(b[0], 8 + i * 80, 239, 76, 26, go(b[1]), {size: 7.5}); });
     if (g) {
       var them = K.TEAMS[g.a === s.me ? g.b : g.a], theirs = K.record(s, them.id), lose = g.stage === 'conf' ? K.record(s, s.me, 'conf').l : 0;
       out += T(K.title(s, g), 0, 34, 480, 9, '#fff', 'center');
@@ -69,22 +70,24 @@
       out += T(me.name, 100, 72, 108, me.name.length > 11 ? 9 : 12) + T(me.city, 100, 88, 108, 6.5, DIM) + T(wl(rec), 100, 100, 108, 10, NEON);
       out += T(them.name, 272, 72, 108, them.name.length > 11 ? 9 : 12, '#fff', 'right') + T(them.city, 272, 88, 108, 6.5, DIM, 'right') + T(wl(theirs), 272, 100, 108, 10, NEON, 'right');
       var line = g.stage === 'conf' ? (g.day <= 2 ? lose ? 'LOSE AND YOUR SPRING IS OVER' : 'ONE LOSS AND YOU DROP TO THE ELIMINATION BRACKET' : 'YOU ARE IN THE FINALS. THIS IS FOR THE CONFERENCE.') : g.stage === 'group' ? 'TOP TWO IN EACH GROUP GO THROUGH' : g.stage === 'semi' ? 'WIN AND PLAY FOR THE TROPHY' : g.stage === 'final' ? 'ONE GAME FOR THE TROPHY' : 'FOUR GAMES SEED THE CONFERENCE TOURNAMENT';
-      out += T(line, 12, 136, 456, 7, lose && g.day <= 2 ? '#ff7a6b' : '#d9dee6', 'center');
-      out += B('PLAY', 150, 166, 118, 36, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: 13}) + B('SIM', 274, 166, 56, 36, function () { var q = K.simNext(s); after(s, q); }, {size: 9});
+      if (s.rival && s.rival.team === them.id) out += T('YOUR RIVAL ' + s.rival.name.toUpperCase() + ' PLAYS FOR ' + them.name, 12, 122, 456, 7.5, '#ffb35c', 'center');
+      out += T(line, 12, 138, 456, 7, lose && g.day <= 2 ? '#ff7a6b' : '#d9dee6', 'center');
+      out += B('PLAY', 150, 163, 118, 32, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: 13}) + B('SIM', 274, 163, 56, 32, function () { var q = K.simNext(s); after(s, q); }, {size: 9});
     } else out += over(s);
-    if (last) { var mine = last.a === s.me, us = mine ? last.sa : last.sb, th = mine ? last.sb : last.sa, o = K.TEAMS[mine ? last.b : last.a]; out += T((us > th ? 'WIN  ' : 'LOSS  ') + us + '-' + th + '  ' + o.name, 8, 212, 464, 9, us > th ? NEON : '#ff7a6b', 'center'); }
+    if (last) { var mine = last.a === s.me, us = mine ? last.sa : last.sb, th = mine ? last.sb : last.sa, o = K.TEAMS[mine ? last.b : last.a]; out += T((us > th ? 'WIN  ' : 'LOSS  ') + us + '-' + th + '  ' + o.name, 8, 203, 464, 9, us > th ? NEON : '#ff7a6b', 'center'); }
     else if (g) out += T('4 SECONDS TO THROW.  ONE HAND TOUCH.  NO KICKS.  START ON THE 40.', 8, 214, 464, 6.5, DIM, 'center');
-    out += nav + (h && !g ? '' : B(g ? 'QUIT SEASON' : 'NEW SEASON', 376, 239, 96, 26, function () { if (g) { sure(s); return; } var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = s.me; last = null; draw(); }, {size: 7, fill: g ? '#1b1e25' : '#6b8a00'}));
+    (s.news || []).forEach(function (n, i) { out += T(n[0], 8, 216 + i * 9.5, 464, 6.5, n[1] > 1 ? '#ffd86b' : n[1] > 0 ? '#74e5bd' : n[1] < 0 ? '#ff7a6b' : DIM, 'center'); });
+    out += nav + (!g && (hs() || h && s.proYear === X.proYear(h.pro27)) ? '' : B(g ? 'QUIT SEASON' : 'NEW SEASON', 376, 239, 96, 26, function () { if (g) { sure(s); return; } var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = s.me; last = null; draw(); }, {size: 7, fill: g ? '#1b1e25' : '#6b8a00'}));
     shell('OT7   YEAR ' + s.year + '   ' + me.name, out);
   }
   function sure(s) {
-    acts = []; shell('OT7', T('QUIT THIS SEASON?', 0, 90, 480, 15, '#fff', 'center') + T('YOUR RECORD THIS YEAR WILL BE GONE.', 0, 112, 480, 8, DIM, 'center') + B('KEEP PLAYING', 100, 136, 136, 34, go('home'), {fill: '#6b8a00'}) + B('QUIT', 244, 136, 136, 34, function () { var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = null; last = null; if (h) close(); else draw(); }), go('home'));
+    acts = []; shell('OT7', T('QUIT THIS SEASON?', 0, 90, 480, 15, '#fff', 'center') + T('YOUR RECORD THIS YEAR WILL BE GONE.', 0, 112, 480, 8, DIM, 'center') + B('KEEP PLAYING', 100, 136, 136, 34, go('home'), {fill: '#6b8a00'}) + B('QUIT', 244, 136, 136, 34, function () { var d = L.load(h); d.season = null; L.save(d, h); view = 'pick'; pick = null; last = null; if (hs()) close(); else draw(); }), go('home'));
   }
   function over(s) {
     var c = s.champ == null ? null : K.TEAMS[s.champ], r = K.result(s), out = box(8, 34, 464, 122, '#14161c');
     out += T(s.champ === s.me ? 'YOU WON IT ALL' : 'SEASON OVER', 0, 44, 480, 16, s.champ === s.me ? NEON : '#fff', 'center') + T(r, 0, 64, 480, 9, '#d9dee6', 'center') + T('RECORD ' + wl(K.record(s, s.me)), 0, 78, 480, 8, DIM, 'center');
     if (c) out += badge(c.id, 150, 96, 46) + T('OT7 CHAMPIONS', 206, 102, 200, 7, DIM) + T(c.name, 206, 113, 230, 14, NEON);
-    if (s.bonus) out += T('SCOUTS SAW IT.  YOUR RATING WENT UP.', 0, 145, 480, 6.5, '#74e5bd', 'center');
+    if (s.mvp) out += T('YOU ARE THE OT7 MVP', 0, 144, 480, 8, '#ffd86b', 'center'); else if (s.bonus) out += T('SCOUTS SAW IT.  YOUR RATING WENT UP.', 0, 145, 480, 6.5, '#74e5bd', 'center');
     return out + (s.champ === s.me ? B('RAISE THE TROPHY', 170, 166, 140, 34, function () { trophy(s); }, {fill: '#6b8a00'}) : '');
   }
 
@@ -92,17 +95,18 @@
   function playGame(s, g, them) {
     var career = h, ok = L.play({us: s.me, them: them, home: g.b === s.me, stage: g.stage, h: h, done: function (score, line) {
       open(career); if (!score) { last = null; draw(); return; }
-      var q = K.finish(s, score[0], score[1], line ? numbers(line) : {}); after(s, q);
+      var q = K.finish(s, score[0], score[1], line ? numbers(line) : {}); after(s, q, line);
     }});
     if (ok) close(); else note('OT7 COULD NOT START');
   }
   function numbers(line) { var o = {}; Object.keys(line).forEach(function (k) { if (k !== 'us' && k !== 'them' && k !== 'g' && typeof line[k] === 'number') o[k] = line[k]; }); return o; }
-  function after(s, g) {
-    last = g; if (!K.next(s) && s.phase !== 'done') K.watchOut(s);
+  function after(s, g, line) {
+    last = g; try { if (hs() && s.squad) X.after(h, s, g, line); } catch (e) { console.warn('[RL27] OT7 scouts', e); } if (!K.next(s) && s.phase !== 'done') K.watchOut(s);
     var d = L.load(h); d.season = s;
     if (s.phase === 'done' && !s.closed) {
       s.closed = 1; if (s.champ === s.me) d.titles.push({year: s.year, team: s.me});
-      if (h) { var up = BONUS[K.result(s)] || 0, st = root.RBC27CareerRecruit && root.RBC27CareerRecruit.state(); if (up && st) { st.ability = Math.min(5, (Number(st.ability) || Number(st.stars) || 3) + up); h.ability = st.ability; s.bonus = up; } }
+      if (h && h.pro27) X.proDone(h.pro27, s);
+      if (hs()) { X.close(h, s); var up = BONUS[K.result(s)] || 0, st = root.RBC27CareerRecruit && root.RBC27CareerRecruit.state(); if (up && st) { st.ability = Math.min(5, (Number(st.ability) || Number(st.stars) || 3) + up); h.ability = st.ability; s.bonus = up; } }
       L.save(d, h); view = 'home'; draw(); if (s.champ === s.me) trophy(s); return;
     }
     L.save(d, h); view = 'home'; draw();
@@ -139,11 +143,18 @@
     }
     shell('OT7   BRACKET', out, go('home'));
   }
+  // ---- The recruits on your club -------------------------------------------------------------
+  function squad(s) {
+    var out = T('PLAYERS FROM YOUR CLASS.  WIN TOGETHER AND THEY ARE EASIER TO BRING TO YOUR COLLEGE.', 8, 33, 464, 7, DIM);
+    s.squad.forEach(function (m, i) { var v = X.trust(h, m.id), y = 48 + i * 34; out += box(8, y, 464, 31, i % 2 ? '#14161c' : '#1a1d24') + badge(s.me, 14, y + 5, 21) + T(m.name.toUpperCase(), 44, y + 5, 190, 10) + T(m.stars + ' STAR ' + m.pos, 44, y + 18, 190, 7, '#ffd86b') + T('TRUST', 260, y + 5, 60, 6.5, DIM) + box(260, y + 16, 200, 7, '#2a2d33') + box(260, y + 16, 200 * v / 40, 7, NEON) + T(v >= 30 ? 'WANTS TO PLAY WITH YOU' : v >= 15 ? 'GOOD FRIENDS' : v ? 'GETTING CLOSE' : 'JUST MET', 300, y + 5, 160, 6.5, v >= 30 ? NEON : '#fff', 'right'); });
+    if (s.rival) { var t = K.TEAMS[s.rival.team]; out += box(8, 190, 464, 34, '#2a1614') + badge(t.id, 14, 196, 22) + T('YOUR RIVAL   ' + s.rival.name.toUpperCase(), 44, 196, 260, 9, '#ffb35c') + T(s.rival.pos + '   ' + t.name, 44, 209, 260, 7, '#fff') + T(s.rival.met ? 'YOU ' + (s.rival.me || 0) + ' - ' + (s.rival.him || 0) + ' HIM' : 'NOT MET YET', 320, 202, 142, 9, '#fff', 'right'); }
+    shell('OT7   SQUAD', out, go('home'));
+  }
   var seen = 'finals';
   function games(s) {
     var list = s.games.filter(function (g) { return g.sa != null && (g.a === s.me || g.b === s.me); }), out = '', name = {regular: 'REG', conf: 'CONF', group: 'GROUP', semi: 'SEMI', final: 'FINAL'}; if (!list.length) out = T('NO GAMES YET', 0, 120, 480, 10, DIM, 'center');
     list.forEach(function (g, i) { var mine = g.a === s.me, us = mine ? g.sa : g.sb, th = mine ? g.sb : g.sa, o = mine ? g.b : g.a, x = 8 + Math.floor(i / 9) * 235, y = 34 + (i % 9) * 22; out += box(x, y, 229, 20, i % 2 ? '#14161c' : '#1a1d24') + T(name[g.stage], x + 5, y + 6, 40, 6.5, DIM) + badge(o, x + 44, y + 3, 14) + T(K.TEAMS[o].name, x + 63, y + 5.5, 104, 7) + T(us > th ? 'W' : 'L', x + 168, y + 5, 14, 8, us > th ? NEON : '#ff7a6b') + T(us + '-' + th, x + 180, y + 5, 44, 8, '#fff', 'right'); });
-    var st = s.stats || {}, k = Object.keys(st).filter(function (q) { return st[q] && !/Rate|rate|pct/.test(q); }).slice(0, 6); if (h && k.length) out += T('YOU: ' + k.map(function (q) { return Math.round(st[q]) + ' ' + q.replace(/([A-Z])/g, ' $1').toUpperCase(); }).join('   '), 8, 246, 464, 7, NEON);
+    var st = s.stats || {}, k = Object.keys(st).filter(function (q) { return st[q] && !/Rate|rate|pct/.test(q); }).slice(0, 6); if (hs() && k.length) out += T('YOU: ' + k.map(function (q) { return Math.round(st[q]) + ' ' + q.replace(/([A-Z])/g, ' $1').toUpperCase(); }).join('   '), 8, 246, 464, 7, NEON);
     shell('OT7   RESULTS', out, go('home'));
   }
 
@@ -152,8 +163,8 @@
     r('#050608', -13, -8, 26, 8); r('#22262e', -13, -8, 26, 1.5); r('#c6ff00', -9, -5, 18, 2); r('#14161c', -9, -11, 18, 3);
     ['XXXXXXXXXX', 'XXXXXXXXXX', 'XXXXXXXXXX', '......XXXX', '.....XXXX.', '.....XXXX.', '....XXXX..', '....XXXX..', '...XXXX...', '...XXXX...', '..XXXX....', '..XXXX....'].forEach(function (l, j) { l.split('').forEach(function (c, i) { if (c === 'X') r(j === 0 || l[i - 1] !== 'X' ? '#eaff9e' : l[i + 1] !== 'X' ? '#8fb800' : '#c6ff00', -10 + i * 2, -35 + j * 2, 2, 2); }); }); }
   function trophy(s) {
-    if (!S || !S.open) return; var t = K.TEAMS[s.me], shirt = '#' + t.primary, alt = '#' + t.secondary, me = null, name = h ? [h.fname, h.lname].join(' ').toUpperCase() : t.name;
-    try { me = S.face({map: S.stranger(name, h ? h.skin : null, h ? h.faceX : null, h ? h.faceY : null), pos: h && h.position || 'WR', state: h || null, shirt: shirt, helmet: shirt}); } catch (_) {}
+    if (!S || !S.open) return; var t = K.TEAMS[s.me], shirt = '#' + t.primary, alt = '#' + t.secondary, me = null, who = hs(), name = who ? [h.fname, h.lname].join(' ').toUpperCase() : t.name;
+    try { me = S.face({map: S.stranger(name, who ? h.skin : null, who ? h.faceX : null, who ? h.faceY : null), pos: who && h.position || 'WR', state: who, shirt: shirt, helmet: shirt}); } catch (_) {}
     S.open({label: 'OT7 championship', scenes: [{hold: 900, sound: 'open', draw: function (q) {
       S.stadium(shirt, q); S.crowd(); S.fade(S.span(q, 100, 400), function () { S.word('OT7 CHAMPIONS', 240, S.H * 0.3, 32, NEON, 'center', 440); S.word(t.name, 240, S.H * 0.3 + 34, 18, '#fff', 'center', 400); }); S.fade(S.span(q, 700, 400), function () { S.word('RECORD ' + wl(K.record(s, s.me)), 240, S.H * 0.3 + 56, 9, '#d9dee6', 'center'); });
     }}, {hold: 1400, sound: 'win', enter: function () { S.confetti([shirt, alt, NEON, '#ffffff'], 120); }, draw: function (q) {

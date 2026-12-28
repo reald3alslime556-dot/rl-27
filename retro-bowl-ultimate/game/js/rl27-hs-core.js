@@ -241,7 +241,7 @@
   function peer(d, row, school, week, warm) {
     d.peers = d.peers || {};
     var q = d.peers[row.id];
-    if (!q) q = d.peers[row.id] = {i: start(row, school, d.seed), log: [], text: -1, pitch: -1, hang: -1};
+    if (!q) q = d.peers[row.id] = {i: clamp(start(row, school, d.seed) + num(d.ot7 && d.ot7[row.id], 0), 0, 100), log: [], text: -1, pitch: -1, hang: -1};
     if (warm) q.i = clamp(q.i + 15, 0, 100);
     return q;
   }

@@ -48,6 +48,7 @@
         S.hall('#1d3f8a', 1); S.badge(shield.img, W / 2, S.H - 100, 84 * S.pop(S.span(t, 100, 600))); S.crowd();
         S.fade(S.span(t, 350, 500), function () { S.word('DRAFT NIGHT', W / 2, S.H * 0.17, 30, '#ffe08a', 'center'); });
         S.fade(S.span(t, 900, 500), function () { S.word(green ? 'YOU ARE IN THE GREEN ROOM' : 'WATCHING FROM HOME WITH THE FAMILY', W / 2, S.H * 0.17 + 24, 9, '#fff', 'center'); S.word(round ? 'SCOUTS HAVE YOU IN ROUND ' + round : 'SCOUTS ARE NOT SURE YOU GET PICKED', W / 2, S.H * 0.17 + 38, 8, '#d5ddff', 'center'); });
+        var ot7 = (x.j.titles27 || []).filter(function (q) { return q.name === 'OT7 MVP' || q.kind === 'ot7'; }).pop(); if (ot7) S.fade(S.span(t, 1500, 500), function () { S.word(ot7.name === 'OT7 MVP' ? 'THE OT7 MVP. THEY HAVE KNOWN HIS NAME SINCE HIGH SCHOOL.' : 'AN OT7 CHAMPION IN HIGH SCHOOL', W / 2, S.H * 0.86, 8, '#c6ff00', 'center', 440); });
       }},
       {hold: 700, auto: wait + 1500, sound: 'card', draw: function (t) {
         room(t); var g = S.g, i = Math.min(tick.length - 1, Math.floor((t - 900) / STEP)), x0 = 214, top = Math.max(16, S.H * 0.09), over = t > wait;
