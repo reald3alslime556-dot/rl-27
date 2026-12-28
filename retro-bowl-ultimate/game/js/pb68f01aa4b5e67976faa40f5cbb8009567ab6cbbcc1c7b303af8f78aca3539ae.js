@@ -175,6 +175,7 @@
       detail=x.pro?'Follow the standings and your club.':'Follow the standings and season news.';
       primary=['VIEW LEAGUE','league'];
       links=x.pro?[['CONTRACT','Your pay, years left and new deals','contractInfo'],['PRO TEAM','Team screen and season decisions','pros']]:[];
+      if(root.RL27ProBowl?.live(x))links.unshift(['PRO BOWL',root.RL27ProBowl.line(x),()=>root.RL27ProBowl.open()]);
       if(root.RL27Rival?.live(x))links.push(['YOUR RIVAL',root.RL27Rival.line(x),'rival']);
     }else{
       title=role(x,p);
@@ -195,7 +196,7 @@
     if(section==='schedule')out+=nextGame(x,225,75,245);
     links.forEach(([label,description,id],i)=>{
       const step=links.length>4?32:39,y=(section==='schedule'?123:74)+i*step;
-      out+=H.rowLink(label,description,()=>H.open(id),225,y,245,step-1);
+      out+=H.rowLink(label,description,()=>typeof id==='function'?id():H.open(id),225,y,245,step-1);
     });
     return {title:'FOOTBALL',extra:out,destinations:true,unread:inbox.unread};
   });

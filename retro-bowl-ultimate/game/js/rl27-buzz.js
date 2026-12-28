@@ -10,12 +10,12 @@
 (function (root) {
   'use strict';
   var K = root.RL27BuzzCore, C = root.RBC27Career, rnd = Math.random; if (!K || !C || root.RL27Buzz) return;
-  var stars = null, loading = null, api = root.RL27Buzz = {ready: ready, crowd: crowd, intro: intro, game: game, extra: extra, get stars() { return stars; }};
+  var all = null, stars = null, loading = null, api = root.RL27Buzz = {ready: ready, everyone: function () { return ready().then(function () { return all || []; }); }, crowd: crowd, intro: intro, game: game, extra: extra, get stars() { return stars; }};
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function ready() { // the game's own NFL roster sheet
     if (stars) return Promise.resolve(stars);
     return loading || (loading = root.fetch('html5game/v2/nfl_rosters.csv').then(function (r) { if (!r.ok) throw Error('HTTP ' + r.status); return r.text(); }).then(function (t) {
-      stars = t.trim().split(/\r?\n/).slice(1).map(function (l) { var a = l.split(',').map(function (v) { return v.trim(); }), b = a.slice(5, 9).map(Number); return {name: a[1] + ' ' + a[2], pos: a[4], skin: Number(a[13]), uid: Number(a[14]), ovr: Math.min(99, Math.round(45 + (b[0] + b[1] + b[3]) / 0.55))}; }).filter(function (p) { return p.ovr >= 88; }); return stars;
+      stars = t.trim().split(/\r?\n/).slice(1).map(function (l) { var a = l.split(',').map(function (v) { return v.trim(); }), b = a.slice(5, 9).map(Number); return {name: a[1] + ' ' + a[2],  pos: a[4], skin: Number(a[13]), uid: Number(a[14]), ovr: Math.min(99, Math.round(45 + (b[0] + b[1] + b[3]) / 0.55))}; }); all = stars; stars = all.filter(function (p) { return p.ovr >= 88; }); return stars;
     }).catch(function (e) { loading = null; console.warn('[RL27] NFL guests', e); return []; }));
   }
   function crowd(h, s) { // fixed for each game, so looking twice shows the same people

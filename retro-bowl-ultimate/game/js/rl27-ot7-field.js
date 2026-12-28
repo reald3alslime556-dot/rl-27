@@ -64,7 +64,7 @@
   R.modifiers('commentary.before').add(ID, function (handled, ctx) {
     var c = ctx.cont; if (handled || !on(c) || num(c.gmlstate) !== 1) return handled;
     var stage = num(c.gmlcomm_stage), side = num(c.gmlpossession);
-    fixTry(c);
+    fixTry(c); unsim(); if (stage === 4) sims(c);
     if (stage === 1 || stage >= 25 && stage <= 29) {
       if (c.gmlcollege_overtime) return handled;
       if (root.gml_Script_s_is_quarter_over(c, ctx.other)) { root.gml_Script_s_update_commentary(c, ctx.other); return true; }
@@ -73,7 +73,7 @@
     }
     if ((stage === 2 || stage === 3) && game.fresh) place(c);
     if (stage >= 5 && stage <= 7) { // a punt or a field goal anywhere else
-      if (Math.random() < 0.35) { c.gmlcomm_gain = 50 - num(c.gmlscrimmage); c.gmlcomm_stage = 9; return handled; }
+      if (Math.random() < 0.35 + (side === num(c.gmlhuman_team) ? 0 : 0.12 * lift())) { c.gmlcomm_gain = 50 - num(c.gmlscrimmage); c.gmlcomm_stage = 9; return handled; }
       root.gml_Script_s_change_possession(c, ctx.other);
       if (c.gmlcollege_overtime) return handled;
       say(c, 'Turnover on downs.', 2); return true;
@@ -144,11 +144,11 @@
   // ---- While the ball is live -----------------------------------------------------------
   function holder(c, b) { try { return b.gmlholder && b.gmlholder !== -4 ? root.yyInst(c, c, b.gmlholder) : null; } catch (_) { return null; } }
   R.modifiers('match.step').add(ID, function () {
-    var c = R.controller(); if (!on(c)) { chip(null); return; }
+    var c = R.controller(); if (!on(c)) { chip(null); return; } unsim();
     fixTry(c);
     var b = D.ball && D.ball(); if (num(c.gmlstate) !== 2 || !b) { chip(null); return; }
     var st = num(b.gmlstate), h = holder(c, b), dir = num(c.gmldrivedir, 1) === -1 ? -1 : 1, line = num(c.gmlx_scrim);
-    if (st === 3) game.thrown = true;
+    if (st === 3) game.thrown = true; if (st === 2 || st === 3) shadow(c);
     if (st === 0) { chip(LIMIT); return; }
     var qb = h && h.gmloffense && num(h.gmlposition) === 1;
     if (game.thrown || !qb || game.down) { chip(null); return; }
@@ -158,6 +158,35 @@
     game.steps++; chip(LIMIT - game.steps);
     if (game.steps >= LIMIT) { game.down = true; game.sacks++; chip(null); b.x = line - dir * 2; root.gml_Script_s_set_ball_down(b, b); }
   });
+  // ---- How hard it is ------------------------------------------------------------------------
+  // Everybody out there is an elite player with no pads and no rush to worry about, so the other
+  // side plays above your Difficulty setting, more as the season goes on. Your own team is untouched.
+  var LIFT = {regular: 1, conf: 1.2, group: 1.3, semi: 1.45, final: 1.6, pro: 1.2};
+  function lift() { return game ? api.lift == null ? LIFT[game.stage] || 0.8 : api.lift : 0; }
+  function theirs(p, c) { c = c || R.controller(); return !!(p && c && (num(c.gmlpossession) === num(c.gmlhuman_team)) !== !!p.gmloffense); }
+  api.LIFT = LIFT; api.ours = 0; api.theirs = 1.6; // off-field drives, measured: see sims()
+  var Real = root.RBC27Realism, plain = Real && Real.level, hard = D.difficultyLevel;
+  if (plain) Real.level = function (c) { var v = plain.apply(this, arguments); return v == null || !on(c) ? v : Math.min(4, v + lift()); };
+  if (typeof hard === 'function') D.difficultyLevel = function (c) { var v = hard.apply(this, arguments); return on(c) && Real && plain && plain(c) == null ? Math.min(4, num(v, 2) + Math.round(lift())) : v; };
+  R.modifiers('ratings.matchSetup').add(ID, function (v, ctx) { var p = ctx && ctx.player; if (on(ctx && ctx.cont) && p && !p.gmloffense && theirs(p, ctx.cont) && Number.isFinite(Number(p.gmlmy_accel))) p.gmlmy_accel = Number(p.gmlmy_accel) * (1 + 0.07 * lift()); return v; });
+  R.modifiers('catch.reach').add(ID, function (v, ctx) { var p = ctx && ctx.player; return on() && p && !p.gmloffense && theirs(p) ? Number(v) * (1 + 0.22 * lift()) : v; });
+  // Coverage: their closest men lean toward where the receiver is going. A push of a few inches a step, so it still looks like running.
+  function shadow(c) {
+    var k = (api.pull == null ? 0.045 : api.pull) * lift(); if (!(k > 0) || num(c.gmlpossession) !== num(c.gmlhuman_team)) return; var taken = {}, men = [];
+    each(0x6d, function (d) { if (!d.gmloffense && !d.gmldead) men.push(d); });
+    each(0x6c, function (o) {
+      if (!o.gmloffense || o.gmldead || num(o.gmlinum) < 8) return; var x = num(o.x) + num(o.hspeed) * 14, y = num(o.y) + num(o.vspeed) * 14, best = null, far = 150;
+      men.forEach(function (d) { var q = Math.hypot(d.x - x, d.y - y); if (!taken[d.id] && q < far) { far = q; best = d; } }); if (!best || far < 12) return;
+      taken[best.id] = 1; best.hspeed = num(best.hspeed) + (x - best.x) / far * k; best.vspeed = num(best.vspeed) + (y - best.y) / far * k;
+    });
+  }
+  // Off-field drives. Untouched, the other side scored on 1 in 4; yours, in a defender's career, already does on 2 in 3.
+  var held = null;
+  function sims(c) {
+    var side = num(c.gmlpossession), mine = side === num(c.gmlhuman_team), a = c.gmlteam_offense; if (!a || held) return; held = {c: c, side: side, v: a[side]};
+    a[side] = num(a[side]) + (mine ? api.ours : api.theirs * lift());
+  }
+  function unsim() { if (held) { held.c.gmlteam_offense[held.side] = held.v; held = null; } }
   R.modifiers('tackle.strength').add(ID, function (v) { return on() ? Number(v) * 12 : v; });
 
   // Four small lights at the top of the screen: the passer's four seconds.

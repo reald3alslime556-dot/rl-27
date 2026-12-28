@@ -11,7 +11,7 @@
   var R = root.RBC27, D = root.RBDefense, ID = 'rl27Ot7Pit'; if (!R || !D || root.RL27OT7Pit) return;
   var BACK = 2500, MID = 300, HALF = 74, WIDE = 76, NEAR = 10, AIR = 34, SPOTS = [0, -40, 40], COL = ['#c6ff00', '#20242c', '#9ba3ad', '#f4f6f8', '#88b800'], cubes = [], men = [], done = false, art = null, tick = 0;
   var api = root.RL27OT7Pit = {enabled: true, on: on, get men() { return men; }, get cubes() { return cubes.length; }};
-  function on() { return !!(api.enabled && root.RL27OT7 && root.RL27OT7.live); }
+  function on() { return !!(api.enabled && root.RL27OT7 && root.RL27OT7.live && !root.RL27OT7.probowl); }
   function num(v) { v = Number(v); return Number.isFinite(v) ? v : 0; }
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   // ---- The art, two field pixels to one art pixel ---------------------------------

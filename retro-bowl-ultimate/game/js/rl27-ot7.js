@@ -21,15 +21,17 @@
   var LINE = {OL: 1, DL: 1, K: 1, P: 1};
   var api = root.RL27OT7 = {enabled: true, play: play, load: load, save: save, start: start, allowed: allowed, career: career, team: team, onReturn: null,
     // Both end zones and midfield carry the league's name, whoever plays.
-    fieldArt: function () { return run && !run.over ? {uid: 'ot7', name: 'OT7', mascot: 'OT7', primary: '#0B0C0F', secondary: '#C6FF00', crest: mark} : null; },
-    get live() { return !!run && !run.over; }, get coaching() { return !!run && !run.h; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
+    fieldArt: function () { return run && !run.over && run.art ? run.art : run && !run.over ? {uid: 'ot7', name: 'OT7', mascot: 'OT7', primary: '#0B0C0F', secondary: '#C6FF00', crest: mark} : null; },
+    get live() { return !!run && !run.over; }, get probowl() { return !!run && run.stage === 'pro'; }, get coaching() { return !!run && !run.h && !run.guest; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
   // The league mark for midfield, twice its size so every pixel stays square.
   var mark = null, art = new root.Image(); art.onload = function () { mark = root.document.createElement('canvas'); mark.width = mark.height = 104; var g = mark.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, 104, 104); }; art.src = 'html5game/ot7/logo.png';
   // The clubs' own marks, no backdrop: html5game/ot7/team<id>.png, 54x54 with a thin edge where the mark would vanish on a dark page or its own color.
   var marks = {};
   api.mark = function (id) { return 'html5game/ot7/team' + id + '.png'; };
   api.logo = function (uid) { return marks[Number(uid) - K.TEAMS[0].uid] || null; };
-  K.TEAMS.forEach(function (t) { var im = new root.Image(); im.onload = function () { var c = root.document.createElement('canvas'), g; c.width = c.height = 108; g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 108, 108); marks[t.id] = c; }; im.src = api.mark(t.id); });
+  [['afc', 100], ['nfc', 101]].forEach(function (c) { paint(c[1], 'html5game/ot7/' + c[0] + '.png'); }); // the Pro Bowl teams
+  function paint(id, src) { var im = new root.Image(); im.onload = function () { var c = root.document.createElement('canvas'), g; c.width = c.height = 108; g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 108, 108); marks[id] = c; }; im.src = src; }
+  K.TEAMS.forEach(function (t) { paint(t.id, api.mark(t.id)); });
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function room() { try { return root.room_get_name(root.g_pBuiltIn.get_current_room()); } catch (_) { return ''; } }
 
@@ -69,7 +71,7 @@
     var l = c.gmlteam_roster && c.gmlteam_roster[run.home ? 1 : 0], i, p; if (l == null || !root.ds_exists(l, 2)) return null;
     for (i = 0; i < root.ds_list_size(l); i++) { p = root.ds_list_find_value(l, i); if (C.exists(p) && C.get(p, 'rb_career_hs') === 1) return p; } return null;
   }
-  function numbers(c) { var p = run.h && mark27(c), o = {}, k; if (!p) return null; for (k = root.ds_map_find_first(p); k != null; k = root.ds_map_find_next(p, k)) if (/^stat_/.test(String(k)) && typeof C.get(p, k) === 'number') o[k] = C.get(p, k); return o; }
+  function numbers(c) { var p = (run.h || run.guest) && mark27(c), o = {}, k; if (!p) return null; for (k = root.ds_map_find_first(p); k != null; k = root.ds_map_find_next(p, k)) if (/^stat_/.test(String(k)) && typeof C.get(p, k) === 'number') o[k] = C.get(p, k); return o; }
   function now27(c) { var s = run.home ? 1 : 0; return {score: [num(c.gmlteam_score[s]), num(c.gmlteam_score[1 - s])], pos: num(c.gmlpossession) === s ? 0 : 1, down: num(c.gmldown), spot: num(c.gmlscrimmage), yards: num(c.gmlyards), q: num(c.gmlquarter), sec: num(c.gmlminutes) * 60 + num(c.gmlseconds), kick: num(c.gmlkickoffteam)}; }
   R.modifiers('match.step').add('rl27Ot7Mid', function (v, c) {
     try {
@@ -94,26 +96,30 @@
   function play(o) { // {us, them, home, stage, h, key, done}
     var m = C.master(), g = root.global;
     if (!api.enabled || run || !m || R.online() || g.rbCollegeExhibition || C.onlineBusy && C.onlineBusy() || !root.RBC27HighSchools.enabled) return false;
-    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
-    var pair = o.home ? [team(o.them), team(o.us)] : [team(o.us), team(o.them)];
+    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, guest: o.guest || null, hub: !!o.hub, dress: o.dress || null, art: o.art || null, was: g.rbCareerHS, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
+    var side = function (id) { return o.teams ? o.teams[id] : team(id); }, pair = o.home ? [side(o.them), side(o.us)] : [side(o.us), side(o.them)];
     try {
       if (run.h) { // your player, on a copy of the career's record
         var real = run.h, copy = Object.assign({}, real, {ot7: {real: real}, school: pair[o.home ? 1 : 0], schedule: [Object.assign({homeGame: !!o.home}, team(o.them))], week: 1, stage: 'game', over: false, kicked: true, matchLength: m.gmlop_matchlength});
         g.rbCareerHS = copy; run.copy = copy;
       }
+      if (run.guest) { // an NFL player borrowed for one game (the Pro Bowl)
+        run.copy = g.rbCareerHS = Object.assign({}, run.guest, {ot7: {}, school: pair[o.home ? 1 : 0], schedule: [Object.assign({homeGame: !!o.home}, side(o.them))], week: 1, stage: 'game', over: false, kicked: true, matchLength: m.gmlop_matchlength});
+      }
+      if (run.hub && root.RBC27Journey) root.RBC27Journey.close();
       if (run.h) { root.RBC27CareerRecruit.close(); if (root.RBC27Journey) root.RBC27Journey.close(); } // or they sit on top of the match
       root.rb_college_exh_begin(m, m);
       if (!g.rbCollegeExhibition || !g.gmlexh_fix) throw Error('no scratch match');
       m.gmlplayerteamindex = o.home ? 1 : 0;
       if (!root.RBC27HighSchools.startCareerMatch(pair)) throw Error('teams');
-      F.begin({us: o.us, them: o.them, side: o.home ? 1 : 0});
+      F.begin({stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0});
       if (root.RBC27Home) root.RBC27Home.close(); if (run.pro) root.RBC27Journey.close();
       return true;
     } catch (e) { console.warn('[RL27] OT7 start', e); leave(null); return false; }
   }
   // Squad and rival names go on once both rosters are built.
   var rosters = root.rb_college_exh_rosters;
-  if (typeof rosters === 'function') root.rb_college_exh_rosters = function () { var out = rosters.apply(this, arguments); try { if (run && run.h && root.RL27OT7Life) root.RL27OT7Life.dress(run); } catch (e) { console.warn('[RL27] OT7 names', e); } return out; };
+  if (typeof rosters === 'function') root.rb_college_exh_rosters = function () { var out = rosters.apply(this, arguments); try { if (run && run.dress) run.dress(run.home ? root.global.gmlexh_roster_p1 : root.global.gmlexh_roster_p0, run.home ? root.global.gmlexh_roster_p0 : root.global.gmlexh_roster_p1); else if (run && run.h && root.RL27OT7Life) root.RL27OT7Life.dress(run); } catch (e) { console.warn('[RL27] OT7 names', e); } return out; };
   function list(asset) { try { return root.GetWithArray(root.YYASSET_REF(asset)) || []; } catch (_) { return []; } }
   function kickoff() {
     var m = C.master(); run.kicked = true; m.gmlplayerteamindex = run.home ? 1 : 0;
@@ -128,13 +134,13 @@
   // The career code files every scratch match as the week's high school game,
   // or reopens the season when you quit one. Not this one.
   var board = root.RBC27CareerRecruit;
-  if (board) ['played', 'reopen'].forEach(function (k) { var native = board[k]; if (typeof native === 'function') board[k] = function () { if (run && run.h) return; return native.apply(this, arguments); }; });
+  if (board) ['played', 'reopen'].forEach(function (k) { var native = board[k]; if (typeof native === 'function') board[k] = function () { if (run && (run.h || run.guest)) return; return native.apply(this, arguments); }; });
   function leave(score) {
     var x = run, m = C.master(), g = root.global; if (!x) return; run = null; F.end();
-    if (x.h) g.rbCareerHS = x.h;
+    if (x.h) g.rbCareerHS = x.h; else if (x.guest) g.rbCareerHS = x.was == null ? null : x.was;
     try { if (g.rbCollegeExhibition) root.rb_college_exh_exit(m, m); } catch (e) { console.warn('[RL27] OT7 exit', e); }
     if (x.h) { x.h.stage = 'senior'; if (board) board.reopen(); }
-    if (x.pro) { var hub = (root.JSON_game.GMRooms || []).findIndex(function (r) { return r && r.pName === 'rm_home'; }); if (hub >= 0) root.room_goto(root.YYASSET_REF(0x03000000 + hub)); }
+    if (x.pro || x.hub) { var hub = (root.JSON_game.GMRooms || []).findIndex(function (r) { return r && r.pName === 'rm_home'; }); if (hub >= 0) root.room_goto(root.YYASSET_REF(0x03000000 + hub)); }
     if (score && score[0] !== score[1]) keep(x.key, null);
     if (x.done) x.done(score && score[0] !== score[1] ? score : null, x.copy && x.copy.stats || null);
   }
