@@ -4,14 +4,17 @@
   'use strict';
   var B=root?.RBC27CareerBuilder, G=root?.RBC27CareerGear, H=root?.RBC27Journey;
   var C=root?.RBC27Career, R=root?.RBC27, UI=root?.RBC27UI;
+  // Drawn hairstyles (rl27-hair-core.js): cut 9 and up.
+  var K=root?.RL27HairCore||(typeof require==='function'?require('./rl27-hair-core.js'):null);
   var outfits=['HOME','AWAY','RIVALRY','COLD WEATHER','BOWL','SPECIAL'];
   var appearances=[
     ['skin','SKIN',['DARK','MEDIUM','LIGHT']],
     ['face','HEAD',8],['set','STYLE',['CLASSIC','COLLEGE','ALTERNATE']],
-    ['cut','HAIRSTYLE',9],['eyes','EYES + BROWS',9],['beard','JAW + MOUTH',9],
-    ['hair','HAIR COLOR',['NATURAL','DARK','BROWN','COPPER']],
+    ['cut','HAIRSTYLE',K.COUNT],['eyes','EYES + BROWS',9],['beard','JAW + MOUTH',9],
+    ['hair','HAIR COLOR',K.COLORS],
     ['eyeBlack','EYE BLACK',['OFF','ON']],
-    ['guard','MOUTHGUARD',['OFF','WHITE','GOLD','RED']]
+    ['guard','MOUTHGUARD',['OFF','WHITE','GOLD','RED']],
+    ['tips','DYED TIPS',K.TIPS],['headband','HEADBAND',K.BANDS]
   ];
   var gloveColors=['NONE','WHITE','BLACK','GOLD','RED'];
   var extras=[
@@ -60,7 +63,7 @@
   // line (13). In every other row the lips may start at that same pixel.
   function strips(a,fn){
     var jaw=faceName(a)==='spr_light_003_co_s'?14:13;
-    if(a.cut)fn(a.cut-1,7,0,19,8);
+    if(a.cut&&a.cut<K.FIRST)fn(a.cut-1,7,0,19,8);
     if(a.eyes||a.brows)fn((a.eyes||a.brows)-1,12,8,9,jaw-8);
     if(a.beard)fn(a.beard-1,12,jaw,9,19-jaw);
   }
@@ -274,6 +277,31 @@
     var s=x.s||{},source=s.journey?.build, a=source?.look;
     return {...s,journey:{build:{...source,look:a&&{...a}}}};
   }
+  // The plain body of a face sheet: at each pixel, what most of its eight
+  // players show. Long hair and beards over the shoulders drop out.
+  var bodies={},tones={};
+  function body(sp,key,w,h,redraw){
+    if(bodies[key])return bodies[key];
+    var all=[],i,j,k,out=new Uint8ClampedArray(w*h*4);
+    for(i=0;i<8;i++){
+      var e=frame(sp,i),t=document.createElement('canvas');
+      t.width=w;t.height=h;
+      var q=t.getContext('2d',{willReadFrequently:true});
+      if(!e||!q)return null;
+      drawFrame(q,e,i?function(){}:redraw);all.push(q.getImageData(0,0,w,h).data);
+    }
+    if(!all[0].some(function(v){return v;}))return null;
+    for(j=18*w*4;j<out.length;j+=4){
+      var seen={},best=null;
+      for(i=0;i<8;i++){
+        k=all[i][j+3]?all[i][j]+','+all[i][j+1]+','+all[i][j+2]:'';
+        seen[k]=(seen[k]||0)+1;if(best==null||seen[k]>seen[best])best=k;
+      }
+      if(best){best.split(',').forEach(function(v,n){out[j+n]=v;});out[j+3]=255;}
+    }
+    return bodies[key]=out;
+  }
+  function toneKey(a){return faceName(a)+':'+a.face+':'+(a.hair||0);}
   function render(x,pose,canvas){
     if(!canvas?.isConnected)return;
     var closeup=pose==='head';
@@ -307,6 +335,11 @@
       '0,255,0':rgb('socks',colors.socks1),'0,128,0':calf,'0,127,0':calf,
       '0,0,255':skin,'255,255,0':rgb('cleats',[35,35,40])};
     var image=c.getImageData(0,0,source.width,source.height),pixels=image.data;
+    var drawn=!pose&&a.cut>=K.FIRST;
+    if(drawn){
+      var dressed={color:a.hair,tips:a.tips,band:a.headband,team:trim};
+      if(K.put(pixels,source.width,a.cut,dressed,body(sp,faceName(a),source.width,source.height,redraw)))tones[toneKey(a)]=dressed.tone;
+    }
     var eyeLine=0;
     var gear=pose&&gearRegions(pixels,source.width,source.height);
     // Use existing eye highlights and lip colours as anchors. Never stamp a
@@ -317,7 +350,7 @@
         if(pose==='spr_player_edit_co'&&a.socks&&r===0&&g===128&&bl===0)return palette[a.socks];
         return kit[[r,g,bl].join(',')];
       }
-      if(v<8&&a.hair&&r<90&&g<90&&bl<90)return [null,[31,28,28],[87,54,38],[139,68,32]][a.hair];
+      if(!drawn&&v<8&&a.hair&&r<90&&g<90&&bl<90)return K.rgb[a.hair][1];
       if(v>=9&&v<=13&&Math.abs(u-16)>=2&&Math.abs(u-16)<=3&&r===g&&r===bl&&r>230)eyeLine=v;
       if(a.eyeBlack&&eyeLine&&v===eyeLine+1&&Math.abs(u-16)===2)return palette[2];
       if(a.guard&&v>=13&&v<18&&Math.abs(u-16)<=2&&r>135&&bl>90&&bl>g+10)return palette[[0,1,3,4][a.guard]];
@@ -423,10 +456,10 @@
       function change(d){
         a[k]=values[cycle(values.indexOf(pick)+d,n)];
         if(k==='skin')a.row=0;
-        if(k==='face'||k==='set'||k==='row'||k==='skin')a.eyes=a.cut=a.beard=0;
+        if(k==='face'||k==='set'||k==='row'||k==='skin'){a.eyes=a.beard=0;if(!(a.cut>=K.FIRST))a.cut=0;}
       }
       var index=values.indexOf(pick);
-      var value=typeof opts==='number'?(k==='face'||k==='row'?(index+1)+' / '+n:index||'BASE'):opts[pick];
+      var value=k==='cut'&&pick>=K.FIRST?K.STYLES[pick-K.FIRST].name:typeof opts==='number'?(k==='face'||k==='row'?(index+1)+' / '+n:index||'BASE'):opts[pick];
       var y=66+i*34;
       out+=ui.box(180,y,290,31)+ui.text(row[1],188,y,115,31,8,dim)+
         H.button('-',305,y,32,31,n>1?function(){change(-1);}:null)+
@@ -434,8 +467,24 @@
         H.button('+',438,y,32,31,n>1?function(){change(1);}:null);
     });
     var tip=draft.tab===0?'Gloves also appear on the field.':'Card only. Buy field gear in the store.';
-    if(title==='APPEARANCE')tip=['Changing heads resets facial features.','Eyes and brows move as a pair.','Tints visible eyes and lips only.'][draft.tab];
-    out+=ui.text(tip,181,204,289,26,8,dim);
+    var hair=title==='APPEARANCE'&&draft.tab===1;
+    if(title==='APPEARANCE')tip=['Changing heads resets facial features.',a.cut>=K.FIRST?'A helmet covers it in games.':'Tips need a named style.','Eyes and brows move as a pair.','Tints visible eyes and lips only.'][draft.tab];
+    if(!(hair&&draft.all))out+=ui.text(tip,181,204,hair?160:289,26,8,dim)+(hair?H.button('ALL STYLES',345,202,125,30,function(){draft.all=1;}):'');
+    // Every cut on your own head, fourteen to a page.
+    if(hair&&draft.all){
+      var cuts=K.STYLES.map(function(_,i){return K.FIRST+i;}).concat([0,1,2,3,4,5,6,7,8].filter(function(i){return i!==a.face+1;}));
+      var last=Math.ceil(cuts.length/14)-1,at=Math.min(last,draft.all-1),named=function(i){return i>=K.FIRST?K.STYLES[i-K.FIRST].name:i?'CUT '+i:'BASE';};
+      out='';
+      cuts.slice(at*14,at*14+14).forEach(function(cut,i){
+        var l=10+66*(i%7),t=34+101*Math.floor(i/7),now=(a.cut||0)===cut;
+        var s=copy({s:draft.s});s.journey.build.look.cut=cut;
+        out+=ui.box(l,t,64,98,now?'#514370':'#281e3c')+portrait({...x,s:s},l+2,t+2,60,'head')+
+          H.button(named(cut),l+2,t+66,60,30,function(){a.cut=cut;draft.all=0;},now?'j-selected':'j-tab');
+      });
+      return {title:'HAIRSTYLES',extra:out,footer:H.button('<',166,237,40,29,function(){draft.all=(at+last)%(last+1)+1;},'j-tab')+
+        ui.text((at+1)+' / '+(last+1),208,237,54,29,8,gold,'center')+H.button('>',264,237,40,29,function(){draft.all=(at+1)%(last+1)+1;},'j-tab')+
+        H.button('BACK',337,237,133,29,function(){draft.all=0;},'j-primary')};
+    }
     function confirm(){
       B.build(x.s).look={...a};
       defaults(x.s,x.p);
@@ -445,11 +494,18 @@
     return {title:title,extra:out,footer:H.button('CANCEL',225,237,107,29,H.back,'j-flat')+
       H.button('CONFIRM',337,237,133,29,confirm,'j-primary')};
   }
-  H.page('appearance',function(x){
+  function looks(x){
     var a=defaults(H.frame().draft?.s||copy(x),x.p);
     var rows=[9,1,3][a.skin];
-    return editor(x,'APPEARANCE',['HEAD','FEATURES','DETAILS'],[
-      [appearances[0],appearances[2],['row','FACE SET',rows],appearances[1]],appearances.slice(3,7),appearances.slice(7)]);
+    return editor(x,'APPEARANCE',['HEAD','HAIR','FACE','DETAILS'],[
+      [appearances[0],appearances[2],['row','FACE SET',rows],appearances[1]],
+      [appearances[3],appearances[6],appearances[9],appearances[10]],appearances.slice(4,6),appearances.slice(7,9)]);
+  }
+  H.page('appearance',looks);
+  H.page('barber',function(x){ // the same editor, open on HAIR
+    var entry=H.frame();
+    if(!entry.draft)entry.draft={s:copy(x),tab:1};
+    return looks(x);
   });
   H.page('accessories',function(x){
     return editor(x,'ACCESSORIES',['ARMS','JERSEY','LEGS','LAYERS'],
@@ -535,6 +591,7 @@
   // Overlay just the chosen facial strips, leaving the portrait atlas intact.
   R.hook('s_draw_player_image','career/look',function(native){
     return function(inst,other,x,y,map,scale){
+      if(root.RL27Hair?.card?.(native,this,arguments))return;
       var result=native.apply(this,arguments);
       if(!C.fullAllowed()||!C.exists(map)||C.get(map,'rb_career')==null)return result;
       var s=C.state(),a=s?.journey?.build?.look;
@@ -546,5 +603,6 @@
       return result;
     };
   });
-  root.RBC27CareerLook={defaults:defaults,profile:profile,spriteRegions:spriteRegions,render:render,portrait:portrait};
+  root.RBC27CareerLook={defaults:defaults,profile:profile,spriteRegions:spriteRegions,render:render,portrait:portrait,
+    faceName:faceName,tone:function(a){return tones[toneKey(a)]||null;}};
 })(typeof window!=='undefined'?window:null);
