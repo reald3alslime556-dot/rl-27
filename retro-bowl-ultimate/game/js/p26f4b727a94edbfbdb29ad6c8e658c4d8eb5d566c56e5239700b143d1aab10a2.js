@@ -157,14 +157,14 @@
           ["JUMP", "SPACE or J while the ball is in the air."],
           ["HIT STICK", "E near the ball carrier. A big hit can force a fumble; a miss leaves you on the ground."],
           ["DIVE", "Double click: dive at the ball carrier. A miss leaves you on the ground."],
-          ["MOVES", "Blocked: Q swim, R spin. Behind the runner: F strips the ball."],
+          ["MOVES", "Blocked: Q swim, R spin, B bull rush. Behind the runner: F strips the ball."],
           ["SWITCH", "Click SWITCH (bottom left) for the defender closest to the ball."],
         ];
         return [
           ["RUN", "Drag anywhere. He runs the way you drag."],
           ["HIT STICK", "Double tap near the ball carrier. A big hit can force a fumble; a miss leaves you on the ground. (Online it is a dive.)"],
           ["JUMP", "Double tap while the ball is in the air."],
-          ["MOVES", "Blocked: swipe sideways to swim, up or down to spin. Behind the runner: swipe any way to strip the ball."],
+          ["MOVES", "Blocked: tap SWIM, SPIN or BULL on the right. Behind the runner: swipe any way to strip the ball."],
           ["SWITCH", "Tap SWITCH (bottom left) for the next closest defender."],
         ];
       },
