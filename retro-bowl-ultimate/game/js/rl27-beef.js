@@ -33,7 +33,7 @@
     if (!o.kind && !o.rival) return null; if (!o.kind) o.name = 'PERSONAL'; o.base = K.base(o.kind, !!o.rival, r && r.heat); o.big = o.kind !== 'division' || !!o.rival; o.last = s ? String(s.lname || '') : ''; if (s && !o.last) try { o.last = String(C.get(C.player(R.master()), 'lname') || ''); } catch (_) {} return o;
   }
   function school(h) { // the high school game about to be played
-    h = h || hs(); if (!h || !h.schedule) return null; var st = root.RBC27CareerRecruit && root.RBC27CareerRecruit.state && root.RBC27CareerRecruit.state(), at = h.stage === 'game' || !st ? (h.week || 1) - 1 : num(st.week), r = foeOf(h.journey && h.journey.rival27), g = h.schedule[at];
+    h = h || hs(); if (!h || !h.schedule || h.ot7) return null; var st = root.RBC27CareerRecruit && root.RBC27CareerRecruit.state && root.RBC27CareerRecruit.state(), at = h.stage === 'game' || !st ? (h.week || 1) - 1 : num(st.week), r = foeOf(h.journey && h.journey.rival27), g = h.schedule[at];
     if (!g || g.playoff || K.schoolGame(h.schedule, r && r.from) !== at) return null; return fill({key: 'h' + (h.season || 1) + '.' + at, kind: 'school', name: 'RIVALRY WEEK', us: h.school && h.school.name || 'us', them: g.name, level: 'hs'}, h, r, r && r.from && String(r.from).toLowerCase() === String(g.name).toLowerCase());
   }
   function now() {

@@ -10,6 +10,9 @@
  * TO ADD A DANCE: add an entry to DANCES. pose(t) gets 0..1 through one loop
  * and returns joints in pixels; (0,0) is the ground under him, up is negative.
  *
+ * SACKS dances (rl27-rush.js says who got him) work the same way: your sack
+ * brings up the buttons, teammates and opponents pick their own.
+ *
  * Layers obj_player's draw event. Load after helmet-overlay. Offline only.
  * Choose one with RL27Celebrations.choose('griddy'); '' means surprise me.
  */
@@ -102,6 +105,24 @@
         l: [mix(3.5, 4.5, k), mix(-5, -3.4, k), 8, -1], lb: [mix(4, 5, k), mix(-5.4, -3.8, k), 8.6, -1.4]};
     }}
   };
+  var SACKS = {
+    flex: {name: 'FLEX', ms: 1100, frames: 18, pose: function (t) { // down, then both arms up and curled
+      var k = ease(Math.sin(t * Math.PI) * 1.5), j = wave(t, 4) * 0.4 * k; return stand({h: [1, -14 + (1 - k) * 0.6], a: [mix(-3, -6, k), mix(-9, -12, k), mix(-3, -4.5, k), mix(-6, -16 + j, k)], ab: [mix(3, 6.5, k), mix(-9, -12, k), mix(4, 5, k), mix(-6, -16 + j, k)], l: [-3, -4, -4, -1], lb: [3, -4, 4, -1]}); }},
+    eat: {name: 'EAT UP', ms: 900, frames: 18, pose: function (t) { // a bowl in one hand, the spoon going round
+      var k = (1 + wave(t)) / 2; return stand({h: [1.5, -13.6 - k * 0.5], ab: [4, -9, 6, -9.5], a: [mix(0, 1, k), mix(-9, -11, k), mix(5.5, 3, k), mix(-10, -14, k)], l: [-2.4, -4, -3, -1], lb: [2.4, -4, 3, -1]}); }},
+    sleep: {name: 'NIGHT NIGHT', ms: 1500, frames: 24, pose: function (t) { // hands together under a tilted head
+      var k = wave(t) * 0.7; return stand({h: [-1.6 + k * 0.4, -13.4], s: [0, -11], a: [-4, -10, -4, -12.8], ab: [2, -10.4, -3, -12], x: k, l: [-1.8, -4, -2, -1], lb: [1.8, -4, 2.2, -1]}); }},
+    archer: {name: 'ARCHER', ms: 1600, frames: 26, pose: function (t) { // draw it back, hold, let go
+      var d = ease(t / 0.45) * (1 - ease((t - 0.66) / 0.05)), r = ease((t - 0.66) / 0.05) * (1 - ease((t - 0.8) / 0.2)); return stand({h: [1.4, -14], s: [-d * 0.8, -11], ab: [5, -12.4, 9.5, -13.4], a: [mix(3, -4.5, d), mix(-11.6, -12, d), mix(8, 0.5, d) + r * 2, mix(-13, -12.8, d) - r * 2], l: [-3.4, -4, -4.6, -1], lb: [3, -4, 4.4, -1]}); }},
+    kong: {name: 'BEAT THE CHEST', ms: 520, frames: 12, pose: function (t) { // one fist, then the other
+      var a = Math.max(0, wave(t)), b = Math.max(0, -wave(t)); return stand({h: [1, -14.4], a: [-5, -9.6 - a, mix(-5.5, 0, a), mix(-12.5, -10, a)], ab: [5.5, -9.6 - b, mix(6, 1.4, b), mix(-12.5, -10, b)], l: [-3.2, -4, -4, -1], lb: [3.2, -4, 4, -1]}); }},
+    sword: {name: 'PUT IT AWAY', ms: 1700, frames: 28, pose: function (t) { // one slash, then back in the sheath
+      var up = ease(t / 0.2) * (1 - ease((t - 0.3) / 0.12)), cut = ease((t - 0.3) / 0.12) * (1 - ease((t - 0.5) / 0.15)), home = ease((t - 0.6) / 0.15) * (1 - ease((t - 0.92) / 0.08)); return stand({h: [1.4, -14], a: [-3 - home, -9, mix(-3, -2.6, home), mix(-6, -7, home)], ab: [mix(mix(mix(3, 5, up), 7, cut), 0, home), mix(mix(mix(-9, -13, up), -9.6, cut), -8.6, home), mix(mix(mix(4, 3, up), 11.5, cut), -3.4, home), mix(mix(mix(-6, -18, up), -7, cut), -6.4, home)], l: [-2.6 - cut, -4, -3.4 - cut, -1], lb: [2.6 + cut, -4, 3.6 + cut, -1]}); }},
+    salute: {name: 'SALUTE', ms: 1400, frames: 20, pose: function (t) { // heels together, hand up, hand down
+      var k = ease(t / 0.18) * (1 - ease((t - 0.74) / 0.16)); return stand({h: [1, -14.2], a: [-2.4, -9, -2.4, -6], ab: [mix(3, 6, k), mix(-9, -11.4, k), mix(3.4, 3, k), mix(-6, -14.8, k)], l: [-0.9, -4, -1, -1], lb: [0.9, -4, 1.2, -1]}); }},
+    stomp: {name: 'BIG STOMP', ms: 1000, frames: 20, pose: function (t) { // like a wrestler, one leg then the other
+      var a = Math.max(0, wave(t)), b = Math.max(0, -wave(t)); return stand({x: (a - b) * 1.6, h: [1 + (a - b), -12.6], s: [(a - b) * 0.6, -9.8], p: [0, -6], a: [-5, -8, -4.4, -4.8], ab: [5, -8, 4.8, -4.8], l: [-4 - a * 1.6, -3.6 - a * 2.4, -4.4 - a * 3, -1 - a * 4], lb: [4 + b * 1.6, -3.6 - b * 2.4, 4.6 + b * 3, -1 - b * 4]}); }}
+  };
   var CHEER = {name: '', ms: 620, frames: 14, pose: function (t) {
     var k = Math.abs(wave(t, 0.5)), w = wave(t);
     return stand({y: -k * 4, h: [1, -14], a: [-4, -12.5, -5 + w * 0.8, -16.5], ab: [5, -12.5, 6 + w * 0.8, -16.5], l: [-1.7, -4, -2, -1 - k * 0.6], lb: [1.7, -4, 2.2, -1 - k * 0.6]});
@@ -154,9 +175,10 @@
   // ---- In the game --------------------------------------------------------------------
   var names = Object.keys(DANCES), recent = [], show = null, choice = '';
   try { choice = root.localStorage.getItem(PICK) || ''; } catch (_) {}
-  var api = root.RL27Celebrations = {enabled: true, DANCES: DANCES, CHEER: CHEER, SIZE: SIZE, draw: draw, strip: strip, names: names, last: '',
+  var sackNames = Object.keys(SACKS), sackPick = '', api = root.RL27Celebrations = {enabled: true, DANCES: DANCES, SACKS: SACKS, chooseSack: function (id) { sackPick = SACKS[id] ? id : ''; try { root.localStorage.setItem(PICK + '-sack', sackPick); } catch (_) {} return sackPick; }, CHEER: CHEER, SIZE: SIZE, draw: draw, strip: strip, names: names, last: '',
     choose: function (id) { choice = DANCES[id] ? id : ''; try { root.localStorage.setItem(PICK, choice); } catch (_) {} return choice; },
     get choice() { return choice; }, get active() { return show; }};
+  try { sackPick = root.localStorage.getItem(PICK + '-sack') || ''; } catch (_) {}
   var R = root.RBC27;
   if (!R || !root.JSON_game) return;
   var ID = 'rl27Celebrations';
@@ -174,7 +196,7 @@
     return id;
   }
   // The first dance starts right after the spike, so its art must already be there.
-  function prepare() { if (prepare.done) return; prepare.done = true; sprite(CHEER); names.forEach(function (n) { sprite(DANCES[n]); }); }
+  function prepare() { if (prepare.done) return; prepare.done = true; sprite(CHEER); names.forEach(function (n) { sprite(DANCES[n]); }); sackNames.forEach(function (n) { sprite(SACKS[n]); }); }
 
   function step(c) {
     var b = root.RBDefense && root.RBDefense.ball && root.RBDefense.ball();
@@ -182,8 +204,9 @@
     if (root.RL27OT7Pit && root.RL27OT7Pit.on()) { if (Number(c.gmlstate) === 2) prepare(); show = null; return; } // OT7 has a foam pit
     if (Number(c.gmlstate) === 2) prepare();
     if (Number(c.gmlstate) === 10) return; // paused
-    if (Number(c.gmlstate) !== 2 || Number(b.gmlstate) !== 6) { show = null; return; }
-    if (show) return;
+    if (Number(c.gmlstate) !== 2 || [6, 11].indexOf(Number(b.gmlstate)) < 0) { show = null; return; }
+    if (show) { if (show.sack) drift(); return; }
+    if (Number(b.gmlstate) === 11) return sacked(c);
     var man = b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0];
     if (!man) return;
     var side = man.gmloffense ? Number(c.gmlpossession) : 1 - Number(c.gmlpossession);
@@ -191,23 +214,32 @@
     api.last = show.id;
     if (side === Number(c.gmlhuman_team)) offer(show);
   }
+  // A sack: rl27-rush.js knows whose. He steps off the pile and does his thing.
+  function sacked(c) {
+    var s = root.RL27Rush && root.RL27Rush.lastSack; if (!s || s.c !== c || s.t !== c.gmlplaystart_time || s.done || !s.q || s.q.gmldead) return; s.done = true;
+    var q = s.q, ours = 1 - Number(c.gmlpossession) === Number(c.gmlhuman_team), M = root.RBC27CareerMatchday, solo = M && M.careerMatch(), me = ours && (solo ? M.mine(q, c) : true), pool = sackNames; if (!me && Math.random() > 0.6) return;
+    show = {man: q, sack: true, start: 0, seen: root.performance.now(), id: me && sackPick || pool[Math.floor(Math.random() * pool.length)], away: q.y < 300 ? 1 : -1, moved: 0}; api.last = show.id; if (me) offer(show);
+  }
+  function drift() { var q = show.man; if (!show.start || show.moved > 24 || q.gmldead) return; q.hspeed = q.vspeed = 0; q.y = Number(q.y) + show.away * 1.2; show.moved += 1.2; } // clear of the men on the ground
+  R.modifiers('match.deadBallDelay').add(ID, function (delay, c) { return show && show.sack && menu && root.performance.now() - show.seen < 3200 ? Math.max(Number(delay) || 0, 4) : delay; });
   // Your score, your dance: every one of them on a button. Keys 1 to 0 work too.
   var menu = null;
   function shut() { if (menu) { menu.remove(); menu = null; } }
-  function pick(id) { if (!show || !DANCES[id]) return false; show.id = id; if (show.start) show.start = root.performance.now(); api.last = id; shut(); return true; }
+  function set() { return show && show.sack ? SACKS : DANCES; }
+  function pick(id) { if (!show || !set()[id]) return false; show.id = id; if (show.sack) api.chooseSack(id); if (show.start) show.start = root.performance.now(); api.last = id; shut(); return true; }
   api.pick = pick;
   function offer(mine) {
     shut(); var doc = root.document, r = doc.getElementById('canvas').getBoundingClientRect(), u = Math.min(r.width / 480, r.height / 222); menu = doc.createElement('div'); menu.id = 'rl27-dances'; menu.setAttribute('aria-label', 'Pick a celebration');
     menu.style.cssText = 'position:fixed;z-index:2147483646;display:grid;grid-template-columns:repeat(5,1fr);gap:' + 3 * u + 'px;width:' + 400 * u + 'px;left:' + (r.left + r.width / 2 - 200 * u) + 'px;top:' + (r.top + 6 * u) + 'px';
-    names.forEach(function (n, i) {
-      var b = doc.createElement('button'); b.type = 'button'; b.textContent = DANCES[n].name.replace(/^(THE|FLAP THE) /, ''); b.setAttribute('data-dance', n);
+    var all = set(); if (mine.sack) menu.style.gridTemplateColumns = 'repeat(4,1fr)'; Object.keys(all).forEach(function (n, i) {
+      var b = doc.createElement('button'); b.type = 'button'; b.textContent = all[n].name.replace(/^(THE|FLAP THE) /, ''); b.setAttribute('data-dance', n);
       b.style.cssText = 'height:' + 21 * u + 'px;padding:0;border:' + Math.max(1, u) + 'px solid #fff;background:rgba(14,18,44,.82);color:#ffe08a;font:bold ' + 6.6 * u + 'px RBUBoot,RBCOperator8,monospace;cursor:pointer;touch-action:manipulation';
       ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (k === 'pointerdown') { e.preventDefault(); pick(n); } }); }); b.addEventListener('click', function (e) { e.stopPropagation(); pick(n); });
       menu.appendChild(b);
     });
     doc.body.appendChild(menu); (function watch() { if (!menu) return; if (show !== mine) return shut(); root.setTimeout(watch, 120); })();
   }
-  root.addEventListener('keydown', function (e) { var n = /^Digit(\d)$/.exec(e.code); if (!menu || !n) return; if (pick(names[(Number(n[1]) + 9) % 10])) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  root.addEventListener('keydown', function (e) { var n = /^Digit(\d)$/.exec(e.code); if (!menu || !n) return; if (pick(Object.keys(set())[(Number(n[1]) + 9) % 10])) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   function frameOf(d, ms) { return Math.floor(ms / d.ms * d.frames) % d.frames; }
   function still(p) { return Math.hypot(Number(p.hspeed) || 0, Number(p.vspeed) || 0) < 0.6; }
   // Which picture stands in for this player right now?
@@ -215,6 +247,7 @@
     if (!show) return null;
     var now = root.performance.now(), anim = Number(p.gmlanim);
     if (p === show.man) {
+      if (show.sack) { if (!show.start) { if (now - show.seen < 650) return null; show.start = now; } return p.gmldead ? null : {d: SACKS[show.id], ms: now - show.start}; }
       // 16 is the wind-up and spike; he is free once it ends.
       if (anim === 16 || anim === 17) show.spiked = true;
       if (!show.start) {
@@ -223,7 +256,7 @@
       }
       return {d: DANCES[show.id], ms: now - show.start};
     }
-    if (!show.start || !!p.gmloffense !== !!show.man.gmloffense || anim > 2 || p.gmldead || !still(p)) return null;
+    if (!show.start || show.sack && Math.hypot(p.x - show.man.x, p.y - show.man.y) > 140 || !!p.gmloffense !== !!show.man.gmloffense || anim > 2 || p.gmldead || !still(p)) return null;
     return {d: CHEER, ms: now - show.start + (Number(p.y) * 37 + Number(p.x) * 11) % 620};
   }
   var object = root.JSON_game.GMObjects.find(function (o) { return o && o.pName === 'obj_player'; }), inner = object && object.DrawEvent;

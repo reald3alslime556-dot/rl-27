@@ -63,7 +63,7 @@
   function game(c) { // lives with the match
     var g = c.rl27Bad; if (!g || !g.set) { g = c.rl27Bad = {set: 1, fights: 0, since: 3, play: 0, swings: 0, o: null}; try { g.o = B.match(c); } catch (e) { console.warn('[RL27] rivalry', e); } g.heat = g.o ? num(g.o.heat) : 0; } return g;
   }
-  function off(c) { var T = root.RBC27CareerStart, m = R.master(); return !api.enabled || !R.on(ID) || R.online() || !m || num(m.gmlgamepractice) || T && T.practice && T.practice() || root.RL27OT7 && root.RL27OT7.live || root.RBC27ExhibitionSides && root.RBC27ExhibitionSides.watching && root.RBC27ExhibitionSides.watching() || root.RL27Commentary && root.RL27Commentary.practice(c); }
+  function off(c) { var T = root.RBC27CareerStart, m = R.master(); return !api.enabled || !R.on(ID) || R.online() || !m || num(m.gmlgamepractice) || T && T.practice && T.practice() || root.RL27OT7 && root.RL27OT7.run || root.RBC27ExhibitionSides && root.RBC27ExhibitionSides.watching && root.RBC27ExhibitionSides.watching() || root.RL27Commentary && root.RL27Commentary.practice(c); }
   function me(c) { try { return M && everyone().filter(function (p) { return M.mine(p, c); })[0] || null; } catch (_) { return null; } }
   function able(p) { return p && !p.gmldead && num(p.gmlposition) !== 6; }
   // An ordinary career game has no rivalry behind it: just your life and the two names.

@@ -548,7 +548,7 @@
       ['RATING',(total('rating')/Math.max(1,total('g'))).toFixed(1)]].forEach(([k,v],i)=>{
       out+=box(10+i*77.5,180,73,51)+t(v,10+i*77.5,186,73,22,13,i===2?gold:'#fff','center')+t(k,10+i*77.5,212,73,12,7,muted,'center');
     });
-    return {title:'COLLEGE STATS',extra:out,footer:(dl||x.pos==='LB')&&root.RL27Rush?btn('PASS RUSH','rush27',x.pro?154:320,237,x.pro?100:150,28,'j-primary')+(x.pro?btn('NFL SEASONS','proHistory',258,237,112,28)+btn('NFL STATS','proStats',374,237,96,28):''):x.pro?btn('NFL SEASONS','proHistory',166,237,147,28)+btn('NFL STATS','proStats',320,237,150,28):''};
+    return {title:'COLLEGE STATS',extra:out,footer:root.RL27Detail?btn(x.pro?'DETAILED':'DETAILED STATS','detail27',x.pro?154:320,237,x.pro?100:150,28,'j-primary')+(x.pro?btn('NFL SEASONS','proHistory',258,237,112,28)+btn('NFL STATS','proStats',374,237,96,28):''):x.pro?btn('NFL SEASONS','proHistory',166,237,147,28)+btn('NFL STATS','proStats',320,237,150,28):''};
   });
   H.page('proHistory',x=>({title:'NFL SEASONS',body:(x.j.proLog||[]).map(a=>a.summary).join('\n\n')||'Finish an NFL season to see your year in review.'}));
   // NEWSSTAND: the newest story as a front page with the player's photo,

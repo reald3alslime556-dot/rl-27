@@ -49,7 +49,7 @@
       var win = rnd() < K.strip(man(p), man(t), star(p)), b = lib.currentBall(), ok = win && t.x > 400 && t.x < 2200 && !num(c.gmlkicking) && !num(b.gmlfumble_time); api.log.push(ok ? 'strip' : 'strip-miss'); pose(p, 'rip');
       if (ok) { word(p, 'STRIPPED!', 0x30b8ff); if (p.gmltackling && p.gmltackling !== -4) p.gmltackling = -4; t.gmltackling = -4; root.gml_Script_s_drop_ball(t, p, true); } else { word(p, 'MISSED THE RIP', 0xffffff); p.hspeed *= 0.35; p.vspeed *= 0.35; } return true;
     }
-    var q = blocker(p), rep = before.drive === num(c.gmldrives) && before.kind === kind, won = rnd() < K.beat(kind, man(p), man(q), rep, star(p) * 0.08); before = {drive: num(c.gmldrives), kind: kind}; api.log.push(won ? kind : kind + '-miss');
+    var q = blocker(p), rep = before.drive === num(c.gmldrives) && before.kind === kind, won = rnd() < K.beat(kind, man(p), man(q), rep, star(p) * 0.08 + (root.RL27Matchup ? root.RL27Matchup.edge(kind, q) : 0)); before = {drive: num(c.gmldrives), kind: kind}; api.log.push(won ? kind : kind + '-miss'); if (root.RL27Matchup) root.RL27Matchup.tried(kind, q, won);
     if (!won) { word(p, rep ? 'HE SAW IT COMING' : 'STONEWALLED', 0xffffff); return true; }
     p.gmltackling = -4; q.gmltackling = -4; p.gmltacklecount = 0; q.gmltackle_time = p.gmltackle_time = num(root.g_pBuiltIn.get_current_time()); root.gml_Script_s_set_anim(q, p, 0); root.gml_Script_s_set_anim(p, q, 2); q.hspeed = q.vspeed = 0;
     var b2 = lib.currentBall(), aim = t || b2, dx = num(aim.x) - num(p.x), dy = num(aim.y) - num(p.y), d = Math.hypot(dx, dy) || 1, pace = Math.max(1.3, num(D.controlledSpeedCap(c)) || 1.6) * 1.35, side = way || (num(p.y) <= num(q.y) ? -1 : 1);
@@ -85,13 +85,13 @@
   // The buttons, touch screens only: there while your man is rushing or blocked, bright when a move will work.
   var want = null, seenStrip = -1e9, box = null, shown = '', near = -1e9, touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches; root.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; }, true);
   function rushing() { // near a lineman while the quarterback still has it, or tied up with anybody
-    var c = R.controller(), p = D.selected, b = lib.currentBall(), s = b ? num(b.gmlstate) : -1; if (!live() || !c || num(c.gmlstate) !== 2 || !lib.liveDefense(c) || !p || p.gmldead || p.gmloffense || num(p.gmlanim) === 4) return false;
+    var c = R.controller(), p = D.selected, b = lib.currentBall(), s = b ? num(b.gmlstate) : -1; if (!live() || !c || num(c.gmlstate) !== 2 || !lib.liveDefense(c) || !p || p.gmldead || p.gmloffense || num(p.gmlanim) === 4 || [4, 6, 7, 9, 11].indexOf(s) >= 0) return false;
     if (busy || blocker(p)) near = now(); else if ([0, 1, 2, 19].indexOf(s) >= 0 && list(0x6c).some(function (o) { return num(o.gmlposition) === 5 && !o.gmldead && Math.hypot(num(o.x) - num(p.x), num(o.y) - num(p.y)) < 62; })) near = now(); return now() - near < 500; // no flicker as he sheds and gets caught again
   }
   function press(kind) { if (!rushing()) return false; if (go(kind)) { want = null; return true; } want = {kind: kind, until: now() + K.early}; return true; }
   api.press = press;
   function pad() {
-    var on = touch && rushing(), rest = now() - last < K.cooldown, key = !on ? '' : can() === 'block' && !rest ? 'hot' : 'wait'; if (key && want) key += want.kind; if (key === shown) return; shown = key; if (!key) { if (box) box.style.display = 'none'; return; }
+    var on = touch && rushing(), rest = now() - last < K.cooldown, key = !on ? '' : can() === 'block' && !rest ? 'hot' : 'wait'; if (key && want) key += want.kind; var tip = key && root.RL27Matchup ? root.RL27Matchup.tip() : null; if (tip) key += '|' + tip.weak + '|' + tip.strong; if (key === shown) return; shown = key; if (!key) { if (box) box.style.display = 'none'; return; }
     var r = doc.getElementById('canvas').getBoundingClientRect(), u = Math.min(r.width / 480, r.height / 222), hot = key.indexOf('hot') === 0;
     if (!box) {
       box = doc.createElement('div'); box.id = 'rl27-rush'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Pass rush moves');
@@ -99,7 +99,7 @@
         ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (k === 'pointerdown') { try { press(m[0]); pad(); } catch (x) { console.warn('[RL27] rush', x); } } }, {passive: false}); }); box.appendChild(b); }); doc.body.appendChild(box);
     }
     box.style.cssText = 'position:fixed;z-index:70;display:flex;flex-direction:column;gap:' + 4 * u + 'px;right:' + (Math.max(0, root.innerWidth - r.right) + 6 * u) + 'px;bottom:' + (Math.max(0, root.innerHeight - r.bottom) + 56 * u) + 'px';
-    [].forEach.call(box.children, function (b) { var mine = want && want.kind === b.getAttribute('data-rush'); b.style.cssText = 'width:' + 38 * u + 'px;height:' + 23 * u + 'px;padding:0;border:' + Math.max(1, 1.3 * u) + 'px solid ' + (mine ? '#ffd45a' : hot ? '#fff' : 'rgba(255,255,255,.45)') + ';background:' + b.rl27Ink + ';opacity:' + (hot || mine ? 0.95 : 0.6) + ';color:#fff;font:400 ' + 7 * u + 'px RBUBoot,RBCOperator8,monospace;touch-action:none;user-select:none;-webkit-user-select:none'; });
+    [].forEach.call(box.children, function (b) { var id = b.getAttribute('data-rush'), mine = want && want.kind === id, good = tip && tip.weak === id, bad = tip && tip.strong === id; b.innerHTML = id.toUpperCase() + (good || bad ? '<span style="font:700 ' + 11 * u + 'px Arial,sans-serif;line-height:0;margin-left:' + 2 * u + 'px;vertical-align:-' + 1.5 * u + 'px;color:' + (good ? '#ffd45a' : '#ff8f80') + '">' + (good ? '★' : '✕') + '</span>' : ''); b.style.cssText = 'width:' + (tip && (tip.weak || tip.strong) ? 46 : 38) * u + 'px;height:' + 23 * u + 'px;padding:0;border:' + Math.max(1, 1.3 * u) + 'px solid ' + (mine || good ? '#ffd45a' : hot ? '#fff' : 'rgba(255,255,255,.45)') + ';background:' + b.rl27Ink + ';opacity:' + (hot || mine ? 0.95 : 0.6) + ';color:#fff;font:400 ' + 7 * u + 'px RBUBoot,RBCOperator8,monospace;touch-action:none;user-select:none;-webkit-user-select:none'; });
   }
   root.setInterval(function () { if (shown && !R.controller()) { shown = ''; want = null; if (box) box.style.display = 'none'; } }, 500);
   root.addEventListener('resize', function () { shown = ''; });
