@@ -34,11 +34,11 @@
   function pro(s, clubs) {
     var g = root.RBC27ProLeague && s.weeks && s.weeks[s.week - 1], u = s.user, game = g && g.find(function (q) { return q.home === u || q.away === u; }); if (!game) return null; var foe = game.home === u ? game.away : game.home;
     function club(id) { var c = clubs && clubs[id] || S.club(id), r = s.teams[id] || [], rec = {w: 0, l: 0}; (s.weeks || []).slice(0, s.week - 1).forEach(function (wk) { wk.forEach(function (q) { if (q.home !== id && q.away !== id || !Number.isFinite(q.a) || !Number.isFinite(q.h)) return; var d = (q.home === id ? 1 : -1) * (q.h - q.a); if (d > 0) rec.w++; else if (d < 0) rec.l++; }); }); return {pro: true, uid: id, name: c.mascot || c.name, rank: 0, w: rec.w, l: rec.l, power: r.reduce(function (n, p) { return n + num(p.ovr); }, 0) / Math.max(1, r.length), star: best(r.map(function (p) { return {name: p.name, pos: p.pos, ovr: p.ovr}; }), 'ovr')}; }
-    var x = {kind: 'pro', key: 'n' + s.year + '.' + s.week, me: club(u), foe: club(foe), home: game.home === u, neutral: s.week >= 22, show: 'SUNDAY KICKOFF'}; x.title = s.week >= 22 ? 'THE SUPER BOWL' : s.week >= 19 ? 'PLAYOFFS. WIN OR GO HOME' : s.week === 1 ? 'OPENING WEEK' : ''; x.big = !!x.title; return x;
+    var x = {kind: 'pro', key: 'n' + s.year + '.' + s.week, me: club(u), foe: club(foe), home: game.home === u, neutral: s.week >= 22, show: 'SUNDAY KICKOFF'}; x.title = s.week >= 22 ? 'THE SUPER BOWL' : s.week >= 19 ? 'PLAYOFFS. WIN OR GO HOME' : s.week === 1 ? 'OPENING WEEK' : root.RL27Beef && root.RL27Beef.arch(u, foe) ? 'OLD RIVALS. NO LOVE LOST' : ''; x.big = !!x.title; return x;
   }
   function school(h) {
-    var f = h.schedule && h.schedule[(h.week || 1) - 1], hs = h.school || {}; if (!f && !h.playoff) return null; f = f || {}; function hue(o, d) { return '#' + String(o && (o.primary || o.color) || d).replace('#', ''); }
-    return {kind: 'hs', key: 'h' + h.week + ':' + (f.name || ''), me: {name: hs.name || 'YOUR SCHOOL', color: hue(hs, 'b3262e'), rank: 0, w: 0, l: 0}, foe: {name: f.name || 'THE OTHER GUYS', color: hue(f, '1f4fa3'), rank: 0, w: 0, l: 0}, home: !!f.homeGame, big: !!f.playoff, title: String(f.playoff || 'FRIDAY NIGHT').toUpperCase()};
+    var f = h.schedule && h.schedule[(h.week || 1) - 1], hs = h.school || {}; if (!f && !h.playoff) return null; f = f || {}; var feud = root.RL27Beef && root.RL27Beef.school(h); function hue(o, d) { return '#' + String(o && (o.primary || o.color) || d).replace('#', ''); }
+    return {kind: 'hs', key: 'h' + h.week + ':' + (f.name || ''), me: {name: hs.name || 'YOUR SCHOOL', color: hue(hs, 'b3262e'), rank: 0, w: 0, l: 0}, foe: {name: f.name || 'THE OTHER GUYS', color: hue(f, '1f4fa3'), rank: 0, w: 0, l: 0}, home: !!f.homeGame, big: !!f.playoff || !!feud, title: String(f.playoff || feud && 'RIVALRY WEEK' || 'FRIDAY NIGHT').toUpperCase()};
   }
   function info(m) {
     var h = root.global && root.global.rbCareerHS; if (!api.enabled || !R.on(ID) || R.online() || !m || practice(m) || root.RBC27FranchiseMatch && root.RBC27FranchiseMatch.active()) return null;
@@ -113,7 +113,7 @@
       var me = this, args = arguments, x = null; if (held) { if (root.room_get_name(room) === 'rm_match') return; return native.apply(me, args); }
       try { if (root.room_get_name(room) === 'rm_match' && root.room_get_name(root.g_pBuiltIn.get_current_room()) !== 'rm_match') x = info(R.master()); if (!due(x)) x = null; } catch (e) { console.warn('[RL27] pregame', e); x = null; }
       if (!x) return native.apply(me, args);
-      held = true; var go = function () { if (!held) return; held = null; native.apply(me, args); }; try { play(x, go); } catch (e) { console.warn('[RL27] pregame', e); go(); }
+      held = true; var go = function () { if (!held) return; held = null; native.apply(me, args); }; try { var B = root.RL27Beef, on = function () { try { play(x, go); } catch (e) { console.warn('[RL27] pregame', e); go(); } }; if (!(B && B.before(x, on))) on(); } catch (e) { console.warn('[RL27] pregame', e); go(); }
     };
   });
   // NFL games are set up in one go and watched by a timer, so the show comes first.
