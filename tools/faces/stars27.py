@@ -111,3 +111,5 @@ HAND = dict(HAND, **HAND2)
 for n, k in HAND2.items(): STARS[n] = dict(k)
 from hand27c import REST
 for n, k in REST.items(): STARS[n] = dict(k)
+from hand27d import AGAIN
+for n, k in AGAIN.items(): STARS[n] = dict(k)
