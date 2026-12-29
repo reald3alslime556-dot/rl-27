@@ -196,6 +196,12 @@
       match=false;
       if(error||!score){H.home('pros');H.toast(error||'Fixture still available');return;}
       sim(x,{score,lines,id:q.player.id,year:q.year});
+      // RL 27: the final score, before next week's PLAY GAME is under his thumb.
+      try{
+        const S=root.RBC27CareerSenior,raw=lines?.get?.(q.player.id)||{},home=state.weeks[q.week-1]?.find(g=>g.home===q.club||g.away===q.club)?.home===q.club;
+        const line=S.lineText(S.statLine(x.pos,k=>raw[k.slice(5)]));
+        root.RL27Final?.show({us:q.club,them:q.opponent,score:home?[score[1],score[0]]:[score[0],score[1]],line,name:q.player.name,pos:q.player.pos});
+      }catch(e){C.warn('final score',e);}
     };
     try{root.RBC27FranchiseMatch.play(state,clubs,done,{career:{id:q.player.id,fields}});}
     catch(e){C.warn('pro kickoff',e);done(null,'Could not start this fixture');}

@@ -10,8 +10,6 @@
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function state() { var h = root.global && root.global.rbCareerHS, P = root.RBC27CareerStart, t = P && P.practice && P.practice(); return t && t.journey ? t : h && (h.stage === 'game' || h.ot7) ? h : C.state(); }
   function look() { var s = state(), a = s && s.journey && s.journey.build && s.journey.build.look; return a && a.cut >= K.FIRST ? a : null; }
-  // His whole look, whatever the haircut: the card and the pages show the same man.
-  function own() { var s = state(); return s && s.journey && s.journey.build && s.journey.build.look || null; }
   function bgr(c) { return c[2] << 16 | c[1] << 8 | c[0]; }
   // Natural color comes off his own face sheet, so the portrait is drawn once to learn it.
   function tone(a, map) {
@@ -60,7 +58,7 @@
   function hex(c, d) { return c && c.length >= 3 && c[0] >= 0 ? '#' + [2, 1, 0].map(function (i) { return ('0' + Math.round(num(c[i]) * (c[i] <= 1 ? 255 : 1)).toString(16)).slice(-2); }).join('') : d; }
   function card(native, self, args) { // (inst, other, x, y, map, scale): true once ours is on the card
     var inst = args[0], map = args[4]; if (!api.enabled || !inst || !C.fullAllowed() || !C.exists(map) || C.get(map, 'rb_career') == null) return false;
-    var a = own(); if (!a) return false; var shirt = hex(inst.gmlshirt, null), helmet = hex(inst.gmlhelmet, '#ffffff'); if (!shirt) return false;
+    var a = look(); if (!a) return false; var shirt = hex(inst.gmlshirt, null), helmet = hex(inst.gmlhelmet, '#ffffff'); if (!shirt) return false;
     var key = JSON.stringify([a, shirt, helmet]), it = cards[key];
     if (!it) {
       it = cards[key] = {id: -1, face: S.face({map: map, pos: 'WR', state: C.state(), shirt: shirt, helmet: helmet})}; order.push(key);

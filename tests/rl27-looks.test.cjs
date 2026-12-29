@@ -7,7 +7,8 @@ test('every star and every spare face has a picture', () => {
   for (let s = 0; s < 3; s++) for (let i = 0; i < L.bank; i++) assert.ok(fs.existsSync(path.join(G, 'html5game/faces', `any-${s}-${i}.png`)));
 });
 test('stars get their own face, others a steady one in their skin tone', () => {
-  assert.equal(F.pick(L, stars, 'Patrick Mahomes', 1), 'patrick-mahomes'); assert.equal(F.pick(L, stars, "Ja'Marr Chase", 0), 'jamarr-chase'); assert.equal(F.pick(L, stars, 'Aaron Jones Sr.', 0).slice(0, 6), 'any-0-');
+  assert.equal(F.pick(L, stars, 'Patrick Mahomes', 1), 'patrick-mahomes'); assert.equal(F.pick(L, stars, "Ja'Marr Chase", 0), 'jamarr-chase'); assert.match(F.pick(L, stars, 'Aaron Jones Sr.', 0), /^(any-0-\d+)?$/);
+  let fresh = 0; for (let i = 0; i < 400; i++) fresh += F.pick(L, stars, 'Player Number' + i, 1) ? 1 : 0; assert.ok(fresh > 150 && fresh < 250);
   const a = F.pick(L, stars, 'Bobby Nobody', 2, 3, 0); assert.equal(a, F.pick(L, stars, 'Bobby Nobody', 2, 3, 0)); assert.ok(new Set([0, 1, 2, 3, 4, 5].map(x => F.pick(L, stars, 'Bobby Nobody', 2, x, 0))).size > 2); assert.equal(F.pick(L, stars, 'Coach', 1), '');
 });
 test('real numbers, by team when two men share a name', () => {

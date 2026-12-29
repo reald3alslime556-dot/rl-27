@@ -384,11 +384,6 @@
         }
       }
     }
-    // RL 27: a slimmer head, 9 wide like the face scans: one column out beside each eye and one beside the nose.
-    if(!pose&&source.width===32)for(var row=0;row<16;row++){
-      var line=Array.from(pixels.subarray(row*128,row*128+128)),slim=Array(8).fill(0).concat(line.slice(0,44),line.slice(48,56),line.slice(60,72),line.slice(76,84),line.slice(88),Array(8).fill(0));
-      pixels.set(slim,row*128);
-    }
     c.putImageData(image,0,0);
     // RL 27: his number on the chest (rl27-numbers.js). The shows dress him themselves.
     if(!pose&&x.m!=null&&root.RL27Numbers)root.RL27Numbers.stamp(c,B.build(s).number,shirt[0]*.3+shirt[1]*.59+shirt[2]*.11>150);

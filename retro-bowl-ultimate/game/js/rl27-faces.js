@@ -1,8 +1,8 @@
 /*
  * RL 27 face scans. Every X-Factor and Superstar has his own drawn portrait
- * (html5game/faces/<name>.png), and every other player gets
- * one of 96 new faces in their own skin tone, always the same one for the same
- * man. The scans that came with the game still win, and your own player keeps
+ * (html5game/faces/<name>.png), and about half of the other
+ * players get one of the new faces in their own skin tone, always the same one
+ * for the same man. The rest keep the faces that came with the game. The scans that came with the game still win, and your own player keeps
  * the look you gave him.
  *
  * Pictures and the list: tools/faces/make.py (no photos, drawn from features).
@@ -16,7 +16,7 @@
   // name, skin 0-2, where his old face sat on the sheet. '' keeps the old face.
   function pick(list, stars, name, skin, x, y, set) {
     var key = plain(name).replace(/ /g, '-'), h; if (!key) return ''; if (stars[key]) return key; if (key.indexOf('-') < 0 || !(skin >= 0 && skin <= 2)) return '';
-    h = hash(key + '|' + (x || 0) + '|' + (y || 0) + '|' + (set || 0)); return 'any-' + skin + '-' + (h >>> 8) % list.bank;
+    h = hash(key + '|' + (x || 0) + '|' + (y || 0) + '|' + (set || 0)); return h % 2 ? 'any-' + skin + '-' + (h >>> 8) % list.bank : ''; // the other half keep the faces that came with the game
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {plain: plain, hash: hash, pick: pick};
   var R = root && root.RBC27, L = root && root.RL27FaceList; if (!R || !L || root.RL27Faces) return;
