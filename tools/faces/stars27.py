@@ -113,3 +113,9 @@ from hand27c import REST
 for n, k in REST.items(): STARS[n] = dict(k)
 from hand27d import AGAIN
 for n, k in AGAIN.items(): STARS[n] = dict(k)
+# Head sizes checked against the photos: these were a step too wide, so one column comes out of each side of the head, hair and beard.
+SLIM = ['Trinidad Chambliss', 'Trent Williams', 'Creed Humphrey', 'Kolton Miller', 'Joe Thuney', 'Darnell Wright', 'Jordan Mailata', 'Kevin Dotson', 'Tristan Wirfs']
+for n in SLIM:
+    o = STARS[n]; o['w'] -= 1; o['cut'] = [v - 1 for v in o['cut']]
+    o['map'] = '\n'.join('.' + q[:9] + q[10:22] + q[23:] + '.' for q in o['map'].split('\n'))
+    if o.get('bm'): o['bm'] = (o['bm'][0], [q[:6] + q[7:] for q in o['bm'][1]])

@@ -25,7 +25,7 @@ Creed Humphrey|8|ecc0a4|crop|@DB|almond|mid|line 2||1|full|full|bc='a',iris='7a9
 Tristan Wirfs|8|dba47c|mop|@B|almond|mid|line 3||2|thin|full|ear=W
 Jeffery Simmons|8|8f5c3c|low|@B|round|broad|curve 2|big|2|full|big|
 Josh Hines-Allen|8|7b4a2f|top|@B|almond|broad|line 2|big|2|thin|full|
-Vita Vea|8|bd8157|top|@B|squint|broad|line 3|big|2|thin|goatee|edge=1
+Vita Vea|7|bd8157|top|@B|squint|broad|line 3|big|2|thin|goatee|edge=1
 Trent McDuffie|7|c08355|curl|@B|squint|broad|curve 2|big|2|split|goat|neck=1
 Denzel Ward|7|9a6744|bush|@B|almond|broad|curve 2|grin|2|thin|full|ear=W
 Jessie Bates|7|c98c60|thin|@B|almond|mid|line 2|grin|1|full||
@@ -38,7 +38,7 @@ Tyler Warren|7|eabd9d|warren|7a5529/c08f48|almond|mid|line 1||1||stub|iris='7a9a
 Colston Loveland|7|ddab88|swept|@DB|slim|mid|line 3||1|split||iris='77805a',browc='2a1b12'
 Quenton Nelson|8|e4b594|flow|@DB|almond|mid|line 2||1|full|full|bc='d',chain='c9a13c',browc='2a1b12'
 Joe Thuney|8|eec2a6|crop|@BR|almond|mid|line 1|grin|1|full|full|bc='a',iris='7f98a4',browc='8a5a36'
-Garett Bolles|8|e0ad8b|thin|@LB|slim|mid|line 1||1|||iris='7d8468',browc='8a6540'
+Garett Bolles|7|e0ad8b|thin|@LB|slim|mid|line 1||1|||iris='7d8468',browc='8a6540'
 Chris Lindstrom|8|d9a07c|crop|@BR|squint|mid|line 2|big|1|||browc='4a3020'
 Kolton Miller|8|e6b290|crop|@BR|almond|mid|line 2|grin|1|full|full|bc='a',iris='6f98a0',browc='6b4527'
 Darnell Wright|8|c48a62|top|@B|almond|broad|line 3||2|full|big|ear=W
@@ -47,7 +47,7 @@ Sam Cosmi|8|e8b999|flow|@D|almond|mid|line 2||1|full|big|browc='2a1d16'
 Jordan Mailata|8|c08257|curl|@B|squint|broad|line 3|big|1|full|full|
 Kevin Dotson|8|5a3a2a|low|@B|squint|broad|curve 1|big|2|split|big|
 Laremy Tunsil|8|8a583c|bald|@B|hood|broad|short 1|grin|2||stub|ear=W,neck=1
-Quinnen Williams|8|754630|low|@B|squint|broad|curve 2|big|2|split|stub|
+Quinnen Williams|7|754630|low|@B|squint|broad|curve 2|big|2|split|stub|
 Nik Bonitto|7|b1744a|bonitto|@B|round|broad|curve 2|big|2|thin|goatee|ears=0,edge=1
 Dexter Lawrence|8|a26a45|bald|@B|squint|broad|curve 1|grin|2|thin|goatee|ear=G
 Brian Burns|7|7c4a2f|curl|@B|round|mid|curve 2|big|2|thin|full|ear=W
@@ -63,7 +63,7 @@ Foyesade Oluokun|7|6b422d|low|@B|squint|broad|curve 1|big|2|split|chin|edge=1
 Blake Cashman|7|e0a987|low|@DB|squint|mid|line 3|big|1|thin|short|browc='2a1b12'
 Carson Schwesinger|7|eebf9c|schwes|a06f30/e0b45e|squint|mid|line 1|big|1|||iris='6f98b0',browc='a07a4c',blush=1
 Devon Witherspoon|7|935c3c|curl|@B|slim|broad|line 2||2|thin|full|
-Quinyon Mitchell|7|84533a|low|@B|squint|broad|arch 2|big|2|split|chin|
+Quinyon Mitchell|8|84533a|low|@B|squint|broad|arch 2|big|2|split|chin|
 Byron Murphy|7|d29f7b|afro|1c1312/45302a|round|mid|curve 2||2|thin|goatee|ear=W
 Jaycee Horn|7|a5704c|horn|@B|almond|broad|line 1|grin|2|split||ears=0
 Brian Branch|7|a77049|bush|@B|hood|broad|line 2||2|split|chin|
@@ -89,14 +89,14 @@ Mark Andrews|7|dfa986|low|@DB|almond|mid|line 3|big|1|full|full|bc='d',browc='2a
 Dalton Kincaid|7|e0ab8c|kincaid|@DB|almond|mid|line 2||1|full|full|bc='b',iris='7f9490',browc='38251a'
 Lane Johnson|8|dfa88a|bald|@DB|squint|mid|line 1|big|1|full|big|bc='b',iris='7d8a70',browc='6b4a30'
 Abdul Carter|7|a26640|top|@B|almond|broad|line 2||2|thin|chin|edge=1,chain='d8dce2'
-Khalil Mack|8|6f4430|low|@B|slim|broad|line 2||2|full|goatee|
-Tyler Allgeier|8|d09c77|bush|@B|squint|broad|line 2|big|2|split|goatee|
+Khalil Mack|7|6f4430|low|@B|slim|broad|line 2||2|full|goatee|
+Tyler Allgeier|7|d09c77|bush|@B|squint|broad|line 2|big|2|split|goatee|
 Omarion Hampton|7|8a5434|hampton|@B|almond|broad|curve 1|big|2|split|short|ears=0
 Ladd McConkey|7|d99f78|curl|3a2417/6a4427|squint|mid|line 2|big|1|split|chin|bc='b',browc='38251a',ears=5
 Quinshon Judkins|7|8b563a|judkins|@B|almond|broad|line 2|big|2|split|chin|ears=0,neck=1
 Joe Alt|8|dfa988|crop|@BR|squint|mid|line 2|big|1|||browc='4a3020'
-James Conner|7|cb9770|curl|@B|almond|mid|line 3|grin|2|thin|short|
-David Montgomery|7|945436|low|@B|round|broad|arch 1||2|split|chin|ear=W
+James Conner|8|cb9770|curl|@B|almond|mid|line 3|grin|2|thin|short|
+David Montgomery|8|945436|low|@B|round|broad|arch 1||2|split|chin|ear=W
 D'Andre Swift|7|a36c49|corn|@B|squint|broad|line 2|big|2|thin|full|
 Jaylen Waddle|7|96603e|low|@B|almond|broad|line 3||2|full|goatee|
 Tetairoa McMillan|7|d29d76|low|@B|squint|mid|line 2|big|1||goatee|turtle='17171b'
@@ -104,7 +104,7 @@ Emeka Egbuka|7|b98058|curl|@B|round|mid|line 3||2|full|goatee|
 Derrick Brown|8|7f4d33|low|@B|squint|broad|curve 2|big|2|split|chin|
 Christian Gonzalez|7|c98e68|gonz|@B|almond|mid|line 3|big|1|||ear=W
 Cam Heyward|8|bf8157|curl|@B|squint|broad|line 3|big|2|full|full|
-Tyreek Hill|7|5c3c2c|top|@B|almond|broad|line 2|big|2|split||ear=W,neck=1"""
+Tyreek Hill|8|5c3c2c|top|@B|almond|broad|line 2|big|2|split||ear=W,neck=1"""
 S = {} # the ones no barber's chart covers: first row, half rows, colors, options
 S['locs'] = (3, ['kkkk', 'kkkkkk', 'kkkkkkkkk', '..kkkkkkkk', '....kkkkkk', '.....kkkkkk', '......kkkkk', '......kkkkkk', '......kkkkkk', '......kkkkkk', '.......kkkkk', '.......kkkkkk', '.......kkkkkk', '.......kkkkkk', '.......kkkkkkk', '.......kkkkkkk', '.......kkkkkkk', '.......kkkkkkk', '.......kkkkkkkk', '.......kkkkkkkk', '.......kkkkkkkk', '.......kkkkkkkk', '.......kkk.kkkk', '........kk.kk.k', '........k..kk'], {}, dict(locs=1))
 S['warren'] = (3, ['kkkk', 'kkkkkk', 'KKkKkkkk', '..KKkKkk', '....KKkkk', '.....KKkk', '......Kkk', '......KKk', '......KKkk', '.......KKk', '.......Kkk', '.......KKkk', '.......KkKk', '.......kKKkk', '.......KKkKk', '.......KkKKkk', '.......kKkKKk', '.......KKkKkKk', '.......KkKKkKk', '.......kKkKKkKk', '.......KKkKkKk', '........K.kK.k'], {}, {})

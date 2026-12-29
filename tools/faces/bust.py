@@ -159,7 +159,7 @@ def draw(name, spec, **kit):
     if k == 'chin': R(0, 1, chin - 1, bd); R(0, 1, chin, bd)
     if k == 'long': g = chin - 23; R(0, 1, 22 + g, bd); R(0, 2, 23 + g, bd); R(0, 2, 24 + g, bd); R(0, 1, 25 + g, bd); R(0, 1, 26 + g, bd)
     if o['bm']: # a beard drawn by hand: first row, then rows from the middle out. b solid, s thin enough to see skin
-        for yy, row in enumerate(o['bm'][1]): [P(i, o['bm'][0] + yy, {'b': bd, 'l': bl, 's': mix(base, bd, .5)}[ch]) for i, ch in enumerate(row) if ch != '.']
+        for yy, row in enumerate(o['bm'][1]): [P(i, o['bm'][0] + yy, {'b': bd, 'l': bl, 's': mix(base, bd, .5)}.get(ch) or rgb(o['pal'][ch])) for i, ch in enumerate(row) if ch != '.']
     mouth()
     u = o['mus']; mc = {'short': q}.get(k, bd if u == 'full' or k in ('full', 'big') else mix(sh, bd, .72))
     if u and o['cup']: P(1, 17, mix(bd, deep, .25)); P(2, 17, mix(bd, deep, .25)); P(3, 18, mix(bd, deep, .35))
