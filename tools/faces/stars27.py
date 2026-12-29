@@ -57,7 +57,7 @@ STARS = {
 'Tee Higgins': dict(skin='84512d', wide=123, tone=2, hair='waves', brow='drop', nose=3, mouth='big', mus='split', beard='long', ear=W),
 'A.J. Brown': dict(skin='825232', wide=121, tone=2, hair='locs', line='high', brow='thin', nose=3, mouth='big', mus='thin', beard='', edge=1),
 'Garrett Wilson': dict(skin='a5673c', wide=102, tone=3, hair='curls', out=[4, 6, 8, 9, 9, 10, 10, 10, 9, 10, 9, 9, 8], brow='thin', nose=3, mouth='big', mus='thin', turtle=W, ear='c8c8cc'),
-'DeVonta Smith': dict(skin='dca076', wide=124, tone=5, hair='cornrows', line='high', brow='thin', mouth='big', mus='split', beard='goatee', extra=[(8, 19, 'k'), (7, 20, 'k'), (6, 21, 'K'), (23, 19, 'k'), (24, 20, 'k'), (25, 21, 'K')], jaw='round', edge=1),
+'DeVonta Smith': dict(skin='9c6842', wide=106, tone=3, hair='low', rag='141417', brow='thin', lips=2, mus='thin', ear=W, chain='c8ccd2'),
 'Zay Flowers': dict(skin='a16438', wide=102, tone=3, hair='bigafro', out=[4, 8, 10, 11, 12, 12, 13, 13, 12, 12, 11, 10, 9], brow='thin', nose=3, mouth='big', ear=G),
 'Chris Olave': dict(low=2, skin='c28657', wide=111, tone=5, hair='curls', band='f2f4f8', brow='drop', lips=2, mus='full', beard='full'),
 'Travis Kelce': dict(low=2, skin='ddaf8d', wide=112, tone=8, hair='buzz', c='b', brow='flat', browc='5a3a22', iris='7a9a9a', mouth='grin', lips=1, mus='full', beard='full', bc='a', turtle=W, bridge=1, blush=1, crease=1),

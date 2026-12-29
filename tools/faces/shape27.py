@@ -54,7 +54,7 @@ SHAPE = {
 'Tee Higgins': {'w': 8, 'chin': 24, 'cut': [8, 8, 8, 8, 7, 7, 7, 7, 6, 5, 3]},
 'A.J. Brown': {'w': 7, 'chin': 23, 'cut': [7, 7, 7, 7, 7, 7, 6, 5, 5, 3]},
 'Garrett Wilson': {'w': 7, 'chin': 23, 'cut': [7, 7, 7, 7, 7, 6, 6, 5, 5, 3]},
-'DeVonta Smith': {'w': 9, 'chin': 24, 'cut': [9, 9, 9, 9, 9, 8, 7, 7, 6, 5, 3]},
+'DeVonta Smith': {'w': 7, 'chin': 24, 'cut': [7, 7, 7, 7, 7, 6, 5, 5, 5, 4, 2]},
 'Zay Flowers': {'w': 7, 'chin': 23, 'cut': [7, 7, 7, 7, 7, 6, 6, 6, 5, 3]},
 'Chris Olave': {'w': 8, 'chin': 24, 'cut': [8, 8, 8, 8, 8, 7, 6, 6, 6, 5, 3]},
 'Travis Kelce': {'w': 7, 'chin': 24, 'cut': [7, 7, 7, 7, 7, 6, 6, 6, 6, 5, 3]},
