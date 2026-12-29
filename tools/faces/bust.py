@@ -24,7 +24,7 @@ STYLE = {
 JAW = {'round': [0, 0, 1, 1, 2, 3, 4], 'square': [0, 0, 0, 1, 1, 2, 3], 'narrow': [0, 1, 1, 2, 3, 4, 5], 'wide': [-1, 0, 0, 0, 1, 2, 3]}
 D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, bw=2, map=None, cut=None, low=0, hr='', hl='', hy='', pal=None)
 EYE = {'round': 'LLL. wkw. wiw.', 'almond': 'LLLs wkwL siws', 'slim': 'LLLs wiwL sss.', 'squint': 'LLLL vkvL cccs', 'hood': 'sss. LLLL wiw.', 'down': 'LLs. wkwL siwL', 'up': 'LLLL wkw. siw.'}
-BROW = {'curve': '..... .BBB. ....B', 'line': '..... .BBBB .....', 'arch': '.BBB. ....B .....', 'full': '..... BBBBB ....B', 'angle': '..... ..BBB .b...', 'short': '..... .BBB. .....'}
+BROW = {'curve': '..... .BBB. ....B', 'line': '..... .BBBB .....', 'arch': '.BBB. ....B .....', 'full': '..... BBBBB ....B', 'angle': '..... ..BBB .b...', 'short': '..... .BBB. .....', 'slab': '..... BBBB. .BBBB'}
 NOSE = {'slim': '... n..', 'mid': '... sn.', 'broad': '... sns'}
 def shape(mm): # how wide his face is at the mouth in his headshot (100 is slim, 145 is as wide as they come) -> head and jaw
     return (7, 'narrow') if mm < 107 else (7, 'round') if mm < 113 else (8, 'narrow') if mm < 118 else (8, 'round') if mm < 125 else (8, 'square') if mm < 131 else (9, 'narrow') if mm < 138 else (9, 'round')

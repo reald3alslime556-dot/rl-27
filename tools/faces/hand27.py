@@ -2,10 +2,11 @@
 half: each row from the middle out, mirrored. full: the whole row. Letters: k dark hair, K light hair, the rest from pal."""
 import zlib
 def _n(x, y, *a): return ((zlib.crc32(b'%d,%d' % (x * 37 + 11, y * 91 + 5)) * 2654435761 >> 13) & 1023) / 1023
-def half(rows, top=0, curl=0): # curl: how much of the hair catches light
+def half(rows, top=0, curl=0, locs=0): # curl: how much of the hair catches light
     out = ['.' * 32] * top
     for y, r in enumerate(rows):
         r = r.ljust(16, '.'); L = [r[15 - x] if x < 16 else r[x - 16] for x in range(32)]
+        if locs: L = ['K' if c == 'k' and (x + (y // 4) % 2) % 3 == 1 and y % 4 != 3 else c for x, c in enumerate(L)] # strands hanging down
         out.append(''.join('K' if c == 'k' and curl and _n(x // 1, y, 'c') < curl else c for x, c in enumerate(L)))
     return '\n'.join(out)
 def full(rows, top=0): return '\n'.join(['.' * 32] * top + [r.ljust(32, '.') for r in rows])
@@ -25,13 +26,13 @@ HAND = {
  '......kKk..............kkk......',
  '.......kk..............kk.......'], 1)),
 'Jeremiah Smith': dict(w=8, chin=23, cut=[8, 8, 8, 8, 8, 7, 7, 6, 5, 3], skin='7d4a28', band='', out=None, hr='100c0c', hl='332c2b', pal=dict(r='d0202a', s='98141c'), brow='curve', bw=2, map=half([
- 'rrkkkkk', 'rrrrkkkkk', 'rrrrrkkkkkk', 'rrrrrrkkkkkk', 'rrrrrrrkkkkkk', 'ssssssrrkkkkkk', '......ssrkkkkk', '........kkkkkk', '........kkkkkkk', '........kkkkkkk', '........kkkkkkkk', '........kkkkkkkk', '........kkkkkkkk', '........kkkkkkkk',
- '.......kkkkkkkkk', '.......kkkkkkkkk', '......kkkkkkkkkk', '.....kkkkkkkkkkk', '.....kkkkkkkkkk.', '......kk.kkk.kk.', '.......k..k...k.'], 3, .42)),
+ 'rrkkkk', 'rrrrkkkk', 'rrrrrkkkk', 'rrrrrrkkkk', 'rrrrrrkkkkk', 'ssssssrkkkk', '......ssrkkk', '........kkkk', '........kkkk', '........kkkkk', '........kkkkk', '........kkkkk', '........kkkkkk', '........kkkkkk',
+ '.......kkkkkkk', '.......kkkkkkk', '......kkkkkkkk', '......kkkkkkkk', '......kkkkkkkkk', '......kkkkkkkkk', '......kkkkkkkkk', '......kkkkkkkkk', '......kk.kkk.kk', '.......k..kk..k'], 3, locs=1)),
 'Ryan Williams': dict(w=8, chin=24, cut=[8, 8, 8, 8, 8, 8, 7, 7, 6, 5, 3], skin='b5673a', hr='120c0b', hl='352825', pal=dict(R='a01c26'), mus='thin', brow='curve', bw=3, map=half([
  'kkkk', 'kkkkkkkR', 'kkkkkkkkRR', 'kkkkkkkkkkR', '......kkkkkR', '.......kkkkR', '........kkkR', '........kkkk', '........kkkkk', '........kkkk', '........kkkk', '........kkkk', '........kkk', '........kkk', '........kkk', '........kk', '.........k'], 3, .3)),
 'CJ Carr': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 7, 6, 6, 5, 5, 3], skin='dfae90', hr='4b3527', hl='5d4433', pal=dict(f='846450', g='b58c72'), eye='slim', iris='6c6a45', brow='line', bw=3, browc='4b3527', nose='mid', mouth='big', crease=1, map=half([
- 'kkk', 'kkkkkf', 'kkkkkkf', '....kfg', '......g', '......g', '......g', '......g'], 4, .3)),
-'Gunner Stockton': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 3], skin='e8bd9f', hr='2c1a10', hl='553621', by=10, brow='line', bw=3, browc='2c1a10', eye='slim', nose='mid', crease=1, map=full([
+ 'kkk', 'kkkkk', 'kkkkkk', '...kkkf', '.....ff', '......f', '......f', '......g', '......g'], 4, .3)),
+'Gunner Stockton': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 3], skin='e8bd9f', hr='2c1a10', hl='553621', brow='slab', bw=3, browc='3a2417', eye='slim', nose='mid', crease=1, map=full([
  '..............kkKkkk............',
  '...........kkKkkkKkkkk..........',
  '.........kkkkKkkkkKkkKkk........',
