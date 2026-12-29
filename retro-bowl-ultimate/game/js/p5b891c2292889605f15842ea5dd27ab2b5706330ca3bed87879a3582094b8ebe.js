@@ -455,6 +455,7 @@
       theme = root.rb_crowd_theme(context,home,away,homeColors,awayColors,root.rb_crowd_jersey_rgb(m),random());
     } catch (_) {}
     if (!high && !pro) theme = neutralSplit(context,home,away,homeColors,awayColors) || theme;
+    theme = R.modifiers('crowd.theme').apply(theme,{c:c,m:m,high:high,pro:!!pro}) || theme; // RL 27 theme games
     var venue = null;
     try { if (typeof root.RBC27ExhibitionVenue === 'function') venue = root.RBC27ExhibitionVenue(); } catch (_) {}
     var cid = context && Number(context.cid);

@@ -29,7 +29,7 @@
       rates: [['FIELD GOAL RATE', 'fg', 'fga', 0.84], ['EXTRA POINT RATE', 'xp', 'xpa', 0.95]], more: [['POINTS', function (l) { return n(l.fg) * 3 + n(l.xp); }], ['MISSES', function (l) { return n(l.fga) - n(l.fg) + n(l.xpa) - n(l.xp); }], ['UNDER 40', function (l) { return Math.max(0, n(l.fg) - n(l.farIn)) + '/' + Math.max(0, n(l.fga) - n(l.far)); }], ['KICKS', function (l) { return n(l.fga) + n(l.xpa); }]]}
   };
   SETS.TE = SETS.WR; SETS.S = SETS.DB;
-  var BEST = {long: 1}; // kept as a high, not added up
+  var BEST = {long: 1, retLong: 1}; // kept as a high, not added up
   function set(pos) { return SETS[pos] || null; }
   function show(l, k) { return typeof k === 'function' ? k(l) : String(n(l[k])); }
   function add(a, b) { Object.keys(b || {}).forEach(function (k) { if (typeof b[k] !== 'number') return; a[k] = BEST[k] ? Math.max(n(a[k]), b[k]) : n(a[k]) + b[k]; }); return a; }
@@ -40,7 +40,7 @@
   function any(l) { return Object.keys(l || {}).some(function (k) { return n(l[k]) !== 0; }); }
   function better(r, v) { return r[4] ? v <= r[3] : v >= r[3]; }
   function say(pos, l) {
-    var a; if (!any(l)) return 'Play a game and this fills up.';
+    var a; if (!any(l)) return 'Play a game and this fills up.'; if (n(l.ret)) return 'Kick returns: ' + n(l.ret) + ' for ' + n(l.retYds) + ' yards, long of ' + n(l.retLong) + (n(l.retTd) ? ', ' + n(l.retTd) + ' touchdown' + (n(l.retTd) > 1 ? 's' : '') : '') + '.';
     if (pos === 'QB') return n(l.pAtt) >= 4 && per(l.pComp, l.pAtt) >= 0.5 ? 'Pressure does not bother you. ' + pct(per(l.pComp, l.pAtt)) + ' with somebody in your face.' : n(l.deepAtt) >= 3 && per(l.deepComp, l.deepAtt) >= 0.45 ? 'You are killing people over the top.' : n(l.att) >= 8 && per(l.comp, l.att) >= 0.68 ? 'The ball goes where you want it.' : 'Get it out quick when the rush comes.';
     if (pos === 'RB') { a = per(l.after, l.carries); return n(l.carries) >= 5 && a >= 2.5 ? 'First contact does not bring you down. ' + one(a) + ' yards after it, every carry.' : n(l.missed) >= 4 ? n(l.missed) + ' people have missed you in the open.' : n(l.carries) >= 5 && per(l.stuffed, l.carries) > 0.25 ? 'Too many runs are going nowhere. Try the outside.' : 'Keep pounding. The long one is coming.'; }
     if (pos === 'WR' || pos === 'TE') { a = per(l.sep, l.seps); return n(l.seps) >= 3 && a >= 3 ? 'Nobody is close to you. ' + one(a) + ' yards open when the ball gets there.' : n(l.cont) >= 3 && per(l.contWon, l.cont) >= 0.5 ? 'Covered does not mean covered with you.' : n(l.rec) >= 3 && per(l.yac, l.rec) >= 6 ? 'The catch is only the start of it.' : 'Win off the line and he will find you.'; }

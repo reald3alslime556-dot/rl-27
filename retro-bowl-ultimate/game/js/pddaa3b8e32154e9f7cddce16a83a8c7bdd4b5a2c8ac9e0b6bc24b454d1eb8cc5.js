@@ -148,14 +148,16 @@
 
   function open(c, random, output, active, homeField) {
     const ctx = root.g_WebAudioContext;
-    if (!ctx || !root.fetch || root.RBC27FranchiseMatch?.active() ||
-        root.RBC27HighSchools?.active() || root.global?.rbCareerHS?.stage === 'game') return null;
+    const bands = root.RL27Band; // RL 27 performs a song for any school without a recording
+    if (!ctx || !root.fetch || root.RBC27FranchiseMatch?.active() || root.RL27OT7?.run ||
+        (!bands && (root.RBC27HighSchools?.active() || root.global?.rbCareerHS?.stage === 'game'))) return null;
     const local = root.RBC27App || root.location?.origin === 'http://127.0.0.1:27327';
     const base = (local ? 'https://rbc27.pages.dev/' : '') + 'html5game/sound/Fight%20Music/';
     const uids = [0, 1].map(side => Number(root.ds_map_find_value(c.gmlteam[side], 'uid')));
     const teams = uids.map(uid => {
-      const program = programs[uid] || {td: 0};
-      const takes = tracks[uid]?.map((name, i) => ({name, full: i === program.td}));
+      const own = tracks[uid];
+      const program = own ? programs[uid] || {td: 0} : bands?.program || {td: 0};
+      const takes = own ? own.map((name, i) => ({name, full: i === program.td})) : bands?.takes(uid);
       return takes && {uid, program, takes};
     });
     // A venue can have a PA system even if neither school has a recorded fight song.
@@ -179,6 +181,14 @@
     const voices = new Set();
     function load(take) {
       if (closed || !take || take.ready) return;
+      if (take.song) {
+        take.ready = root.RL27Band.render(take.song).then(buffer => {
+          if (closed || !buffer) return null;
+          take.boosts = introLevels(buffer);
+          return buffer;
+        });
+        return;
+      }
       const controller = take.controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 18000);
       const url = base + encodeURIComponent(take.name) + '.mp3' + (take.version || '');
@@ -443,7 +453,7 @@
     function cue(side, event, volume, fallback, home = false) {
       const team = teams[side], part = team?.program[event] ?? team?.program[fallback];
       if (closed || part == null) return;
-      if (team.uid === 35 && event !== 'td') return chant.play(side, event);
+      if (chant && team.uid === 35 && event !== 'td') return chant.play(side, event);
       fade(0.08);
       const sequence = [part].flat().map(i => team.takes[i]);
       request = {event, volume, home, sequence};

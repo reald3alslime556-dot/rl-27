@@ -72,11 +72,20 @@
       ]});
     }); return true;
   }
+  // Off the field with it: the man in front has the trophy over his head and everybody runs after him.
+  function sprint(t, i, up) { var f = Math.floor((t + i * 97) / 480 * 12) % 12, a = Math.sin(f / 12 * Math.PI * 2), b = -a; return {k: 'sprint' + (up ? 'u' : '') + f, p: {h: [2, -14], s: [1, -11], p: [0, -7], a: up ? [-1, -14, 0, -18] : [-1 + a * 3, -9, 1 + a * 5, -8], ab: up ? [3, -14, 4, -18] : [2 + b * 3, -9, 4 + b * 5, -8], l: [a * 3, -4, a * 5 - 1, -1 - Math.max(0, b) * 3], lb: [b * 3, -4, b * 5 - 1, -1 - Math.max(0, a) * 3], y: -Math.abs(a), x: 0}}; }
+  function carry(s, kit, color) {
+    return {hold: 500, auto: 3300, sound: 'win', draw: function (t) {
+      var W = S.W, base = S.H - 20, u = t / 3300, lead = -60 + u * (W + 330), i, x, y; S.stadium(color, t); S.g.fillStyle = '#3f8f3a'; S.g.fillRect(0, S.H - 46, W, 46); S.g.fillStyle = 'rgba(255,255,255,.75)'; for (i = 0; i < 9; i++) S.g.fillRect(((i * 70 - t * 0.02) % (W + 70) + W + 70) % (W + 70) - 20, S.H - 46, 2, 46);
+      for (i = 8; i >= 1; i--) { x = lead - 34 - i * 27; y = base - (i % 3) * 9 + 6; S.man(sprint(t, i), {shirt: kit.shirt, helmet: kit.helmet, pants: kit.pants, skin: ['#8a5a3c', '#e0ac84', '#5b3a28'][i % 3]}, 1.7, x, y); }
+      S.prize({kind: 'rivalry', name: s.cup, pic: s.pic}, lead + 4, base - 31 - Math.abs(Math.sin(t / 480 * Math.PI * 2)) * 2, 44); S.man(sprint(t, 0, true), {shirt: kit.shirt, helmet: kit.helmet, pants: kit.pants, skin: '#8a5a3c'}, 1.8, lead, base);
+    }};
+  }
   function after(s, row) {
     if (!row) return false; var won = s.us > s.them, tie = s.us === s.them, a = S.crest(s.me), b = S.crest(s.foe), W = S.W; if (tie) return false;
     S.kits().then(function (kits) {
       var ca = colors(kits, s.me, '#24407a'), cb = colors(kits, s.foe, '#8a1f2b'), kit = kits[won ? s.me : s.foe] || {shirt: S.css(won ? ca : cb), helmet: '#ffffff', pants: '#ffffff'}, line = won ? row.was === s.me ? 'THE TROPHY STAYS HOME' : row.was == null ? 'THE TROPHY IS YOURS' : 'THE TROPHY COMES HOME' : row.was === s.me ? 'THEY TAKE THE TROPHY' : 'THEY KEEP THE TROPHY';
-      S.open({label: 'Rivalry trophy', scenes: [{hold: 1200, sound: won ? 'win' : 'low', enter: function () { if (won) S.confetti([kit.shirt, kit.helmet, '#ffe08a'], 100); }, draw: function (t) {
+      S.open({label: 'Rivalry trophy', scenes: [carry(s, kit, won ? ca : cb), {hold: 1200, sound: won ? 'win' : 'low', enter: function () { if (won) S.confetti([kit.shirt, kit.helmet, '#ffe08a'], 100); }, draw: function (t) {
         var i, base = S.H - 14, top = Math.max(18, S.H * 0.08), run = S.out(S.span(t, 0, 1100)); S.stadium(won ? ca : cb, t); S.badge((won ? a : b).img, W / 2, S.H - 100, 120, 0.22);
         for (i = 0; i < 7; i++) if (i !== 3) S.man(S.cheer(t, i), {shirt: kit.shirt, helmet: kit.helmet, pants: kit.pants, skin: ['#8a5a3c', '#e0ac84', '#5b3a28'][i % 3]}, 1.6, 90 + i * 50 + (1 - run) * (won ? -300 : 300), base - (i % 2 ? 0 : 12)); S.prize({kind: 'rivalry', name: s.cup, pic: s.pic}, W / 2 + (1 - run) * (won ? -300 : 300), base + 2 - Math.abs(Math.sin(t / 260)) * 5, 60);
         S.fade(S.span(t, 250, 400), function () { S.word(line, W / 2, top, 20, won ? '#ffe08a' : '#ffb0a0', 'center', 350); S.word(s.cup, W / 2, top + 19, 9, '#fff', 'center', 380); S.word(s.mine.toUpperCase() + ' ' + s.us + '     ' + s.theirs.toUpperCase() + ' ' + s.them, W / 2, top + 35, 10, '#fff', 'center', 400); S.word('SERIES SINCE YOU ARRIVED     ' + num(row[s.me]) + ' - ' + num(row[s.foe]), W / 2, top + 50, 8, '#cfd8ff', 'center', 380); });

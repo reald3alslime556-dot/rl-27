@@ -573,7 +573,7 @@
       try{return draw.apply(this,arguments);}finally{root.gml_Script_draw_hd_text=original;}
     };
   }
-  root.RBC27CrowdThemes={options:function(id){return options(id).map(function(t){return t.kind;});},selected:function(){return selection?selection.kind:"default";},count:function(){return themes.size;}};
+  root.RBC27CrowdThemes={paint:function(id,kind){var t=options(id).find(function(q){return q.kind===kind;});return t&&t.mode?{mode:t.mode,primary:t.primary,secondary:t.secondary}:null;},options:function(id){return options(id).map(function(t){return t.kind;});},selected:function(){return selection?selection.kind:"default";},count:function(){return themes.size;}};
 })(typeof window!=="undefined"?window:globalThis);
 
 

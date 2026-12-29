@@ -767,6 +767,11 @@
     var snapped=['snap','hold','flight','return'].indexOf(tx.phase)>=0;
     var kicked=tx.phase==='flight'||tx.phase==='return';
     if(!snapped){p.gmljforce=0;return;}
+    // RL 27: a muffed punt is loose, everybody near it goes after it.
+    if(kicked&&num(b.gmlstate,0)===13){
+      if(Math.hypot(p.x-b.x,p.y-b.y)<320)drive(p,b.x,b.y,0.9);else p.gmljforce=0;
+      return;
+    }
     if(p.rbPuntSide==='kick') {
       if(role==='punter') {
         if(kicked)drive(p,carrier.x,carrier.y,0.97);
@@ -979,6 +984,21 @@
       if(cont.alarm)cont.alarm[0]=0;
     }
     var touchback=!sideline && num(b.gmlstate,0)===20;
+    // RL 27: a muffed punt the kicking team fell on is their ball there.
+    if(!sideline && num(b.gmlstate,0)===10){
+      var lost=clamp((num(b.x,tx.lineX)-1300)*tx.kickerDir/20,-49,49);
+      cancel(cont);
+      if(num(cont.gmlpossession,-1)!==tx.kickingTeam &&
+         root.gml_Script_s_change_possession)
+        root.gml_Script_s_change_possession(cont,other);
+      cont.gmlpossession=tx.kickingTeam;
+      cont.gmldrivedir=tx.kickerDir;cont.gmlkicking=0;
+      cont.gmldown=1;cont.gmlyards=10;cont.gmlscrimmage=lost;
+      cont.gmly_down=clamp(num(b.y,tx.hashY),140,460);cont.gmllast_play=5;
+      completed++;
+      if(root.gml_Script_s_start_replay)root.gml_Script_s_start_replay(cont,other,0);
+      return;
+    }
     var target=touchback?-30:clamp((x-1300)*tx.receiverDir/20,-49,49);
     // A native catch / untouched punt may already have transferred ownership.
     // Only change it when the kicker still owns the ball. Keep the transaction

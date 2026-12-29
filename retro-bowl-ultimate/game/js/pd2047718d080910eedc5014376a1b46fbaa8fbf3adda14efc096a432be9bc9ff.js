@@ -140,7 +140,7 @@
     try {
       if (!root.global.gmlexhibition && typeof root.rb_crowd_rank === 'function') rank = root.rb_crowd_rank(c.gmlteam[1]);
     } catch (_) {}
-    return Math.max(25, Math.min(100, (level + rankBonus(rank) + bigGame(c)) / 8 * 100));
+    return Math.max(25, Math.min(100, (level + rankBonus(rank) + bigGame(c) + (root.RL27GameDay ? root.RL27GameDay.loud(c) : 0)) / 8 * 100));
   }
   // Two-way home field (Realism): rivalry games (+1.5) and night games (+1)
   // draw a louder crowd, on the same 1-8 scale as the crowd level.
@@ -326,7 +326,7 @@
     // Surge: the crowd gets up while the visitors line up.
     var target = 0;
     if (pre && Number(c.gmlpossession) === 0 && !Number(c.gmlkicking))
-      target = pressureSnap(s, c) ? 1 : CALM_SURGE;
+      target = (pressureSnap(s, c) ? 1 : CALM_SURGE) * (root.RL27GameDay && root.RL27GameDay.loud(c) ? 1.35 : 1);
     // A visiting field goal is always a pressure kick, through the aim.
     if (Number(c.gmlpossession) === 0 && fgSetup(c)) target = 1;
     if (s.surge < target) s.surge = Math.min(target, s.surge + SURGE_UP * dt);
