@@ -1,5 +1,5 @@
 """RL 27 face scans. Draws every portrait in html5game/faces from stars.py and the lists below.
-No photos and nobody else's art: each face is a set of drawn features (face shape, hairline, hair, brows, beard, what he wears)
+No photo is in the game and nobody else's art: hair outlines, face widths and skin tones of the 89 men in stars27.py were read off their headshots, and each face is a set of drawn features (face shape, hairline, hair, brows, beard, what he wears)
 on the game's own body. Green, pink and red are the game's uniform masks (jersey, pants and collar, trim).
 The head is 9 wide and 11 tall: x 12-20, y 5-15 on a 32 x 36 card.
 Run: python3 tools/faces/make.py    (needs Pillow)

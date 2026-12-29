@@ -22,7 +22,7 @@ STYLE = {
  'shortlocs': ([5, 7, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 1, 99), 'locs': ([4, 7, 8, 9, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10], 'round', 'rope', 0, 99), 'longlocs': ([4, 7, 8, 9, 10, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 12, 12, 11], 'round', 'rope', 0, 99),
  'braids': ([0, 5, 7, 8, 8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 0, 99), 'cornrows': ([0, 2, 5, 7, 8, 8, 8, 8, 8, 8, 8], 'round', 'rows', 0, 99), 'bun': ([3, 3, 6, 7, 8, 8, 8, 8, 8, 8], 'high', 'line', 0, 99), 'locbun': ([4, 5, 5, 7, 8, 8, 8, 8, 8, 8], 'round', 'rope', 1, 99), 'bald': ([], 'round', 'none', 0, 0), 'balding': ([0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8], 'high', 'curl', 0, 99)}
 JAW = {'round': [0, 0, 1, 1, 2, 3, 4], 'square': [0, 0, 0, 1, 1, 2, 3], 'narrow': [0, 1, 1, 2, 3, 4, 5], 'wide': [-1, 0, 0, 0, 1, 2, 3]}
-D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0)
+D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, map=None, cut=None, low=0, hr='', hl='', hy='')
 def shape(mm): # how wide his face is at the mouth in his headshot (100 is slim, 145 is as wide as they come) -> head and jaw
     return (7, 'narrow') if mm < 107 else (7, 'round') if mm < 113 else (8, 'narrow') if mm < 118 else (8, 'round') if mm < 125 else (8, 'square') if mm < 131 else (9, 'narrow') if mm < 138 else (9, 'round')
 def draw(name, spec, **kit):
@@ -33,7 +33,9 @@ def draw(name, spec, **kit):
         if 0 <= x < 32 and 0 <= y < 36: px[x, y] = tuple(c) + (255,)
     def P(i, y, c): put(15 - i, y, c); put(16 + i, y, c)
     def R(a, b, y, c): [P(i, y, c) for i in range(a, b + 1)]
-    outer, ln, kind, bump, clip = STYLE[o['hair']]; outer = list(o['out'] or outer); inner = list(LINE[o['line'] or ln]); W, chin = o['w'], o['chin']; grow = W - 7
+    if o['hr']: hr, hl = rgb(o['hr']), rgb(o['hl'])
+    hm = o['map'].strip('\n').split('\n') if o['map'] else None; span = {y: [x for x, ch in enumerate(q) if ch != '.'] for y, q in enumerate(hm)} if hm else {} # his own hair, traced
+    outer, ln, kind, bump, clip = STYLE[o['hair']]; outer = [0] * o['low'] + list(o['out'] or outer); inner = [0] * o['low'] + list(LINE[o['line'] or ln]); clip += o['low']; W, chin = o['w'], o['chin']; grow = W - 7
     inner = [max(0, v + grow) if v > 3 else v for v in inner]; outer = [v + grow if v > 4 else v for v in outer]; G, M, T = (0, 255, 0), (255, 0, 255), (255, 0, 0)
     def tint(i, side, y): # which of the hair's two colors goes here
         x = 15 - i if side < 0 else 16 + i; edge = i >= (outer[y] if y < len(outer) else 0) - 3 or y < 3; n = noise(x // 2, (y + x // 2 % 2) // 2, seed)
@@ -61,7 +63,7 @@ def draw(name, spec, **kit):
                     for i in range(0, w): 
                         if noise(i // 1, side, seed, 'top') > (.55 if bump == 1 else .45) and i % 2: 
                             x = 15 - i if side < 0 else 16 + i; px[x, 0] = (0, 0, 0, 0)
-    longer = len(outer) > 14
+    longer = len(outer) > 14 and not hm
     if longer: lock(True)
     # jersey: shirt, collar and sleeve trim in the club's own colors
     for y, w in ((25, 8), (26, 11), (27, 13), (28, 14), (29, 15), (30, 15), (31, 16), (32, 16), (33, 16), (34, 16), (35, 16)): R(0, w - 1, y, G)
@@ -81,14 +83,24 @@ def draw(name, spec, **kit):
     if e > 4: [P(W + 1, y, base) for y in range(12, 11 + e)]; P(W + 1, 13, base); P(W, 13, sh); P(W, 14, sh)
     # the face, with the darker tone running down its edge
     J = JAW[o['jaw']]
-    def half(y): k = chin - y; return W - (J[len(J) - 1 - k] if 0 <= k < len(J) else 0)
-    for y in range(4, chin + 1):
+    def half(y):
+        if o['cut'] and y >= 14: return o['cut'][min(len(o['cut']) - 1, y - 14)]
+        k = chin - y; return W - (J[len(J) - 1 - k] if 0 <= k < len(J) else 0)
+    if hm: # the top of his head, only as far out as his hair goes
+        lo, hi = 99, -1; seen = 0
+        for y in range(0, 10):
+            q = span.get(y) or []; seen += bool(q)
+            if q: lo, hi = min(lo, q[0]), max(hi, q[-1])
+            elif seen: lo, hi = lo - 1, hi + 1
+            if y > 7: lo, hi = 0, 31
+            if seen: [put(x, y, base) for x in range(max(lo, 16 - W), min(hi, 15 + W) + 1)]
+    for y in range(10 if hm else 4 + o['low'], chin + 1):
         w = half(y); top = inner[y] if y < len(inner) and o['hair'] not in ('bald',) else W; R(0, w - 1, y, base); P(w - 1, y, sh)
         if y < chin and half(y + 1) < w: R(half(y + 1) - 1, w - 1, y, sh)
         if y < 10 and o['hair'] != 'bald':
             up = inner[y - 1] if y - 1 < len(inner) else W
             for i in range(up, w): P(i, y, sh)
-    if o['hair'] == 'bald': [(R(0, a, y, base), P(a, y, sh)) for y, a in ((2, W - 4), (3, W - 3), (4, W - 2), (5, W - 1))]; R(1, 3, 4, mix(base, (255, 236, 210), .16))
+    if o['hair'] == 'bald' and not hm: [(R(0, a, y, base), P(a, y, sh)) for y, a in ((2 + o['low'], W - 4), (3 + o['low'], W - 3), (4 + o['low'], W - 2), (5 + o['low'], W - 1))]; R(1, 3, 4, mix(base, (255, 236, 210), .16))
     R(0, half(chin) - 1, chin, sh)
     if o['blush']: c = mix(base, (232, 104, 92), .4); [P(i, 17, c) for i in (3, 4)]
     if o['crease']: P(3, 17, sh); P(4, 18, sh)
@@ -133,9 +145,9 @@ def draw(name, spec, **kit):
         for y, w in {'full': [(chin + 1, half(chin) - 1)], 'big': [(chin + 1, half(chin) + 1), (chin + 2, half(chin)), (chin + 3, half(chin) - 2)]}.get(k, []): R(0, w - 1, y, q)
     if k == 'strap': [P(half(y) - 1, y, q) for y in range(13, chin + 1)]; R(0, half(chin) - 1, chin, q); R(0, 3, chin + 1, q)
     if k == 'goatee' and o['cup']: P(0, 21, bd); [P(i, 22, bd) for i in (0, 2, 3)]; R(0, 3, 23, bd); P(0, 23, bl); R(0, 2, 24, bd); P(4, 21, faint); P(4, 22, faint)
-    elif k in ('goatee', 'goat'): R(0, 1, 22, bd); R(0, 2, 23, bd); R(0, 1, 24, bd); (k == 'goat' and R(0, 2, 22, bd))
-    if k == 'chin': R(0, 1, 22, bd); R(0, 1, 23, bd)
-    if k == 'long': R(0, 1, 22, bd); R(0, 2, 23, bd); R(0, 2, 24, bd); R(0, 1, 25, bd); R(0, 1, 26, bd)
+    elif k in ('goatee', 'goat'): g = chin - 23; R(0, 1, 22 + g, bd); R(0, 2, 23 + g, bd); R(0, 1, 24 + g, bd); (k == 'goat' and R(0, 2, 22 + g, bd))
+    if k == 'chin': R(0, 1, chin - 1, bd); R(0, 1, chin, bd)
+    if k == 'long': g = chin - 23; R(0, 1, 22 + g, bd); R(0, 2, 23 + g, bd); R(0, 2, 24 + g, bd); R(0, 1, 25 + g, bd); R(0, 1, 26 + g, bd)
     mouth()
     u = o['mus']; mc = {'short': q}.get(k, bd if u == 'full' or k in ('full', 'big') else mix(sh, bd, .72))
     if u and o['cup']: P(1, 17, mix(bd, deep, .25)); P(2, 17, mix(bd, deep, .25)); P(3, 18, mix(bd, deep, .35))
@@ -145,21 +157,28 @@ def draw(name, spec, **kit):
     if u == 'bushy': R(0, 3, 17, bd); P(4, 18, bd); R(1, 2, 16, bd); P(0, 16, mix(sh, deep, .45))
     if k == 'goat' or (k in ('full', 'big') and half(20) > 6): P(4, 18, mc) if not o['mouth'] else None
     if o['ear']: c = rgb(o['ear']); P(W, 12 + e, c); P(W, 13 + e, mix(c, ink, .15)) if e > 3 else None
-    if not longer: lock(False)
+    if hm:
+        for y, q in enumerate(hm):
+            for x, ch in enumerate(q):
+                if ch == '.' and 0 < y < 11 and hm[y - 1][x] != '.' and 16 - W <= x <= 15 + W and px[x, y][3]: put(x, y, sh) # its shadow on the forehead
+                if ch != '.': put(x, y, {'k': hr, 'K': hl, 'Y': rgb(o['hy'] or o['hl'])}[ch])
+    elif not longer: lock(False)
     if longer: # only what sits on his forehead; the lengths stay behind the shoulders' front edge
         for y, w in enumerate(outer):
             for side in (-1, 1):
                 a = inner[y] if y < len(inner) else W + 1
                 for i in range(a, w): put(15 - i if side < 0 else 16 + i, y, tint(i, side, y))
-    if o['rag']: # a durag, tied flat
+    if o['rag'] and not hm: # a durag, tied flat
         c = rgb(o['rag']); hi = mix(c, (255, 255, 255), .16)
-        for y, w in enumerate([3, 6, 7, 8, 8, 8, 8]): R(0, W + w - 8 if w > 6 else w, y, c); (y < 6 and P(max(0, w - 5), y, hi))
-        P(W, 7, c); P(W, 8, c); P(W - 1, 7, c); R(0, W, 6, mix(c, (0, 0, 0), .35))
+        z = o['low']
+        for y, w in enumerate([3, 6, 7, 8, 8, 8, 8][z // 2:]): y += z; R(0, W + w - 8 if w > 6 else w, y, c); (y < 6 + z // 2 and P(max(0, w - 5), y, hi))
+        P(W, 8, c); P(W, 9, c); R(0, W, 5 + z, mix(c, (0, 0, 0), .35))
     if o['band']:
         c = rgb(o['band']); c2 = rgb(o['bandd']) if o['bandd'] else mix(c, ink, .2)
-        for y in (4, 5, 6): R(0, W, y, c if y < 6 or o['bandd'] else c2)
-        if o['bandd']: [put(x, y, c2) for y in (4, 5, 6) for x in range(15 - W, 17 + W) if (x + (y % 2) * 2) % 4 < 2]
+        for y in (4 + o['low'], 5 + o['low'], 6 + o['low']): R(0, W, y, c if y < 6 + o['low'] or o['bandd'] else c2)
+        if o['bandd']: [put(x, y, c2) for y in (4 + o['low'], 5 + o['low'], 6 + o['low']) for x in range(15 - W, 17 + W) if (x + (y % 2) * 2) % 4 < 2]
     for x, y, c in o['extra']: # one-off pixels: a lock of hair, a curl, a nose stud
+        if hm and (len(c) < 6 or y < 10): continue
         c = {'k': hr, 'K': hl, 'b': base, 's': sh, 'd': deep, 'B': bd, '.': None}.get(c, 0) if len(c) < 6 else rgb(c)
         if c is None: px[x, y] = (0, 0, 0, 0)
         else: put(x, y, c)

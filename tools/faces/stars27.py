@@ -14,9 +14,9 @@ STARS = {
 'Brock Purdy': dict(skin='e4b18c', wide=111, tone=8, hair='short', c='b', brow='flat', browc='4a2f1a', iris='7a6a35', mouth='grin', lips=1, bridge=1, blush=1, ears=5),
 'Caleb Williams': dict(skin='d29266', wide=125, tone=5, hair='afro', brow='thick', lips=2, mus='full', beard='full', jaw='narrow'),
 'Matthew Stafford': dict(skin='e8b995', wide=120, tone=8, hair='curly', c='b', brow='flat', browc='6b4a2c', iris='6b7a66', bridge=1, mouth='grin', lips=1, beard='short', bc='b', edge=0),
-'Jahmyr Gibbs': dict(skin='935f3c', wide=112, tone=2, hair='locs', brow='thin', lips=3, rag='b9b9be', chain=W, out=[0] * 7 + [9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 10]),
+'Jahmyr Gibbs': dict(low=3, skin='935f3c', wide=112, tone=2, hair='locs', brow='thin', lips=3, rag='b9b9be', chain=W, out=[0] * 6 + [8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 10]),
 'Bijan Robinson': dict(skin='9e6438', wide=109, tone=3, hair='low', out=[0, 0, 6, 7, 7, 8, 8, 8, 8, 8, 8], line='sharp', brow='thin', mouth='big', mus='split', beard='goatee', ear=W, nose=3, extra=[(12, 0, 'k'), (13, 0, 'k'), (18, 0, 'k'), (19, 0, 'k')] + [(x, 1, 'k') for x in (11, 12, 13, 14, 17, 18, 19, 20)]),
-'Kenneth Walker': dict(skin='744528', wide=122, tone=1, hair='bald', brow='drop', nose=3, lips=2, beard='', edge=1, mus='thin', ear=G),
+'Kenneth Walker': dict(low=2, skin='744528', wide=122, tone=1, hair='bald', brow='drop', nose=3, lips=2, beard='', edge=1, mus='thin', ear=G),
 'Christian McCaffrey': dict(skin='ebbc98', wide=105, tone=8, hair='crop', c='b', brow='flat', browc='5a3a22', iris='6f9a8a', lips=1, edge=1, beard='stub', bc='b', bridge=1),
 'Derrick Henry': dict(skin='925a34', wide=127, tone=2, hair='cornrows', line='high', brow='drop', nose=3, lips=3, mus='thin', beard='full', jaw='square'),
 'Jonathan Taylor': dict(out=[0, 5, 7, 8, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10], skin='b47a4c', wide=116, tone=4, hair='braids', brow='drop', mouth='big', mus='split', beard='goatee', extra=[(15, 1, 's'), (16, 2, 's'), (15, 3, 's'), (16, 4, 's')]),
@@ -27,7 +27,7 @@ STARS = {
 'Mike Evans': dict(skin='bf8253', wide=121, tone=5, hair='waves', line='peak', brow='drop', mouth='grin', beard='big', mus='full'),
 'Trey McBride': dict(skin='ecbf9a', wide=139, tone=8, hair='spiky', c='y', out=[7, 8, 9, 9, 9, 9, 9, 9, 8, 8, 8], brow='flat', browc='a87a42', iris='6a90a8', mouth='grin', lips=1, beard='stub', bc='l', bridge=1, extra=[(13, 6, 'k'), (16, 6, 'k'), (13, 7, 'k'), (19, 6, 'k')]),
 'Brock Bowers': dict(skin='e7bc9a', wide=109, tone=8, hair='balding', c='b', out=[0, 3, 5, 6, 7, 8, 8, 8, 8, 8, 8], brow='flat', browc='4a2f1c', iris='6a93a8', lips=1, beard='stub', bc='b', bridge=1, jaw='narrow'),
-'Myles Garrett': dict(skin='86532f', wide=119, tone=2, hair='curltop', band='ece9dc', bandd='17171b', brow='drop', mouth='big', nose=3, mus='full', beard='short'),
+'Myles Garrett': dict(low=2, skin='86532f', wide=119, tone=2, hair='curltop', band='ece9dc', bandd='17171b', brow='drop', mouth='big', nose=3, mus='full', beard='short'),
 'Micah Parsons': dict(skin='85512e', wide=129, tone=2, hair='waves', brow='mean', nose=3, lips=2, mus='thin', beard='full', ear=W),
 'Will Anderson': dict(skin='6f4226', wide=132, tone=1, hair='bigafro', out=[6, 9, 11, 12, 13, 14, 14, 14, 14, 13, 13, 12, 11, 10], brow='thick', nose=3, lips=2, mus='full', beard='big', extra=[(x, y, 'x') for x, y in ()] + [(x, y, c) for x, y, c in ((8, 1, 'ecc874'), (7, 1, 'c4923f'), (10, 0, 'ecc874'), (9, 1, 'ecc874'), (5, 2, 'c4923f'), (6, 3, 'ecc874'), (6, 2, 'ecc874'), (7, 3, 'c4923f'), (4, 4, 'ecc874'), (11, 0, 'c4923f'), (8, 2, 'c4923f'), (4, 5, 'c4923f'))]),
 'Maxx Crosby': dict(skin='e2ba9a', wide=138, tone=8, hair='bald', brow='flat', browc='b06a3a', iris='7fa8b8', lips=1, beard='big', bc='r', mus='full', c='r', rag='1c1c20', bridge=1),
@@ -46,7 +46,7 @@ STARS = {
 'Pat Surtain': dict(skin='b37545', wide=125, tone=4, hair='waves', out=[2, 6, 7, 8, 8, 9, 9, 8, 8, 8, 8], line='sharp', brow='drop', mouth='grin', mus='split', beard='goatee', ear=W),
 'Derek Stingley': dict(skin='ae7348', wide=119, tone=4, hair='longlocs', c='b', bc='k', brow='drop', browc='1c1210', iris='8a8a45', lips=3, mus='split', beard='goatee'),
 'Kyle Hamilton': dict(skin='d2966b', wide=113, tone=6, hair='curls', out=[4, 6, 8, 9, 9, 9, 9, 9, 9, 9, 8, 8], brow='thin', eye='narrow', mouth='big', lips=2),
-'Dak Prescott': dict(skin='bb825a', wide=129, tone=5, hair='buzz', brow='drop', mouth='grin', mus='full', beard='full'),
+'Dak Prescott': dict(low=2, skin='bb825a', wide=129, tone=5, hair='buzz', brow='drop', mouth='grin', mus='full', beard='full'),
 'Drake Maye': dict(skin='efc09e', wide=139, tone=8, hair='side', c='b', out=[5, 8, 9, 9, 9, 9, 9, 9, 8, 8], brow='flat', browc='5f3f26', iris='7a9a9a', mouth='grin', lips=1, bridge=1, blush=1),
 'Trevor Lawrence': dict(skin='ebbd9a', wide=110, tone=8, hair='long', c='m', line='peak', brow='flat', browc='a07a4c', eye='narrow', iris='5a96bb', lips=1, bridge=2, chin=24, ears=0, extra=[(15, 1, 's'), (16, 2, 's'), (15, 3, 's')]),
 'Puka Nacua': dict(skin='be8a63', wide=121, tone=6, hair='mop', c='k', out=[6, 8, 10, 10, 10, 10, 10, 9, 9, 9, 8], brow='thick', eye='narrow', mouth='grin', nose=3, mus='full', beard='full', bc='k'),
@@ -59,8 +59,8 @@ STARS = {
 'Garrett Wilson': dict(skin='a5673c', wide=102, tone=3, hair='curls', out=[4, 6, 8, 9, 9, 10, 10, 10, 9, 10, 9, 9, 8], line='sharp', brow='thin', nose=3, mouth='big', mus='thin', turtle=W, ear='c8c8cc'),
 'DeVonta Smith': dict(skin='dca076', wide=124, tone=5, hair='cornrows', line='high', brow='thin', mouth='big', mus='split', beard='goatee', extra=[(8, 19, 'k'), (7, 20, 'k'), (6, 21, 'K'), (23, 19, 'k'), (24, 20, 'k'), (25, 21, 'K')], jaw='round', edge=1),
 'Zay Flowers': dict(skin='a16438', wide=102, tone=3, hair='bigafro', out=[4, 8, 10, 11, 12, 12, 13, 13, 12, 12, 11, 10, 9], brow='thin', nose=3, mouth='big', ear=G),
-'Chris Olave': dict(skin='c28657', wide=111, tone=5, hair='curls', band='f2f4f8', brow='drop', lips=2, mus='full', beard='full'),
-'Travis Kelce': dict(skin='ddaf8d', wide=112, tone=8, hair='buzz', c='b', brow='flat', browc='5a3a22', iris='7a9a9a', mouth='grin', lips=1, mus='full', beard='full', bc='a', turtle=W, bridge=1, blush=1, crease=1),
+'Chris Olave': dict(low=2, skin='c28657', wide=111, tone=5, hair='curls', band='f2f4f8', brow='drop', lips=2, mus='full', beard='full'),
+'Travis Kelce': dict(low=2, skin='ddaf8d', wide=112, tone=8, hair='buzz', c='b', brow='flat', browc='5a3a22', iris='7a9a9a', mouth='grin', lips=1, mus='full', beard='full', bc='a', turtle=W, bridge=1, blush=1, crease=1),
 'Sam LaPorta': dict(skin='e3b695', wide=118, tone=8, hair='short', c='d', out=[3, 6, 8, 8, 8, 8, 8, 8, 8, 8], brow='flat', browc='3c2618', iris='6a5535', mouth='grin', lips=1, mus='bushy', bc='b', bridge=1),
 'Alvin Kamara': dict(skin='8d5731', wide=108, tone=2, hair='afro', out=[2, 5, 8, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8], line='high', brow='drop', nose=3, lips=3, mus='thin', beard='full', ear=G, chain='c8c8cc', extra=[(20, 15, W)]),
 'James Cook': dict(skin='86512e', wide=122, tone=2, hair='longlocs', brow='drop', eye='sleepy', nose=3, mouth='grin', mus='thin', beard='full'),
@@ -92,3 +92,9 @@ STARS = {
 'Marvin Harrison Jr.': dict(skin='5e3a26', wide=107, tone=2, hair='longlocs', brow='thin', nose=2, mouth='big', chin=24),
 'Cooper DeJean': dict(skin='e8ba99', wide=120, tone=8, hair='curly', c='b', out=[7, 9, 10, 10, 10, 10, 10, 9, 9, 8, 8], line='low', brow='thick', browc='4a2f1c', iris='6a5535', mouth='grin', lips=1, bridge=1, blush=1, ears=5, chain='c8c8cc'),
 }
+
+from shape27 import SHAPE
+from hair27 import HAIR
+for n, h in SHAPE.items(): STARS[n].update(h)
+for n, h in HAIR.items():
+    if n in STARS and not STARS[n].get('hand'): STARS[n].update(h)
