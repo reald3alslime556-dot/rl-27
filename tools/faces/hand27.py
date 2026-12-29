@@ -47,4 +47,10 @@ HAND = {
  '.........k.............k........'], 2)),
 'Trinidad Chambliss': dict(w=9, chin=23, cut=[9, 9, 9, 9, 8, 8, 7, 6, 5, 3], skin='965c32', band='', out=None, hr='100b0a', hl='33282a', pal=dict(W='f6f6f8', w='c6ccd4'), map=half([
  'kkkkk', 'kkkkkkkk', 'kkkkkkkkkk', 'kkkkkkkkkkk.k', 'kkkkkkkkkkkkk', 'kkkkkkkkkkkkkk', 'WWWWkkkkkkkkkk', 'WWWWWWWkkkkkkkk', 'wwwwWWWWkkkkkkk', '....wwwWWkkkkkkk', '.......wWWkkkkk', '.........wkkkkk', '..........kkk.k', '...........kk'], 0, .34)),
+'Dante Moore': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 7, 7, 6, 6, 5, 3], skin='bd8054', tone=5, hair='bigafro', c='k', wide=112, eye='almond', nose='mid', brow='line', bw=3, mouth='grin', lips=2, mus='full', beard='full', hr='1d1311', hl='3d281f', clean=0, map=half([
+ 'kkkkkkk', 'kkkkkkkkk.k', 'kkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkkk', 'kkkkkkkkkkkkk.', 'kkkkkkkkkkkkkk', 'kkkkkkkkkkkkkkk', '......kkkkkkkk', '.......kkkkkkkk', '.......kkkkkkk', '.......kkkkkkkk', '........kkkkkk', '........kkkkkkk',
+ '........kkkkkk', '........kkkkkk', '........kkkkkkk', '........kkkkk', '.......kkkkkk.k', '.......kkkkkk', '.......kkkkk', '........kkk.k', '.........k'], 0, .36)),
+'Dakorien Moore': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 7, 6, 6, 5, 5, 3], skin='a8683f', tone=3, hair='locs', c='k', wide=112, ears=0, eye='almond', nose='mid', brow='curve', bw=3, mouth='big', lips=2, mus='thin', hr='120d0c', hl='342723', pal=dict(b='4a2d1e', B='74482b'), map=half([
+ 'kkkkk', 'kkkkkkk', 'kkkkkkkk', '...kkkkkk', '.....kkkk', '......kkkk', '......kkkk', '......kkkk', '.......kkk', '.......kkkk', '.......kkkk', '.......kkkk', '.......kkkk', '.......kkkk', '.......kkkkk', '.......kkkkk',
+ '......kkbkkb', '......kbkkbk', '......kbBkbk', '......kbBkbB', '......kbBbkB', '.......bB.bBk', '.......bB.bB', '........B..B'], 4, locs=1)),
 }

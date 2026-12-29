@@ -105,4 +105,4 @@ for n, k in EYES.items(): STARS[n]["eye"] = k
 from brow27 import BROW
 for n, k in BROW.items(): STARS[n].update(k)
 from hand27 import HAND
-for n, k in HAND.items(): STARS[n].update(k)
+for n, k in HAND.items(): STARS.setdefault(n, {}).update(k)
