@@ -67,9 +67,9 @@
   function spotAtHash(value) {
     var y = Number(value);
     if (!Number.isFinite(y)) return 300;
-    if (y < 242) return 242;
-    if (y > 364) return 364;
-    return y;
+    // On the hash marks painted for this level (rl27-turf.js).
+    var marks = root.RL27Turf ? root.RL27Turf.spot() : [242, 364];
+    return clamp(y, marks[0], marks[1]);
   }
   // A two-point try (down 6, not kicking) is called like any other snap
   // from the 3: same formation and pass-concept chooser, not the handful

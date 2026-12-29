@@ -28,10 +28,10 @@
     'Nebraska': {ink: W, edge: 'none', far: 'HUSKERS'}, 'Iowa': {bg: '#000000', ink: 2, edge: 'none', near: 'IOWA', logo: 'near'}, 'Wisconsin': {ink: W, edge: 'none'}, 'Washington': {ink: 2, edge: W},
     'Oregon': {ink: 2, edge: 'none'}, 'USC': {ink: 2, edge: 'none'}, 'Illinois': {ink: W, edge: 2, far: 'ILLINI'}, 'Indiana': {ink: W, edge: 'none'}, 'Rutgers': {ink: W, edge: K},
     'Florida State': {ink: 2, edge: 'none'}, 'Clemson': {near: 'CLEMSON', far: 'TIGERS', ink: W, edge: 2, logo: 'both'}, 'NC State': {near: 'NC STATE', ink: W, edge: 'none'},
-    'Kansas': {art: 'wheat', near: 'KANSAS', far: 'KANSAS', ink: W, edge: K}, 'Kansas State': {near: 'K-STATE', far: 'K-STATE', ink: W, edge: 'none', logo: 'both'}, 'Colorado': {bg: '#000000', ink: 2, edge: 'none'},
+    'Kansas': {art: 'wheat', near: 'KANSAS', far: 'KANSAS', ink: W, edge: K}, 'Kansas State': {near: 'K-STATE', far: 'K-STATE', ink: W, edge: 'none', logo: 'both', flat: W}, 'Colorado': {bg: '#000000', ink: 2, edge: 'none'},
     'Oklahoma State': {near: 'OKLAHOMA STATE', far: 'OKLAHOMA STATE', bg: 1, ink: K, edge: 'none'}, 'Arizona': {ink: W, edge: 'none'}, 'Texas Tech': {ink: W, edge: K}, 'West Virginia': {bg: 2, ink: 1, edge: 'none', art: 'lines', stripe: ['#EAAA00']},
     'UCF': {bg: '#000000', ink: 2, edge: 'none', near: 'UCF'}, 'Cincinnati': {bg: 2, ink: W, edge: K}, 'Boise State': {bg: 2, ink: 1, edge: W}, 'Colorado State': {ink: W, edge: 'none'},
-    'Wyoming': {bg: 2, ink: 1, edge: 'none', art: 'peaks'}, 'Coastal Carolina': {bg: 2, ink: K, edge: 'none'}, 'Rice': {ink: W, edge: 'none'}, 'Fresno State': {ink: W, edge: 'none'}, 'Eastern Michigan': {ink: W, edge: 'none'}
+    'Wyoming': {bg: 2, ink: 1, edge: 'none', art: 'peaks'}, 'Coastal Carolina': {bg: 2, ink: K, edge: 'none'}, 'Rice': {ink: W, edge: 'none'}, 'Fresno State': {ink: W, edge: 'none'}, 'Eastern Michigan': {ink: W, edge: 'none'}, 'Eastern Washington': {bg: '#000000', ink: W, edge: 1}
   };
   // 5 x 7 block letters. The outer rows and columns become the strokes, whatever the size.
   var FONT = {A: '01110 10001 10001 11111 10001 10001 10001', B: '11110 10001 10001 11110 10001 10001 11110', C: '01111 10000 10000 10000 10000 10000 01111', D: '11110 10001 10001 10001 10001 10001 11110', E: '11111 10000 10000 11110 10000 10000 11111', F: '11111 10000 10000 11110 10000 10000 10000', G: '01111 10000 10000 10011 10001 10001 01111', H: '10001 10001 10001 11111 10001 10001 10001', I: '111 010 010 010 010 010 111', J: '00011 00001 00001 00001 10001 10001 01110', K: '10001 10010 10100 11000 10100 10010 10001', L: '10000 10000 10000 10000 10000 10000 11111', M: '10001 11011 10101 10101 10001 10001 10001', N: '10001 11001 11001 10101 10011 10011 10001', O: '01110 10001 10001 10001 10001 10001 01110', P: '11110 10001 10001 11110 10000 10000 10000', Q: '01110 10001 10001 10001 10101 10010 01101', R: '11110 10001 10001 11110 10100 10010 10001', S: '01111 10000 10000 01110 00001 00001 11110', T: '11111 00100 00100 00100 00100 00100 00100', U: '10001 10001 10001 10001 10001 10001 01110', V: '10001 10001 10001 10001 01010 01010 00100', W: '10001 10001 10001 10101 10101 11011 10001', X: '10001 01010 01010 00100 01010 01010 10001', Y: '10001 10001 01010 00100 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111',
@@ -46,7 +46,7 @@
     var l = LOOK[team.name] || {}, use = function (v, d) { return v === 1 ? team.primary : v === 2 ? team.secondary : v || d; }, bg = other && l.farBg || use(l.bg, team.primary), back = bg === GRASS ? '#4f8f23' : bg;
     var ink = use(l.ink, apart(team.secondary, back) > 60 ? team.secondary : lum(back) > 150 ? K : W); if (apart(ink, back) < 30) ink = lum(back) > 150 ? K : W;
     var words = other ? l.far != null ? l.far : String(team.mascot || team.name).toUpperCase() : l.near != null ? l.near : String(team.name).toUpperCase();
-    return {bg: bg, ink: ink, edge: l.edge === 'none' ? '' : use(l.edge, lum(ink) > 120 ? lum(back) > 90 ? K : '' : W), words: words, slant: !!l.slant, art: l.farArt ? other ? l.farArt : '' : l.art || '', stripe: l.stripe, full: !!l.full, logo: l.logo === 'both' || l.logo === 'near' && !other};
+    return {bg: bg, ink: ink, edge: l.edge === 'none' ? '' : use(l.edge, lum(ink) > 120 ? lum(back) > 90 ? K : '' : W), words: words, slant: !!l.slant, art: l.farArt ? other ? l.farArt : '' : l.art || '', stripe: l.stripe, full: !!l.full, flat: l.flat, logo: l.logo === 'both' || l.logo === 'near' && !other};
   }
 
   // ---- Block letters ----------------------------------------------------------------------------------
@@ -73,6 +73,9 @@
   // Words centered on (cx, cy), at most w x h, all in field pixels.
   function letters(g, text, cx, cy, w, h, ink, edge, slant, px) {
     text = String(text); if (!text) return;
+    // The collegiate block font the high school and NFL fields use. The drawn letters below are the fallback.
+    var B = root.RBC27HighSchoolFields, face = B && B.block && B.block(text, Math.floor(w) + 8, Math.floor(h) + 6, ink, edge, slant);
+    if (face) { g.imageSmoothingEnabled = false; g.drawImage(face, Math.round(cx - face.width / 2), Math.round(cy - face.height / 2)); return; }
     // Long names get a finer block, or the letters would close up.
     if (!px) px = (w / PX - 2 * (text.length - 1)) / text.length < 8.5 ? 1 : PX;
     // Letters stay in proportion: a long name is shorter, not just thinner.
@@ -81,9 +84,9 @@
     g.fillStyle = ink; for (k in L.cells) { a = k.split(','); g.fillRect(x0 + a[0] * px, y0 + a[1] * px, px, px); }
   }
   // A logo shrunk onto the same blocks.
-  function stamp(g, logo, cx, cy, w, h) {
+  function stamp(g, logo, cx, cy, w, h, flat) { // flat: one color, for a logo that would sink into the paint
     var k = Math.min(w / logo.naturalWidth, h / logo.naturalHeight), a = Math.max(1, Math.round(logo.naturalWidth * k / PX)), b = Math.max(1, Math.round(logo.naturalHeight * k / PX)), c = root.document.createElement('canvas'), q = c.getContext('2d'); c.width = a; c.height = b;
-    q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(logo, 0, 0, a, b); var d = q.getImageData(0, 0, a, b); for (var i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] < 110 ? 0 : 255; q.putImageData(d, 0, 0);
+    q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(logo, 0, 0, a, b); var d = q.getImageData(0, 0, a, b); for (var i = 3; i < d.data.length; i += 4) { d.data[i] = d.data[i] < 110 ? 0 : 255; if (flat) { var f = rgb(flat), t = lum('#' + [0, 1, 2].map(function (n) { return ('0' + d.data[i - 3 + n].toString(16)).slice(-2); }).join('')) > 150; for (var n = 0; n < 3; n++) d.data[i - 3 + n] = f[n]; if (t) d.data[i] = 0; } } q.putImageData(d, 0, 0);
     g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((cx - a * PX / 2) / PX) * PX, Math.round((cy - b * PX / 2) / PX) * PX, a * PX, b * PX);
   }
 
@@ -108,7 +111,7 @@
     if (p.art === 'palms') { // a palmetto before the word
       [[7]].forEach(function (q) { x = q[0]; dot(x, 24, W, 2, 13); dot(x - 3, 37, W, 8, 1); ['..##..##..', '.#..##..#.', '#.######.#', '.##.##.##.', '#..####..#', '..#.##.#..'].forEach(function (r, b) { for (var a = 0; a < r.length; a++) if (r[a] === '#') dot(x - 4 + a, 17 + b, W); }); }); cx = w / 2 + 12; tw -= 26;
     }
-    if (p.logo && logo) { stamp(g, logo, 24, h / 2, 42, 60); cx = w / 2 + 22; tw -= 46; }
+    if (p.logo && logo) { stamp(g, logo, 24, h / 2, 42, 60, p.flat); cx = w / 2 + 22; tw -= 46; }
     letters(g, p.words, cx, cy, tw, th, p.ink, p.edge, p.slant);
   }
   var api = {LOOK: LOOK, FONT: FONT, plan: plan, draw: draw, letters: letters, layout: layout, stamp: stamp, GRASS: GRASS};

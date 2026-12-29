@@ -158,7 +158,7 @@
        root.RBDefense.playing(cont))return true;
   });
   // First pixel of each three-pixel stripe on all 32 pro field tiles.
-  const hashRows=Object.freeze([100,132]);
+  const hashRows=Object.freeze([106,126]);
   function matchVenue(cont){
     if((!valid()&&!root.global?.rbCollegeExhibition) || !cont?.gmlteam) return null;
     const uid=team=>Number(root.ds_map_find_value(team,'uid'));

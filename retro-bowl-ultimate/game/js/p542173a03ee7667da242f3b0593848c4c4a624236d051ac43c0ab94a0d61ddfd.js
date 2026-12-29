@@ -160,14 +160,17 @@
     var pixel=style.pixel, ss=style.ss, cols=Math.floor(w/pixel),rows=Math.floor(h/pixel);
     w=cols*pixel;h=rows*pixel;
     var src=canvas(w*ss,h*ss),ctx=src.getContext('2d',{willReadFrequently:true});
-    ctx.font='100px "'+style.family+'"';ctx.textAlign='left';ctx.textBaseline='alphabetic';
-    var p=plan(ctx,text,(w-8)*ss,(h-8)*ss,wrap),scale=p.scale;
-    var top=(src.height-p.height*scale)/2;
+    ctx.font='100px "'+style.family+'","'+LOGO_FONT+'"';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    var lean=style.slant||0,p=plan(ctx,text,(w-8-lean*h*0.6)*ss,(h-8)*ss,wrap),scale=p.scale;
+    // Schools paint a long name tall and narrow: one line may grow up the end zone.
+    var tall=style.tall&&p.lines.length===1?Math.max(1,Math.min(style.tall,(h-8)*ss/(p.height*scale))):1;
+    var top=(src.height-p.height*scale*tall)/2;
     ctx.fillStyle='#FFFFFF';
     for(var i=0;i<p.lines.length;i++){
       var m=p.lines[i],x=(src.width-m.width*scale)/2;
-      ctx.save();ctx.translate(x+m.left*scale,top+m.ascent*scale);
-      ctx.scale(scale,scale);ctx.fillText(m.text,0,0);ctx.restore();
+      ctx.save();ctx.translate(x+m.left*scale,top+m.ascent*scale*tall);
+      if(lean)ctx.transform(1,0,-lean,1,-lean*m.height*scale*tall/2,0);
+      ctx.scale(scale,scale*tall);ctx.fillText(m.text,0,0);ctx.restore();
       top+=(m.height+p.gap)*scale;
     }
     var alpha=blurAlpha(ctx.getImageData(0,0,src.width,src.height).data,src.width,src.height);
@@ -218,10 +221,34 @@
   function endzoneLettering(text,w,h,fill,outline){
     return lettering(text,w,h,fill,outline,true,ENDZONE_STYLE);
   }
+  // The same end zone letters for the college fields (rl27-endzones.js, rl27-bowls.js). Null until the font is in.
+  function block(text,w,h,fill,outline,slant){
+    if(!root.document.fonts || !root.document.fonts.check('20px "'+ENDZONE_FONT+'"'))return null;
+    text=String(text||'').replace(/\s*\([^)]*\)/g,'');
+    return lettering(text,w,h,fill,outline||null,text.trim().length>14,Object.assign({},ENDZONE_STYLE,{tall:1.9,slant:slant?0.24:0}));
+  }
+  // Schools that share a team are listed together: the first one hosts.
+  function hostName(name){
+    var full=clean(name), first=clean(full.replace(/\s*[\[(][^\])]*[\])]?/g,'').split('/')[0]);
+    return first||full;
+  }
+  // The stock turf has the old game's marks at midfield and on the 25s. Cover them with the same columns of clean grass.
+  function wipe(ctx,row,left,mid){
+    var x=left-51;
+    function copy(cx,w,from,to,h){ctx.drawImage(ctx.canvas,x+cx-w/2,row+from,w,h,x+cx-w/2,row+to,w,h);}
+    if(mid){copy(651,72,136,102,14);copy(651,72,136,116,14);}
+    [401,901].forEach(function(cx){copy(cx,30,66,36,26);copy(cx,30,143,171,26);});
+  }
   function decorate(ctx,team,geometry){
+    // The NFL's numbers sit farther in, so the logo is a little smaller.
+    if(team.crest&&root.RL27Turf&&(team.level||root.RL27Turf.level())==='nfl')team=Object.assign({},team,{crest:root.RL27Turf.fit(team.crest,104,62)});
+    else if(team.crest&&root.RL27Turf)team=Object.assign({},team,{crest:root.RL27Turf.fit(team.crest,160,86)});
+    if(!team.crest)team=Object.assign({},team,{name:hostName(team.name)});
     var p=palette(team),left=geometry.left,right=geometry.right;
     var school=endzoneLettering(team.name,left.h-12,Math.min(68,left.w-12),'#FFFFFF',p.endzoneOutline);
-    var mascot=endzoneLettering(team.mascot,right.h-12,Math.min(68,right.w-12),'#FFFFFF',p.endzoneOutline);
+    // The Super Bowl: one end zone for each club.
+    var far=team.away?palette(team.away):p;
+    var mascot=endzoneLettering(team.away?team.away.mascot:team.mascot,right.h-12,Math.min(68,right.w-12),'#FFFFFF',far.endzoneOutline);
     var mark=team.crest?null:midfieldLogo(team);
     ctx.save();ctx.imageSmoothingEnabled=false;
     try{
@@ -235,15 +262,17 @@
       }
       geometry.rows.forEach(function(row){
         var offset=row-geometry.firstRow;
+        if(root.RL27Turf)root.RL27Turf.paint(ctx,left.x-51,row,team.level||root.RL27Turf.level(),team.club||team.name);
+        else wipe(ctx,row,left.x,!team.crest);
         var l={x:left.x,y:left.y+offset,w:left.w,h:left.h};
         var r={x:right.x,y:right.y+offset,w:right.w,h:right.h};
         // Same bowl endzone slots and orientation; only the interior is painted.
-        ctx.fillStyle=p.primary;ctx.fillRect(l.x,l.y,l.w,l.h);ctx.fillRect(r.x,r.y,r.w,r.h);
+        ctx.fillStyle=p.primary;ctx.fillRect(l.x,l.y,l.w,l.h);ctx.fillStyle=far.primary;ctx.fillRect(r.x,r.y,r.w,r.h);
         rotated(ctx,l,school,-1);rotated(ctx,r,mascot,1);
         if(mark)ctx.drawImage(mark,cx-mark.width/2,cy+offset-mark.height/2);
         else if(team.crest){
           // Clean turf from the 30 first, or the old painted wordmark shows round the logo.
-          ctx.drawImage(ctx.canvas,cx+155,cy+offset-46,90,92,cx-45,cy+offset-46,90,92);
+          if(!root.RL27Turf)ctx.drawImage(ctx.canvas,cx+155,cy+offset-46,90,92,cx-45,cy+offset-46,90,92);
           ctx.drawImage(team.crest,cx-Math.round(team.crest.width/2),cy+offset-Math.round(team.crest.height/2));
           if(team.sides)[-194,194].forEach(function(d){ctx.drawImage(team.sides,cx+d-32,cy+offset-22,64,45);});
         }
@@ -254,5 +283,5 @@
     }
   }
   root.RBC27HighSchoolFields={ready:ready,replacement:replacement,parseReplacements:parseReplacements,initials:initials,palette:palette,signature:signature,
-    blurAlpha:blurAlpha,mosaicMask:mosaicMask,midfieldLogo:midfieldLogo,menuLogoUrl:menuLogoUrl,menuReady:menuReady,scorebugLogo:scorebugLogo,endzoneLettering:endzoneLettering,decorate:decorate};
+    blurAlpha:blurAlpha,mosaicMask:mosaicMask,midfieldLogo:midfieldLogo,menuLogoUrl:menuLogoUrl,menuReady:menuReady,scorebugLogo:scorebugLogo,endzoneLettering:endzoneLettering,block:block,decorate:decorate};
 })(typeof window!=='undefined'?window:null);

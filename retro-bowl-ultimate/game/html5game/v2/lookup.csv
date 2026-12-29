@@ -196,7 +196,7 @@ uid	name	file	song	logo	color	teamtext	style	color2	endzone
 226	LIU	82.png		LIU Sharks.png	69B3E7	Sharks		FFC72C	
 227	Merrimack	65.png		Merrimack Warriors.png	003768	Warriors		F1C400	
 228	Sacred Heart	160.png		Sacred Heart SHU.png	CD1041	Pioneers		B1B3B6	
-229	Saint Francis	_basic.png		Saint Francis Red Flashes.png	BD1F25	Red Flash		FFFFFF	
+229	Saint Francis	saint_francis.png		Saint Francis Red Flashes.png	BD1F25	Red Flash		FFFFFF	
 230	Stonehill	86.png		Stonehill Skyhawks.png	2F2975	Skyhawks		FFFFFF	
 231	Wagner	87.png		Wagner Seahawks.png	004331	Seahawks		A2AAAD	
 232	Eastern Illinois	89.png		Eastern Illinois.png	004C97	Panthers		75787B	
@@ -334,7 +334,7 @@ bowl:5043	Cactus Bowl	cactus.png					1
 bowl:5044	Frisco Bowl	frisco.png					1		
 bowl:5045	Poinsettia Bowl	ponsettia.png					1		
 bowl:6002	Big Ten Conference Championship Game	bigten.png							
-neutral	Neutral Site	_basic.png							
+neutral	Neutral Site	neutral.png							
 bowl:4000	NCAA FCS Championship	fcs.png					1		
 bowl:6000	American Athletic Conference Championship Game								
 bowl:6001	Atlantic Coast Conference Championship Game	acc.png							
@@ -510,9 +510,9 @@ rivalry:61:64	Oklahoma vs Texas (Red River Rivalry)	oklahoma_texas.png					1
 456	South Dakota Mines	d2/field_sdmines.png		d2/sd-mines.png	071D49	Hardrockers		B3A369	
 457	Western Colorado	d2/field_westerncolorado.png		d2/western-colorado.png	A71930	Mountaineers		565A5C	
 458	Northeastern State	d2/northeastern_state.png		d2/northeastern-state.png	00703C	RiverHawks		FFFFFF
-bowl:4101	D2 Super Region 1 Playoff	_basic.png					0		
-bowl:4102	D2 Super Region 2 Playoff	_basic.png					0		
-bowl:4103	D2 Super Region 3 Playoff	_basic.png					0		
-bowl:4104	D2 Super Region 4 Playoff	_basic.png					0		
+bowl:4101	D2 Super Region 1 Playoff	d2playoff.png					0		
+bowl:4102	D2 Super Region 2 Playoff	d2playoff.png					0		
+bowl:4103	D2 Super Region 3 Playoff	d2playoff.png					0		
+bowl:4104	D2 Super Region 4 Playoff	d2playoff.png					0		
 bowl:4100	NCAA Division II Football National Championship	d2title.png					1
 bowl:990001	CFPA Title Game	CFPA_National_TITLE.png					4		

@@ -101,6 +101,7 @@
     'poptart.png': R(['POP-TARTS', 'BOWL'], 'pastry', '#1d4f9e', white), 'rico.png': R(['PUERTO RICO', 'BOWL'], 'palm', '#b5142c', white, B),
     'ponsettia.png': R(['POINSETTIA', 'BOWL'], 'poinsettia', '#1f5a34', white), 'celebration.png': R(['CELEBRATION', 'BOWL'], 'burst', '#1b1b26', gold),
     'fcs.png': R(['FCS', 'CHAMPIONSHIP'], 'football', '#12306b', white, {small: ['TITLE', 'GAME']}), 'd2title.png': R(['DIVISION II', 'CHAMPIONSHIP'], 'football', '#0f4a34', white, {small: ['TITLE', 'GAME']}),
+    'neutral.png': {w: ['NEUTRAL'], c1: '#12306b', c2: white, plain: 1}, // a neutral site: clean turf, the two teams' end zones
     'd2playoff.png': R(['DIVISION II', 'PLAYOFFS'], 'football', '#0f4a34', white),
     'acc.png': R(['CHAMPIONSHIP'], '', '#013ca6', white, {logo: 'FBS_ACC'}), 'big12.png': R(['CHAMPIONSHIP'], '', '#14141f', white, {logo: 'FBS_B12'}),
     'bigten.png': R(['CHAMPIONSHIP'], '', '#0088ce', white, {logo: 'FBS_B1G'}), 'sec.png': R(['CHAMPIONSHIP'], '', '#004b8d', '#ffd046', {logo: 'FBS_SEC'}),
@@ -126,7 +127,8 @@
     g.drawImage(c, 0, 0); return o;
   }
   function word(g, text, x, y, size, color, max, edge) {
-    g.font = '900 ' + size + 'px "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var block = size > 14 && root.document.fonts && root.document.fonts.check('20px RBC27Colleges');
+    g.font = block ? (size + 1) + 'px RBC27Colleges' : '900 ' + size + 'px "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (edge) { g.strokeStyle = edge; g.lineWidth = Math.max(3, size / 5); g.lineJoin = 'round'; g.strokeText(text, x, y, max); }
     g.fillStyle = color; g.fillText(text, x, y, max);
   }
@@ -147,9 +149,15 @@
   }
   var SPOTS = [[401, 47], [401, 186], [901, 47], [901, 186]];
   function stampMarks(g, m) { SPOTS.forEach(function (s) { g.drawImage(m, s[0] - m.width / 2, s[1] - m.height / 2); }); }
-  function ground(g, color) { // colored turf: only the grass changes, never people or paint
+  function ground(g, color, from) { // two colors take turns every five yards from the goal line
+    if (Array.isArray(color[0])) return bands(g, color, from); // colored turf: only the grass changes, never people or paint
     var d = g.getImageData(0, 0, W, H), p = d.data;
     for (var i = 0; i < p.length; i += 4) { if (!(p[i + 1] > p[i + 2] * 1.8 && p[i] < p[i + 1] * 0.86)) continue; var v = 0.55 + p[i + 1] / 320; for (var k = 0; k < 3; k++) p[i + k] = Math.min(255, color[k] * v); }
+    g.putImageData(d, 0, 0);
+  }
+  function bands(g, colors, from) {
+    var d = g.getImageData(0, 0, W, H), p = d.data;
+    for (var i = 0; i < p.length; i += 4) { if (!(p[i + 1] > p[i + 2] * 1.8 && p[i] < p[i + 1] * 0.86)) continue; var x = i / 4 % W, c = colors[Math.abs(Math.floor((x - from) / 50)) % 2], v = 0.55 + p[i + 1] / 320; for (var k = 0; k < 3; k++) p[i + k] = Math.min(255, c[k] * v); }
     g.putImageData(d, 0, 0);
   }
   function grass(g, x, y, w, h, c) { var d = g.getImageData(x, y, w, h), p = d.data; for (var i = 0; i < p.length; i += 4) if (p[i + 1] > p[i + 2] * 1.8 && p[i] < p[i + 1] * 0.86) { p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; } g.putImageData(d, x, y); }
@@ -168,7 +176,7 @@
   }
   function paint(base, r, geo, logo) {
     var c = canvas(W, H), g = c.getContext('2d', {willReadFrequently: true}); g.imageSmoothingEnabled = false;
-    g.drawImage(base, geo.x, geo.y, W, H, 0, 0, W, H); wipe(g);
+    g.drawImage(base, geo.x, geo.y, W, H, 0, 0, W, H); if (root.RL27Turf) root.RL27Turf.paint(g, 0, 0, 'college', ''); else wipe(g);
     if (r.turf) ground(g, r.turf);
     geo.ends.forEach(function (z, i) {
       if (r.ends === 'flag') return flag(g, z);
@@ -177,7 +185,8 @@
       g.fillStyle = i ? AWAY : HOME; g.fillRect(z.x, z.y, z.w, z.h);
       if (r.side) { grass(g, i ? MID : 52, 23, 599, 6, i ? [186, 7, 170] : [23, 200, 35]); g.fillRect(i ? MID : 52, 204, 599, 9); }
     });
-    var e = emblem(r, logo, !r.logo); g.drawImage(e, MID - 115, CY - 63);
+    if (r.plain) return c;
+    var e = emblem(r, logo, !r.logo), T = root.RL27Turf; if (T) { e = T.fit(e, 150, 86); g.drawImage(e, MID - Math.round(e.width / 2), 117 - Math.round(e.height / 2)); } else g.drawImage(e, MID - 115, CY - 63);
     if (logo && r.logo) { var s = Math.min(46 / logo.naturalWidth, 26 / logo.naturalHeight), m = canvas(50, 28), q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(logo, 25 - logo.naturalWidth * s / 2, 14 - logo.naturalHeight * s / 2, logo.naturalWidth * s, logo.naturalHeight * s); stampMarks(g, rim(crisp(m), white, 1)); }
     else stampMarks(g, mark(r.small || r.w, r.c1, r.c2));
     return c;
@@ -189,9 +198,10 @@
     return own.then(function (list) { return list.indexOf(file) < 0 ? null : picture('html5game/fields/custom/' + encodeURIComponent(file)); });
   }
   function slug(name) { return String(name || '').toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function fonts() { var F = root.RBC27HighSchoolFields; return F && F.ready ? F.ready().catch(function () {}) : Promise.resolve(); }
   function tile(base, file, geo) {
     var r = FIELDS[file];
-    return custom(file).then(function (mine) {
+    return fonts().then(function () { return custom(file); }).then(function (mine) {
       if (mine && mine.naturalWidth === W && mine.naturalHeight === H) { var c = canvas(W, H); c.getContext('2d').drawImage(mine, 0, 0); return c; }
       return (r.logo ? picture('html5game/logos/conferences/' + r.logo + '.png') : r.art ? picture('html5game/logos/bowls/' + slug(r.w.join(' ')) + '.png') : Promise.resolve(null)).then(function (logo) {
         if (!r.host || r.hosts || !root.RL27Endzones) return paint(base, r, geo, logo);
@@ -205,10 +215,10 @@
   function badge() { var c = canvas(30, 40), g = c.getContext('2d'); oval(g, 15, 20, 13, 19, gold); oval(g, 15, 20, 10, 16, '#111118'); line(g, gold, 3, [15, 10, 15, 30]); [14, 20, 26].forEach(function (y) { line(g, gold, 3, [10, y, 20, y]); }); return sized(crisp(c)); }
   // A team's name for its end zone: big letters, with its logo when there is room.
   function nameplate(name, trim, back, logoFile) {
-    return (logoFile ? picture('html5game/logos/' + logoFile.split('/').map(encodeURIComponent).join('/')) : Promise.resolve(null)).then(function (logo) {
+    var team = String(name); return fonts().then(function () { return logoFile ? picture('html5game/logos/' + logoFile.split('/').map(encodeURIComponent).join('/')) : null; }).then(function (logo) {
       name = String(name).toUpperCase(); if (name.length > 11) logo = null;
       var c = canvas(163, 60), g = c.getContext('2d'), left = logo ? 50 : 0, far = function (a, b) { a = rgb(a); b = rgb(b); return Math.abs(a[0] - b[0]) * 0.3 + Math.abs(a[1] - b[1]) * 0.6 + Math.abs(a[2] - b[2]) * 0.1; };
-      var dark = rgb(back), light = dark[0] * 0.3 + dark[1] * 0.6 + dark[2] * 0.1 > 150, color = far(trim, back) > 70 ? trim : light ? ink : white, edge = far(color, ink) > 60 ? ink : white;
+      var dark = rgb(back), light = dark[0] * 0.3 + dark[1] * 0.6 + dark[2] * 0.1 > 150, look = root.RL27Endzones.LOOK[team] || {}, color = look.ink === white ? white : far(trim, back) > 70 ? trim : light ? ink : white, edge = far(color, ink) > 60 ? ink : white;
       if (logo) { var k = Math.min(42 / logo.naturalWidth, 46 / logo.naturalHeight), w = logo.naturalWidth * k, h = logo.naturalHeight * k; g.imageSmoothingQuality = 'high'; g.drawImage(logo, 25 - w / 2, 30 - h / 2, w, h); crisp(c); c = rim(c, light ? ink : white, 1); g = c.getContext('2d'); }
       var room = 163 - left - 6; root.RL27Endzones.letters(g, name, left + 3 + room / 2, 30, room, 56, color, edge);
       var d = g.getImageData(0, 0, 163, 60), q = d.data; for (var i = 0; i < q.length; i++) if (i % 4 < 3) q[i] = Math.min(255, Math.round(q[i] / 36) * 36); g.putImageData(d, 0, 0); return sized(c);
@@ -221,11 +231,11 @@
   }
   function painted(team, far, w, h) { // rl27-endzones.js, on its own flat canvas
     var Z = root.RL27Endzones, p = Z.plan(team, far);
-    return (p.logo && team.logo ? picture('html5game/logos/' + team.logo.split('/').map(encodeURIComponent).join('/')) : Promise.resolve(null)).then(function (logo) { var c = canvas(w, h); Z.draw(c.getContext('2d', {willReadFrequently: true}), p, w, h, team, logo); return c; });
+    return fonts().then(function () { return p.logo && team.logo ? picture('html5game/logos/' + team.logo.split('/').map(encodeURIComponent).join('/')) : null; }).then(function (logo) { var c = canvas(w, h); Z.draw(c.getContext('2d', {willReadFrequently: true}), p, w, h, team, logo); return c; });
   }
   function lay(g, im, x, y, w, h, turn) { // turned to run along the goal line, filling the end zone
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x + w / 2, y + h / 2); g.rotate(turn * Math.PI / 2); g.imageSmoothingEnabled = im.width !== h; g.imageSmoothingQuality = 'high'; g.drawImage(im, -h / 2, -w / 2, h, w); g.restore();
   }
-  root.RL27Bowls = {painted: painted, endzone: endzone, lay: lay, slug: slug, nameplate: nameplate, has: function (f) { return Object.prototype.hasOwnProperty.call(FIELDS, f); }, tile: tile, round: round, badge: badge, fields: FIELDS, art: ART};
+  root.RL27Bowls = {painted: painted, ground: ground, endzone: endzone, lay: lay, slug: slug, nameplate: nameplate, has: function (f) { return Object.prototype.hasOwnProperty.call(FIELDS, f); }, tile: tile, round: round, badge: badge, fields: FIELDS, art: ART};
   if (typeof module !== 'undefined') module.exports = root.RL27Bowls;
 })(typeof window !== 'undefined' ? window : globalThis);

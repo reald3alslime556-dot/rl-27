@@ -19,7 +19,7 @@
   function on() { return api.enabled && R.on('rl27Beef') && !R.online(); }
   function get(t, k) { return root.ds_map_find_value(t, k); }
   function hs() { return root.global && root.global.rbCareerHS || null; }
-  function clubName(id) { return String(root.RBC27Franchise.club(id).mascot || ''); }
+  function clubName(id) { var c = root.RBC27Franchise.club(id); return String(c && c.mascot || ''); }
   function archClubs(a, b) { return a >= 0 && b >= 0 && a !== b && K.arch(clubName(a), clubName(b)); }
   function clubOf(r) { // where he plays today: he may have been traded since the last look
     var t = r && r.pid != null && root.RBC27ProLeague && root.RBC27ProLeague.state(), i; if (t) for (i = 0; i < t.teams.length; i++) if (t.teams[i].some(function (p) { return p.id === r.pid; })) return i; return -1;
