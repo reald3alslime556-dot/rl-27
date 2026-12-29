@@ -1,6 +1,6 @@
 /*
  * RL 27 moves: swim and spin past a blocker, rip the ball out from behind,
- * and the catches people replay.
+ * and a little extra reach for good hands.
  *
  * SWIM / SPIN / BULL (you, on defense): when your man is locked up with a
  *   blocker. Three buttons on the right on a touch screen (they light up when he
@@ -9,19 +9,18 @@
  *   the blocker back into the pocket, then throws him off. Lose and he is stuck.
  * STRIP: right behind the runner. A quick swipe any way on a touch screen, F, or L1. Low odds, and a miss
  *   costs you a step.
- * CATCHES (both teams): one-handed grabs, toe-taps by the sideline and jump
- *   balls over a defender. A little extra reach, rolled once a throw; better
- *   hands and stars get it more often.
+ * HANDS (both teams): a little extra reach, rolled once a throw; better hands
+ *   and stars get it more often. Nothing to see: that is rl27-catches.js.
  *
- * Offline only. Odds: rl27-moves-core.js. Uses the catch.reach and
- * catch.completed modifiers and layers obj_player's draw event. Load after
+ * Offline only. Odds: rl27-moves-core.js. Uses the catch.reach
+ * modifier and layers obj_player's draw event. Load after
  * rl27-hits and rl27-xfactor. Off: RL27Moves.enabled = false
  */
 (function (root) {
   'use strict';
   var R = root.RBC27, K = root.RL27MovesCore, D = root.RBDefense, DC = root.RBC27DefenseControls, X = root.RL27XFactor, F = root.RL27Celebrations, doc = root.document, ID = 'rl27Moves';
   if (!R || !K || !D || !DC || !DC.lib || !root.JSON_game || root.RL27Moves) return;
-  R.feature({id: ID, area: 'gameplay', name: 'RL 27 trench moves, strips and special catches', default: true, online: 'off'});
+  R.feature({id: ID, area: 'gameplay', name: 'RL 27 trench moves and strips', default: true, online: 'off'});
   var lib = DC.lib, rnd = Math.random, api = root.RL27Moves = {enabled: true, log: [], can: can, go: go};
   function num(v) { v = Number(v); return Number.isFinite(v) ? v : 0; }
   function live() { return api.enabled && R.on(ID) && !R.online(); }
@@ -115,27 +114,16 @@
   }
   ['touchstart', 'touchmove'].forEach(function (k) { root.addEventListener(k, track, {capture: true, passive: true}); });
 
-  // ---- Special catches -------------------------------------------------------------------------------------
-  function kindOf(p) { // the sideline first, then a man on his back, then plain out of reach
-    if (num(p.y) < 150 || num(p.y) > 450) return 'toe'; return list(0x6d).some(function (d) { return !d.gmldead && num(d.gmlanim) !== 4 && Math.hypot(num(d.x) - num(p.x), num(d.y) - num(p.y)) < 24; }) ? 'jump' : 'one';
-  }
+  // ---- Good hands: a little extra reach, quietly. The ones people replay are rl27-catches.js. -----------
   function receiver(p) { return p && p.gmloffense && [2, 3, 4].indexOf(num(p.gmlposition)) >= 0; }
   R.modifiers('catch.reach').add(ID, function (reach, ctx) {
-    var p = ctx.player, b = ctx.ball; if (!live() || !receiver(p) || !b) return reach; var key = play() + ':' + num(D.passSerial); if (p.rl27GrabKey !== key) { p.rl27GrabKey = key; p.rl27Grab = kindOf(p); p.rl27Extra = K.grab(p.rl27Grab, attr(p, 'skill'), star(p), rnd()); } return reach + p.rl27Extra;
-  });
-  var WORDS = {toe: 'TOE TAP!', jump: 'JUMP BALL!', one: 'ONE HANDED!'};
-  R.modifiers('catch.completed').add(ID, function (_, ctx) {
-    var p = ctx.player; if (!live() || !receiver(p)) return _; var kind = kindOf(p), edge = num(p.y) < 143 || num(p.y) > 457; if (!(ctx.extendedReach && p.rl27Extra) && !(kind === 'toe' && edge)) return _;
-    if (kind === 'toe') { p.y = Math.max(136, Math.min(464, num(p.y))); p.vspeed = num(p.y) < 300 ? 0.25 : -0.25; } api.log.push(kind); word(p, WORDS[kind], 0x30d8ff); if (root.RL27Commentary && root.RL27Commentary.moment) root.RL27Commentary.moment('great', p, kind); pose(p, kind); try { root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {} return _;
+    var p = ctx.player, b = ctx.ball; if (!live() || !receiver(p) || !b) return reach; var key = play() + ':' + num(D.passSerial); if (p.rl27GrabKey !== key) { p.rl27GrabKey = key; p.rl27Extra = K.grab('one', attr(p, 'skill'), star(p), rnd()); } return reach + p.rl27Extra;
   });
 
   // ---- How it looks: a few frames of the dance artist's figure in his place ------------------------------------
   function mix(a, b, k) { return a + (b - a) * k; } function hump(t) { return Math.sin(Math.min(1, t) * Math.PI); }
   function fig(x) { return Object.assign({h: [1, -14], s: [0, -11], p: [0, -7], a: [-3, -9, -3, -6], ab: [3, -9, 4, -6], l: [-2, -4, -3, -1], lb: [2, -4, 3, -1], turn: 0, x: 0, y: 0}, x); }
   var POSES = {
-    one: {ms: 520, frames: 8, pose: function (t) { var k = hump(t); return fig({y: -k * 3, h: [2, -14], s: [1, -11.5], ab: [mix(3, 6, k), mix(-9, -14, k), mix(4, 9, k), mix(-6, -18, k)], a: [-4, -9, -6, -7], l: [-3, -4, -6, -1.5], lb: [2, -4, 3, -1]}); }},
-    jump: {ms: 620, frames: 10, pose: function (t) { var k = hump(t); return fig({y: -k * 9, a: [-3, mix(-9, -14, k), -1, mix(-6, -19, k)], ab: [4, mix(-9, -14, k), 3, mix(-6, -19, k)], l: [-2, -4, -4, -1 - k], lb: [2, -4, 1, -2 - k]}); }},
-    toe: {ms: 640, frames: 8, pose: function (t) { var k = hump(t); return fig({h: [mix(1, 5, k), -13], s: [mix(0, 3.4, k), -10.5], p: [mix(0, 1, k), -7], a: [mix(-3, 4, k), -11, mix(-3, 8, k), mix(-6, -12, k)], ab: [mix(3, 6, k), -10, mix(4, 9, k), mix(-6, -11, k)], l: [-1, -4, -1.5, -0.4], lb: [0.6, -4, 0.4, -0.4]}); }},
     swim: {ms: 420, frames: 8, pose: function (t) { var k = hump(t); return fig({h: [2, -14], s: [1, -11], ab: [mix(3, 5, k), mix(-9, -15, k), mix(4, 9, t), mix(-6, -16, k)], a: [-3, -9, 1, -8], l: [mix(-3, 2, t), -4, mix(-4, 4, t), -1], lb: [mix(3, -1, t), -4, mix(4, -3, t), -1]}); }},
     bull: {ms: 820, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 8); return fig({h: [4, -12.6], s: [3, -10.2], p: [0, -6.6], a: [6, -10.4, 10, -10.8], ab: [6, -9.4, 10, -9.6], l: [-1 + k * 2, -4, -3 + k * 3, -1 - Math.max(0, -k)], lb: [-1 - k * 2, -4, -3 - k * 3, -1 - Math.max(0, k)]}); }},
     back: {ms: 820, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 8); return fig({h: [-2.4, -13.4], s: [-1.6, -10.8], p: [0, -7], a: [2, -10, 5, -11 + k], ab: [2, -9, 5, -8.6 - k], l: [-2 + k, -4, -4 + k * 2, -1], lb: [2 - k, -4, 4 - k * 2, -1]}); }},
@@ -150,5 +138,5 @@
     var k = t - a.at, sx = p.image_xscale; if (a.kind === 'spin') { p.image_xscale = sx * (Math.cos(k / 420 * Math.PI * 4) >= 0 ? 1 : -1); try { return inner.apply(this, arguments); } finally { p.image_xscale = sx; } }
     var d = POSES[a.kind]; if (!(sprite(d) >= 0)) return inner.apply(this, arguments); var was = p.sprite_index, at = p.image_index; p.sprite_index = d.id; p.image_index = Math.min(d.frames - 1, Math.floor(k / d.ms * d.frames)); try { return inner.apply(this, arguments); } finally { p.sprite_index = was; p.image_index = at; }
   };
-  R.modifiers('match.step').add(ID + 'Art', function (_, c) { if (c && num(c.gmlstate) === 2 && F && !POSES.one.id) Object.keys(POSES).forEach(function (k) { sprite(POSES[k]); }); });
+  R.modifiers('match.step').add(ID + 'Art', function (_, c) { if (c && num(c.gmlstate) === 2 && F && !POSES.swim.id) Object.keys(POSES).forEach(function (k) { sprite(POSES[k]); }); });
 })(typeof window !== 'undefined' ? window : globalThis);

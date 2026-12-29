@@ -195,11 +195,11 @@
   // RL27Commentary.captions = true in the console brings the written line back.
   function caption(text, ms) { if (text && api.captions) s.caption = {text: text, until: Date.now() + (ms || CAPTION_MS)}; }
   // Something to shout about in the middle of a play: 'hit' (rl27-hits.js, the
-  // man who threw it) or 'great' (rl27-moves.js, the receiver; how: one, toe, jump).
+  // man who threw it) or 'great' (rl27-catches.js, the receiver; how: one, toe, jump).
   var said = {};
   api.moment = function (type, p, how) {
     var c = R.controller(), t = Date.now(); if (!on(c) || said[type] && t - said[type] < 7000) return;
-    session(c); said[type] = t; if (type === 'great') s.plays.great = true;
+    session(c); said[type] = t; if (type === 'great') { s.plays.great = true; s.greats = num(s.greats, 0) + 1; }
     var off = possession(c), side = p && !p.gmloffense ? 1 - off : off; speak(event(type, side, p ? player(p.gmlpmap) : null, {how: how || ''}));
   };
   // Runs (rl27-runcall.js): 'move', a man beaten, and 'mark', a yard line on a breakaway.
@@ -242,7 +242,7 @@
       q.held = true; q.who = who;
       var yards = (num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20;
       q.at = q.thrown ? yards : 0;
-      if (q.thrown && yards >= 18 && !q.great && contested(h)) { api.moment('great', h); return; }
+      if (q.great) return; if (q.thrown && yards >= 28 && !s.greats && contested(h)) { api.moment('great', h); return; } // the big words are for the big ones
       if (qb && !q.thrown) { speak(event('scramble', off, who, {how: rushed(h) ? 'hot' : Date.now() - q.since > 2600 ? 'late' : ''})); return; }
       e = q.thrown ? event('catch', off, who, {down: down, yards: Math.round(yards), first: down <= 4 && yards >= num(c.gmlyards, 99)}) :
         event('run', off, who);
