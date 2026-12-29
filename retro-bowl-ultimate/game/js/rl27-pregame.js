@@ -73,7 +73,7 @@
       var e1 = trim(col, a), c2 = far(col, foeCol) < 120 ? S.mix(S.floor(b.helmet, b.pants), [30, 32, 48], 0.35) : foeCol; if (far(col, c2) < 120) c2 = S.mix(foeCol, [20, 20, 34], 0.62); var e2 = far(c2, foeCol) > 110 ? foeCol : trim(c2, b);
       var o = {kind: x.kind, c: col, e: e1, c2: c2, e2: e2, crest: ca, crest2: cb, helmet: a.helmet, helmet2: b.helmet, mask: trim(S.rgb(a.helmet), a), mask2: trim(S.rgb(b.helmet), b), share: x.home ? 0.78 : x.neutral ? 0.5 : 0.24}, there = x.home || x.neutral ? {c: col, e: e1, crest: ca} : {c: c2, e: e2, crest: cb};
       var vs = x.me.name.toUpperCase() + '  VS  ' + x.foe.name.toUpperCase();
-      if (x.big) scenes.push({hold: 700, auto: 5600, sound: 'open', draw: function (t) { // the lot outside, a blimp over the stadium
+      scenes.push({hold: 700, auto: x.big ? 5600 : 4200, sound: 'open', draw: function (t) { // the lot outside, a blimp over the stadium
         var z = A.outside(Object.assign({kind: x.kind}, there), t), host = x.home || x.neutral ? x.me : x.foe; if (!there.crest.img) { S.word('HOME OF', z.x, z.y - 8, 6, '#fff', 'center', z.w); S.word(host.name.toUpperCase(), z.x, z.y + 4, 13, S.css(there.e), 'center', z.w); } var k = S.pop(S.span(t, 350, 520)), k2 = S.out(S.span(t, 900, 500)), g = S.g; if (t > 350) { g.save(); g.translate(206, 30); g.scale(k, k); bar(-168, -21, 336, 30, S.css(S.mix(there.c, [6, 6, 16], 0.55))); S.word(x.show || 'FRIDAY NIGHT KICKOFF', 0, -5, 20, '#ffe08a', 'center', 316); g.restore(); } S.fade(k2, function () { bar(66, 41, 280, 17, '#12142c'); S.word(vs, 206, 50, 9, '#fff', 'center', 268); });
       }});
       if (x.big && x.kind !== 'hs') {

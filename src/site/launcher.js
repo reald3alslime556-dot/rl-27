@@ -174,3 +174,67 @@ if (launchedAsInstalledApp()) {
 } else if (onTouchDevice()) {
   openAsGame();
 }
+
+// Updates. version.json is asked for fresh every time. A newer release found while
+// the page opens is loaded right away; one found later waits for a tap, and never
+// shows during a game.
+const VERSION = Number(new URL(import.meta.url).searchParams.get("v")) || 0;
+
+async function newestVersion() {
+  try {
+    const answer = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
+    return answer.ok ? Number((await answer.json()).version) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function loadVersion(version) {
+  const url = new URL(location.href);
+  url.searchParams.set("v", version);
+  location.replace(url);
+}
+
+function midGame() {
+  try {
+    const game = gameFrame.contentWindow;
+    return Boolean(game.RBC27?.controller?.() || game.RL27Stage?.active);
+  } catch {
+    return false;
+  }
+}
+
+let updateButton = null;
+
+function offerUpdate(version) {
+  if (!updateButton) {
+    updateButton = document.createElement("button");
+    updateButton.type = "button";
+    updateButton.id = "update-button";
+    updateButton.textContent = "NEW UPDATE. TAP TO LOAD";
+    updateButton.style.cssText =
+      "position:absolute;z-index:30;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 14px;border:2px solid #fff;background:#0b3069;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer";
+    updateButton.addEventListener("click", () => loadVersion(version));
+    stage.append(updateButton);
+    setInterval(() => (updateButton.hidden = midGame()), 1000);
+  }
+  updateButton.hidden = midGame();
+}
+
+async function checkForUpdate(opening) {
+  const newest = await newestVersion();
+  if (!VERSION || newest <= VERSION) return;
+  let tried = 0;
+  try {
+    tried = Number(sessionStorage.getItem("rl27-update"));
+    sessionStorage.setItem("rl27-update", newest);
+  } catch {
+    tried = newest;
+  }
+  if (opening && tried !== newest) loadVersion(newest);
+  else offerUpdate(newest);
+}
+
+checkForUpdate(true);
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && checkForUpdate(false));
+setInterval(() => checkForUpdate(false), 5 * 60 * 1000);
