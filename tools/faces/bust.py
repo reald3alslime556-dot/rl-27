@@ -23,6 +23,7 @@ STYLE = {
  'braids': ([0, 5, 7, 8, 8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 0, 99), 'cornrows': ([0, 2, 5, 7, 8, 8, 8, 8, 8, 8, 8], 'round', 'rows', 0, 99), 'bun': ([3, 3, 6, 7, 8, 8, 8, 8, 8, 8], 'high', 'line', 0, 99), 'locbun': ([4, 5, 5, 7, 8, 8, 8, 8, 8, 8], 'round', 'rope', 1, 99), 'bald': ([], 'round', 'none', 0, 0), 'balding': ([0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8], 'high', 'curl', 0, 99)}
 JAW = {'round': [0, 0, 1, 1, 2, 3, 4], 'square': [0, 0, 0, 1, 1, 2, 3], 'narrow': [0, 1, 1, 2, 3, 4, 5], 'wide': [-1, 0, 0, 0, 1, 2, 3]}
 D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, map=None, cut=None, low=0, hr='', hl='', hy='')
+EYE = {'round': 'LLL. wkw. wiw.', 'almond': 'LLLs wkwL siws', 'slim': 'LLLs wiwL sss.', 'squint': 'LLLL vkvL cccs', 'hood': 'sss. LLLL wiw.', 'down': 'LLs. wkwL siwL', 'up': 'LLLL wkw. siw.'}
 def shape(mm): # how wide his face is at the mouth in his headshot (100 is slim, 145 is as wide as they come) -> head and jaw
     return (7, 'narrow') if mm < 107 else (7, 'round') if mm < 113 else (8, 'narrow') if mm < 118 else (8, 'round') if mm < 125 else (8, 'square') if mm < 131 else (9, 'narrow') if mm < 138 else (9, 'round')
 def draw(name, spec, **kit):
@@ -121,6 +122,9 @@ def draw(name, spec, **kit):
     if el == 'wide': P(5, 13, wt); P(5, 12, lid); P(5, 14, wt)
     if el == 'narrow': P(3, 13, iris); R(2, 4, 14, sh)
     if el == 'sleepy': R(2, 4, 13, sh); R(2, 4, 14, wt); P(3, 14, ink)
+    if el in EYE: # L lash line, w white, v white in the shade of his lids, k pupil, i iris, s shade, c crease, . skin: from beside the nose out, three rows
+        key = dict(L=lid, w=wt, k=mix(iris, ink, .55) if o['iris'] else ink, i=iris, v=mix(wt, base, .18), s=sh, c=mix(sh, deep, .35)); key['.'] = base
+        for r, q in enumerate(EYE[el].split()): [P(i + 2, 12 + r, key[ch]) for i, ch in enumerate(q)]
     P(1, 12, sh)
     if o['eb']: R(2, 4, 15, (18, 18, 20)); (o['eb'] > 1 and R(3, 4, 16, (18, 18, 20)))
     # nose
