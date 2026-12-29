@@ -22,7 +22,7 @@ test('every recorded school is a school in the game', () => {
 });
 test('where the name goes', () => {
   assert.deepEqual(V.named({type: 'final', spoken: 'Ravens'}, 'final'), ['t-ravens', 'final']);
-  assert.deepEqual(V.named({type: 'open', spoken: 'Ravens', spokenOther: 'Saints'}, 'open'), ['open', 't-ravens', 't-saints']);
+  const n = V.named({type: 'open', spoken: 'Ravens', spokenOther: 'Saints'}, 'open'); assert.match(n[2], /^vs-/); assert.deepEqual([n[0], n[1], n[3], n.length], ['open', 't-ravens', 't-saints', 4]);
   assert.deepEqual(V.named({type: 'open', spoken: 'Ravens', spokenOther: 'Duke'}, 'open'), ['open']);
   assert.deepEqual(V.named({type: 'td', spoken: 'Duke'}, 'td1'), ['td1']);
   assert.deepEqual(V.named({type: 'sack', spoken: 'Ravens'}, 'sack1'), ['sack1']);

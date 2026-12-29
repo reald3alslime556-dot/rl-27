@@ -95,6 +95,15 @@
   TEAMS['49ers'] = 't-niners'; TEAMS['texas-a-m'] = 't-texas-am'; TEAMS.pittsburgh = 't-pitt'; TEAMS.bucs = 't-buccaneers';
   // The recorded name for a team, or ''. pro: an NFL nickname.
   function called(name) { return TEAMS[String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-st$/, '-state')] || ''; }
+  // Between the two names of the welcome: "Florida ... taking on ... Florida State!"
+  var AGAINST = {
+    any: ['vs-taking', 'vs-versus', 'vs-head', 'vs-square', 'vs-battle', 'vs-against', 'vs-facing', 'vs-lining'],
+    rivalry: ['vs-war', 'vs-rivals', 'vs-bragging', 'vs-battle'], super: ['vs-all', 'vs-title'], natl: ['vs-all', 'vs-title'], conf: ['vs-title', 'vs-head'], state: ['vs-title', 'vs-battle']
+  }, lastVs = '';
+  function versus(e) {
+    var list = (AGAINST[stageOf(e)] || AGAINST.any).filter(function (n) { return n !== lastVs; });
+    return lastVs = list[Math.floor(Math.random() * list.length)];
+  }
   // Where the names go around a call.
   function named(e, call) {
     var a = called(e.spoken), b = called(e.spokenOther);
@@ -102,7 +111,7 @@
     if (e.type === 'td') return a && (e.walkoff || Math.random() < 0.75) ? [call, a] : [call];
     if (e.type === 'fg' && e.swing === 'goahead') return a ? [call, a] : [call];
     if (e.type === 'final') return a ? [a, call] : [call]; // side is the winner
-    if (e.type === 'open') { var w = welcome(e); return (w ? [w, call] : [call]).concat(a && b ? [a, b] : []); }
+    if (e.type === 'open') { var w = welcome(e); return (w ? [w, call] : [call]).concat(a && b ? [a, versus(e), b] : []); }
     return [call];
   }
   // A bigger moment talks over a smaller one; anything else waits its turn.
@@ -110,7 +119,7 @@
   var WEIGHT = {great: 2.6, hit: 2.4, loose: 1.5, zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
 
   var files = Object.create(null), used = [], line = null, waiting = null;
-  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], STAGES: STAGES, ANSWERS: ANSWERS, special: special, team: team, GAMES: GAMES, welcome: welcome, TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
+  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], STAGES: STAGES, ANSWERS: ANSWERS, special: special, team: team, GAMES: GAMES, AGAINST: AGAINST, welcome: welcome, TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
     mute: function (off) { try { root.localStorage.setItem(MUTE, off ? '1' : '0'); } catch (_) {} muted = !!off; if (off) stop(); }};
   var muted = false;
   try { muted = root.localStorage.getItem(MUTE) === '1'; } catch (_) {}
@@ -186,7 +195,7 @@
   }
   function prepare() {
     if (muted || !root.fetch) return;
-    [CALLS, ANALYST].forEach(function (t) { Object.keys(t).forEach(function (k) { t[k].forEach(bringOne); }); });
+    [CALLS, ANALYST, AGAINST].forEach(function (t) { Object.keys(t).forEach(function (k) { t[k].forEach(bringOne); }); });
   }
   function bringOne(n) { load(n).catch(function () {}); }
   // The big game calls, only for the kind of game this is.
@@ -221,7 +230,7 @@
       var source = job.source = job.ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(job.gain);
-      source.onended = function () { root.setTimeout(function () { play(job); }, 220); };
+      source.onended = function () { root.setTimeout(function () { play(job); }, /^vs-/.test(name) || /^vs-/.test(job.names[0]) ? 40 : 220); }; // one sentence: team, against, team
       duck(job.ctx, true, job.weight < 1 ? DUCK_LIGHT : job.weight >= 2.4 ? DUCK_BIG : 0);
       source.start();
       if (job.started) { try { job.started(); } catch (_) {} job.started = null; }
@@ -239,7 +248,7 @@
     var ctx = context();
     if (!ctx) return;
     if (e.type === 'open') { turn = {}; had = {}; bring(e); [e.spoken, e.spokenOther].forEach(function (t) { t = called(t); if (t) [t, t.replace('t-', 'tt-'), t.replace('t-', 'tp-'), t.replace('t-', 'tw-')].forEach(function (n) { load(n).catch(function () {}); }); }); } // ready before the first score
-    var weight = e.type === 'open' && stageOf(e) ? 2.5 : e.walkoff ? 4.5 : WEIGHT[e.type] || 1; // a big game's welcome is not cut off by an incompletion
+    var weight = e.type === 'open' ? stageOf(e) ? 2.5 : 2.3 : e.walkoff ? 4.5 : WEIGHT[e.type] || 1; // a big game's welcome is not cut off by an incompletion
     // Two routine calls in a row: finish the word, then say the newer one.
     var both = line && line.weight < 1 && weight < 1;
     if (line && line.weight >= weight && !both && e.type !== 'record' && e.type !== 'final') return;

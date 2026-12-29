@@ -141,5 +141,5 @@
     var G = grid(2), q, r, u = G.u; front = clean(front, G); q = front.getContext('2d'); r = ink(q);
     list.forEach(function (p, i) { var k = (t / 2600 + p[0]) % 1, side = i % 2 ? 1 : -1, px = x / u + side * (10 + p[1] * 20) + k * (side > 0 ? 58 : 22) * side * (0.5 + p[2]), py = foot / u + 4 + p[2] * 15 - k * 7, n = 4 + Math.round(Math.sin(Math.min(1, k * 1.3) * Math.PI) * (6 + p[1] * 5)); if (k < 0.96) puff(r, px, py, n, Math.round((1 - k) * 4) / 4 * 0.62 * a); }); blit(front, 0, 0, u);
   }
-  root.RL27Pixels = {dress: dress, hat: hat, flag: flag, award: award, tunnel: tunnel, smoke: smoke, mark: mark, MOUTH: MOUTH};
+  root.RL27Pixels = {hue: hue, sheet: sheet, shade: shade, ink: ink, unit: unit, snap: snap, blit: blit, grid: grid, clean: clean, dress: dress, hat: hat, flag: flag, award: award, tunnel: tunnel, smoke: smoke, mark: mark, MOUTH: MOUTH};
 })(typeof window !== 'undefined' ? window : globalThis);

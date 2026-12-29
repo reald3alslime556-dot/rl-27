@@ -6,7 +6,7 @@ const V = global.RL27Voice, Cups = require(G + '/js/rl27-cups.js');
 test('each big game has its own welcome', () => {
   for (const s of ['super', 'natl', 'conf', 'semi', 'playoff', 'state']) assert.match(V.special({type: 'open', stage: s}, V.STAGES), new RegExp('^sp-' + s));
   assert.equal(V.special({type: 'open', stage: ''}, V.STAGES), '');
-  assert.deepEqual(V.named({type: 'open', stage: 'playoff', bowl: 'rose', spoken: 'Texas', spokenOther: 'Utah'}, 'sp-playoff-open'), ['sp-rose', 'sp-playoff-open', 't-texas', 't-utah']);
+  const n = V.named({type: 'open', stage: 'playoff', bowl: 'rose', spoken: 'Texas', spokenOther: 'Utah'}, 'sp-playoff-open'); assert.ok(V.AGAINST.any.includes(n.splice(3, 1)[0])); assert.deepEqual(n, ['sp-rose', 'sp-playoff-open', 't-texas', 't-utah']);
   assert.deepEqual(V.named({type: 'open', stage: 'bowl', bowl: 'cotton'}, 'sp-bowl-open'), ['sp-cotton', 'sp-bowl-open']);
 });
 test('the first touchdown always gets a special call, later ones only now and then', () => {

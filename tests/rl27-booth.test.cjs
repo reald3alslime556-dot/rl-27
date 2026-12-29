@@ -37,6 +37,10 @@ test('rivalry games have their own calls, the first one every time', () => {
   for (const t of ['td', 'int', 'sack', 'hit', 'open', 'final']) assert.match(voice().special({type: t, kind: 'rivalry'}, voice().STAGES) || 'x', /./);
   const v = voice(); assert.match(v.special({type: 'td', kind: 'rivalry'}, v.STAGES), /^sp-riv-td/); const b = voice(); assert.match(b.special({type: 'int', stage: 'natl', kind: 'title'}, b.STAGES), /^sp-natl-int/);
 });
+test('a line links the two teams, and it fits the game', () => {
+  const v = voice(), vs = o => v.named(Object.assign({type: 'open', spoken: 'Florida', spokenOther: 'Florida State'}, o), 'open').find(n => /^vs-/.test(n)); let last = '';
+  for (let i = 0; i < 40; i++) { const n = vs({}); assert.ok(v.AGAINST.any.includes(n)); assert.notEqual(n, last); last = n; assert.ok(v.AGAINST.rivalry.includes(last = vs({kind: 'rivalry'}))); assert.ok(['vs-all', 'vs-title'].includes(last = vs({stage: 'super', kind: 'title'}))); }
+});
 test('storming the field: upsets only', () => {
   const t = (rank, power) => ({rank, power});
   assert.equal(S.upset(t(0, 70), t(3, 90), 27, 24), 'top5'); assert.equal(S.upset(t(0, 70), t(20, 80), 27, 24), 'ranked'); assert.equal(S.upset(t(20, 80), t(12, 85), 27, 24), 'ranked');

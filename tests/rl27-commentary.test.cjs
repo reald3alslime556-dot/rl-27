@@ -67,7 +67,7 @@ const V = globalThis.RL27Voice;
 const DIR = path.join(__dirname, '../retro-bowl-ultimate/game/html5game/sound/rl27');
 
 test('every clip in the lists is on disk, and every file is used', () => {
-  const named = new Set([V.CALLS, V.ANALYST, V.STAGES, V.ANSWERS].flatMap(t => Object.values(t).flat()).concat(Object.values(V.TEAMS), Object.values(V.GAMES), ['tt-', 'tp-', 'tw-'].flatMap(k => Object.values(V.TEAMS).map(n => n.replace('t-', k)))));
+  const named = new Set([V.CALLS, V.ANALYST, V.STAGES, V.ANSWERS].flatMap(t => Object.values(t).flat()).concat(Object.values(V.TEAMS), Object.values(V.GAMES), Object.values(V.AGAINST).flat(), ['tt-', 'tp-', 'tw-'].flatMap(k => Object.values(V.TEAMS).map(n => n.replace('t-', k)))));
   const disk = fs.readdirSync(DIR).filter(f => f.endsWith('.mp3')).map(f => f.replace('.mp3', ''));
   assert.deepEqual([...named].sort(), disk.sort());
 });
