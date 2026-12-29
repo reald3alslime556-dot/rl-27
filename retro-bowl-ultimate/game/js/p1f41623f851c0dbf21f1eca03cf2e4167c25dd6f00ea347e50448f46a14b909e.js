@@ -99,6 +99,12 @@
     view=pages.get(current.id)(x);
     const H=root.RBC27Journey, showDestinations=view.destinations&&!setup;
     let out=H.ui.header(x,view.title||'CAREER');
+    // RL 27: settings, a small wrench at the top left of every career page.
+    if(!setup&&current.id!=='settings'){
+      const attrs={'data-journey':callbacks.length,'aria-label':'Settings'};
+      callbacks.push(()=>open('settings'));
+      out+=UI.icon('options',{label:'Settings',style:UI.at(5,3,24,22),attrs,cls:'j-quiet j-wrench'});
+    }
     const note=String(view.note||'');
     if(note)out+=H.ui.text(note,12,31,456,18,8,H.ui.muted);
     const items=view.items||[], lines=view.body?wrap(view.body):[];

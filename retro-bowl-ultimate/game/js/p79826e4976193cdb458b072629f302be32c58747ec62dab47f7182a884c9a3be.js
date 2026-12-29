@@ -188,7 +188,7 @@
   }
   function teamBuff(p, cont) {
     var level=cpuDifficulty(p,cont);
-    var difficulty=level===1?0.75:level===3?1.25:level===4?1.28:1;
+    var difficulty=(level===1?0.75:level===3?1.25:level===4?1.28:1)*(root.RL27Level?root.RL27Level.buff(level):1);
     // Realism: the same table, read smoothly at the matchup's level.
     var e=level?realismLevel(cont):null;
     if(e!==null)difficulty=root.RBC27Realism.lerp(root.RBC27Realism.buffTable(),e)+

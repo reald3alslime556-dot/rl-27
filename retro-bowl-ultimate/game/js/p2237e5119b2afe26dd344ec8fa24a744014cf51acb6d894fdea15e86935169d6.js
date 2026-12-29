@@ -218,7 +218,8 @@
     return Math.max(1, Math.min(4, e));
   }
   function level(cont) {
-    return active(cont) ? Math.max(levelFor(totalGap(cont)), Math.min(4, floorFor(cont))) : null;
+    // RL 27: NFL career opponents never drop below an even game.
+    return active(cont) ? Math.max(levelFor(totalGap(cont)), Math.min(4, floorFor(cont)), root.RL27Level ? root.RL27Level.floor(levelFor(0)) : 0) : null;
   }
   // CPU speed/stat multiplier by level. (A "ratings first" table tested
   // behind a debug switch was removed Dec 15 without shipping.)

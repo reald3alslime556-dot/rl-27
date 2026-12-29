@@ -32,10 +32,13 @@
         C.set(map,k,v);root.gml_Script_s_save_options(m,m);
       }else S.set(k,v,m);
     };
+    const V=root.RL27Level,five=!real&&n===4&&!demo&&x.s.level27===5,at=five?5:n;
     let out=box(10,34,460,63)+t('DIFFICULTY',18,37,126,19,9,gold)+
-      t(real?'Pick a level to turn Realism off':'Choose the level for your next game',144,37,316,19,8,muted,'right');
-    ['EASY','MEDIUM','ALL-AMERICAN','HEISMAN'].forEach((label,i)=>{
-      out+=H.button(label,16+i*113,59,108,31,()=>write('difficulty',i+1),!real&&n===i+1?'j-selected':'j-tab');
+      t(real?'Realism sets it by opponent. Tap a level to lock one in.':x.pro?'Every NFL game plays at this level':'Every game plays at this level',134,37,326,19,8,muted,'right');
+    [1,2,3,4,5].forEach(level=>{
+      if(level===5&&(!V||demo))return;
+      const label=V?V.name(level,!!x.pro):['','EASY','MEDIUM','ALL-AMERICAN','HEISMAN'][level];
+      out+=H.button(label,16+(level-1)*90,59,87,31,()=>{write('difficulty',Math.min(4,level));if(!demo)x.s.level27=level;},!real&&at===level?'j-selected':'j-tab');
     });
     const z=[true,1,'true','1'].includes(read('op_zoom',opt('op_zoom')));
     const dir=Number(read('op_drivedir',opt('op_drivedir')??1));

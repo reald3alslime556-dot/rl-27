@@ -371,7 +371,8 @@
       scorebug:s.scorebug==='original'?'rb':window?.broadcast||broadcasts[Math.floor(Math.random()*broadcasts.length)]};
     try{
       const d=root.RBC27Difficulty;
-      if(d){
+      // A career game plays at the career's own level (rl27-level.js).
+      if(d&&!options.career){
         run.previous={setting:d.setting(),realism:d.realismOn()};
         if(d.realismOn()!==!!s.realism)d.toggleRealism();
         d.set(s.difficulty??2);

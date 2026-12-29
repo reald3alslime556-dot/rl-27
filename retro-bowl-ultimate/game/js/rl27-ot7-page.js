@@ -24,6 +24,8 @@
   function ink(t) { return light(t.primary) > 140 ? '#0b0c10' : '#ffffff'; }
   // A team's own mark.
   function badge(id, x, y, s) { return '<img alt="" draggable="false" src="' + L.mark(id) + '" style="position:absolute;image-rendering:pixelated;' + U.at(x, y, s, s) + '">'; }
+  // The game's own wrench.
+  var WRENCH = '<svg viewBox="0 0 17 17" aria-hidden="true" style="display:block;margin:auto;pointer-events:none;width:' + U.gp(13) + ';height:' + U.gp(13) + '"><path fill="#fff" d="M9 0h4v1h-4zM8 1h5v1h-5zM7 2h6v1h-6zM7 3h3v3h-3zM14 4h3v3h-3zM7 6h4v1h-4zM6 7h11v1h-11zM5 8h11v1h-11zM4 9h11v1h-11zM3 10h7v1h-7zM2 11h7v1h-7zM1 12h7v1h-7zM0 13h7v1h-7zM0 14h6v1h-6zM1 15h4v1h-4zM2 16h2v1h-2z"/></svg>';
   function wl(r) { return r.w + '-' + r.l; }
 
   function open(career) {
@@ -41,7 +43,7 @@
     var n = doc.getElementById('rl27-ot7-note'); if (n) n.remove(); n = doc.createElement('div'); n.id = 'rl27-ot7-note'; n.setAttribute('role', 'status'); n.textContent = s; var z = Math.max(9, Math.min(15, root.innerHeight * 0.028));
     n.style.cssText = 'position:fixed;z-index:2147483647;left:50%;top:' + z * 1.4 + 'px;transform:translateX(-50%);max-width:92vw;padding:' + z * 0.8 + 'px ' + z * 1.3 + 'px;background:#0b0c10;border:2px solid ' + NEON + ';color:#fff;font:400 ' + z + 'px RBUBoot,RBCOperator8,Arial,sans-serif;text-align:center;line-height:1.5;pointer-events:none'; doc.body.appendChild(n); root.setTimeout(function () { n.remove(); }, 3600);
   }
-  function shell(title, body, back) { acts = acts || []; el.innerHTML = '<div class="rbc-ui-stage">' + box(0, 0, 480, 26, '#000') + '<img alt="" src="html5game/ot7/logo.png" style="position:absolute;image-rendering:pixelated;' + U.at(6, 2, 22, 22) + '">' + T(title, 34, 7, 330, 11, NEON) + box(0, 26, 480, 1.5, NEON) + body + (!h && view !== 'probowl' && root.RL27ProBowl ? B('PRO BOWL', 334, 4, 80, 19, go('probowl'), {size: 7, fill: '#0b3a82'}) : '') + B('BACK', 418, 4, 56, 19, back || close, {size: 7}) + '</div>'; if (U.loadTeamLogos) U.loadTeamLogos(el); }
+  function shell(title, body, back) { acts = acts || []; el.innerHTML = '<div class="rbc-ui-stage">' + box(0, 0, 480, 26, '#000') + (root.RL27Level ? B(WRENCH, 4, 3, 24, 20, function () { root.RL27Level.open('menu'); }, {fill: '#000', label: 'Settings'}) : '') + '<img alt="" src="html5game/ot7/logo.png" style="position:absolute;image-rendering:pixelated;' + U.at(33, 2, 22, 22) + '">' + T(title, 61, 7, 270, 11, NEON) + box(0, 26, 480, 1.5, NEON) + body + (!h && view !== 'probowl' && root.RL27ProBowl ? B('PRO BOWL', 334, 4, 80, 19, go('probowl'), {size: 7, fill: '#0b3a82'}) : '') + B('BACK', 418, 4, 56, 19, back || close, {size: 7}) + '</div>'; if (U.loadTeamLogos) U.loadTeamLogos(el); }
   function go(v) { return function () { view = v; draw(); }; }
   function draw() { acts = []; var s = season(); if (view === 'probowl') return allstars(); if (view === 'pick' || !s) return picker(); if (view === 'table') return tables(s); if (view === 'bracket') return bracket(s); if (view === 'games') return games(s); if (view === 'squad') return squad(s); if (view === 'posts') return posts(s); home(s); }
 

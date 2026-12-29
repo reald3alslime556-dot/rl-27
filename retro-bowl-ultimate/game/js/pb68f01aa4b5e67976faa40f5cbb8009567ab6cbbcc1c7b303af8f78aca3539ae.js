@@ -142,9 +142,8 @@
       t('JOBS DUE',10,3,74,16,8)+t(jobs+' BLOCKS',10,18,74,13,7,gold));
     out+=H.button(action.label,166,186,action.sim?206:304,45,action.go,'rbc-ui-pick j-week-play');
     if(action.sim)out+=H.button('SIM WEEK',378,186,92,45,action.sim,'j-quiet');
-    out+=btn(highlight,highlights,13,201,76,29,'j-quiet')+
-      btn('SETTINGS','settings',89,201,69,29,'j-quiet');
-    if(tools)out+=weekLink(tools,x.preview?H.teleport:'liveTest',2,0,45,28,t('TEST',7,3,32,21,8,gold));
+    out+=btn(highlight,highlights,13,201,144,29,'j-quiet');
+    if(tools)out+=weekLink(tools,x.preview?H.teleport:'liveTest',25,0,42,28,t('TEST',7,3,32,21,8,gold));
     return {title:'THIS WEEK',extra:out,destinations:true,unread:inbox.unread};
   });
   H.page('football',x=>{

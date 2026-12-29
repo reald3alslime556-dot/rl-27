@@ -50,9 +50,9 @@
   }
   function header(x,title){
     let out=box(0,0,480,28,'var(--j-head,#241934)')+box(0,28,480,1,'var(--j-rule,#796093)');
-    const test=x.preview||x.j.testSlot;
-    if(test)out+=text('TEST',9,3,36,21,8,gold);
-    out+=text(title,test?51:12,2,265,24,11);
+    const test=x.preview||x.j.testSlot,wrench=!x.setup&&H.current()!=='settings';
+    if(test)out+=text('TEST',wrench?32:9,3,36,21,8,gold);
+    out+=text(title,(test?51:12)+(wrench?22:0),2,262,24,11);
     if((!x.setup||!H.creating())&&!x.j.retired){
       out+=text(x.time+' FREE',312,4,64,20,8,muted,'right');
       for(let i=0;i<7;i++)out+=box(385+12*i,10,9,9,i<x.time?gold:'var(--j-off,#59486b)');
