@@ -135,3 +135,5 @@ for n, k in REST2.items(): # his own eyes, nose and brows stay, the head and hai
 STARS['Gideon Lampron'] = dict(STARS['Gideon ESPN Lampron']) # the same man under both spellings
 import hand27h
 hand27h.apply(STARS)
+import hand27i
+hand27i.apply(STARS)
