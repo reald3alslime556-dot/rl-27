@@ -31,7 +31,7 @@ HAND = {
 'Ryan Williams': dict(w=8, chin=24, cut=[8, 8, 8, 8, 8, 8, 7, 7, 6, 5, 3], skin='b5673a', hr='120c0b', hl='352825', pal=dict(R='a01c26'), mus='thin', brow='curve', bw=3, map=half([
  'kkkk', 'kkkkkkkR', 'kkkkkkkkRR', 'kkkkkkkkkkR', '......kkkkkR', '.......kkkkR', '........kkkR', '........kkkk', '........kkkkk', '........kkkk', '........kkkk', '........kkkk', '........kkk', '........kkk', '........kkk', '........kk', '.........k'], 3, .3)),
 'CJ Carr': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 7, 6, 6, 5, 5, 3], skin='dfae90', hr='523826', hl='64472f', pal=dict(e='76543b', f='8d694f', g='ad8569', h='c39a7d'), clean=1, eye='slim', iris='6c6a45', brow='line', bw=3, browc='4b3527', nose='mid', mouth='big', crease=1, map=half([
- 'kkk', 'kkkkk', 'eeekkkk', '....ekk', '.....he', '......e', '......f', '......f', '......g', '......g'], 4, .3)),
+ 'kkk', 'kkkkk', 'eeekkk', '....ekk', '.....he', '......e', '......f', '......f', '......g', '......g'], 4, .3)),
 'Gunner Stockton': dict(w=7, chin=24, cut=[7, 7, 7, 7, 7, 6, 6, 6, 5, 5, 3], skin='e8bd9f', hr='2c1a10', hl='553621', brow='slab', bw=3, lid=0, browc='3a2417', eye='slim', nose='mid', crease=1, map=full([
  '..............kkKkkk............',
  '...........kkKkkkKkkkk..........',
