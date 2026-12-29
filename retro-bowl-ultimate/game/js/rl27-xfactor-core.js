@@ -85,7 +85,7 @@
     hawk: [1, 1.6, 2.6], rush: [0.1, 0.16, 0.26], lock: [0.7, 1.2, 2], close: [1.02, 1.035, 1.06], hit: [0.05, 0.09, 0.16], sweep: [0.72, 0.62, 0.62], punt: [5, 8, 8]};
 
   function plain(name) {
-    return String(name || '').toLowerCase().replace(/[.'’\-]/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv|v|lv|lll|ll)$/, '');
+    return String(name || '').toLowerCase().replace(/[.'’\-]/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv|v|lv|lll|ll)$/, '').replace(/^ryan coleman ?williams$/, 'ryan williams');
   }
   var listed = Object.create(null);
   ['s', 'x'].forEach(function (tier) {

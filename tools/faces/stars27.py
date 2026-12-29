@@ -93,6 +93,8 @@ STARS = {
 'Cooper DeJean': dict(skin='e8ba99', wide=120, tone=8, hair='curly', c='b', out=[7, 9, 10, 10, 10, 10, 10, 9, 9, 8, 8], line='low', brow='thick', browc='4a2f1c', iris='6a5535', mouth='grin', lips=1, bridge=1, blush=1, ears=5, chain='c8c8cc'),
 }
 
+from college27 import COLLEGE
+STARS.update(COLLEGE) # the college stars, drawn from their headshots the same way
 from shape27 import SHAPE
 from hair27 import HAIR
 for n, h in SHAPE.items(): STARS[n].update(h)

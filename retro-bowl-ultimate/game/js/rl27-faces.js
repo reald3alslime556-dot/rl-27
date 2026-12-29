@@ -11,7 +11,7 @@
  */
 (function (root) {
   'use strict';
-  function plain(n) { return String(n || '').toLowerCase().replace(/[.'’\-]/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv|v)$/, ''); }
+  function plain(n) { return String(n || '').toLowerCase().replace(/[.'’\-]/g, '').replace(/\s+/g, ' ').trim().replace(/ (jr|sr|ii|iii|iv|v)$/, '').replace(/^ryan coleman ?williams$/, 'ryan williams'); }
   function hash(s) { var h = 2166136261, i; s = String(s); for (i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return (h ^ h >>> 15) >>> 0; }
   // name, skin 0-2, where his old face sat on the sheet. '' keeps the old face.
   function pick(list, stars, name, skin, x, y, set) {

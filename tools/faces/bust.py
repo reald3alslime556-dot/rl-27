@@ -92,7 +92,7 @@ def draw(name, spec, **kit):
     if hm: # the top of his head, only as far out as his hair goes
         lo, hi = 99, -1; seen = 0
         for y in range(0, 10):
-            q = span.get(y) or []; seen += bool(q)
+            q = span.get(y) or []; q = q if seen or not q or q[-1] - q[0] < len(q) else []; seen += bool(q)
             if q: lo, hi = min(lo, q[0]), max(hi, q[-1])
             elif seen: lo, hi = lo - 1, hi + 1
             if y > 7: lo, hi = 0, 31
@@ -171,7 +171,7 @@ def draw(name, spec, **kit):
     if hm:
         for y, q in enumerate(hm):
             for x, ch in enumerate(q):
-                if ch == '.' and 0 < y < 11 and hm[y - 1][x] != '.' and 16 - W <= x <= 15 + W and px[x, y][3]: put(x, y, sh) # its shadow on the forehead
+                if ch == '.' and 0 < y < 11 and hm[y - 1][x] != '.' and 16 - W <= x <= 15 + W and px[x, y][:3] in (base, sh) and px[x, y][3]: put(x, y, sh) # its shadow on the forehead
                 if ch != '.': put(x, y, {'k': hr, 'K': hl, 'Y': rgb(o['hy'] or o['hl'])}[ch])
     elif not longer: lock(False)
     if longer: # only what sits on his forehead; the lengths stay behind the shoulders' front edge
