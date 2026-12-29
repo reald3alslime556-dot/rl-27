@@ -125,3 +125,11 @@ for n, k in BIG.items(): STARS[n] = dict(k)
 for n, m in TOPS.items(): STARS[n]['map'] = m; STARS[n]['cut'] = [7, 7, 7, 7, 7, 7, 7, 6, 6, 5, 4]
 from hand27f import CFB
 for n, k in CFB.items(): STARS[n] = dict(k)
+from hand27g import REST2
+def _tone(h):
+    v = sum(int(h[i:i + 2], 16) * m for i, m in ((0, .3), (2, .59), (4, .11)))
+    return next((t for lim, t in ((62, 1), (80, 2), (98, 3), (122, 4), (150, 5), (172, 7)) if v < lim), 8)
+for n, k in REST2.items(): # his own eyes, nose and brows stay, the head and hair are the new ones
+    o = {a: b for a, b in STARS[n].items() if a in ('skin', 'eye', 'iris', 'nose', 'bridge', 'brow', 'bw', 'browc', 'lid', 'by', 'mouth', 'lips', 'mus', 'ear', 'chain', 'blush', 'turtle')}
+    STARS[n] = dict(o, tone=_tone(o['skin']), **{}); STARS[n].update(k)
+STARS['Gideon Lampron'] = dict(STARS['Gideon ESPN Lampron']) # the same man under both spellings
