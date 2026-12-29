@@ -11,7 +11,7 @@ def put(rows): # {row: [(first column, letters), ...]}
         out.append(''.join(r))
     return '\n'.join(out)
 def ropes(cols, light=3, extra=()): # {column: (top row, bottom row)}: every column is its own strand
-    g = [['.'] * 32 for _ in range(28)]
+    g = [['.'] * 32 for _ in range(34)]
     for x, (a, b) in cols.items():
         for y in range(a, b + 1): g[y][x] = 'K' if x % light == 1 and (y + x) % 5 not in (3, 4) else 'k'
     for x, y, c in extra: g[y][x] = c
@@ -60,7 +60,7 @@ AGAIN = {
  'kkkkk', 'kkkkkkk', 'kkkkkkkk', 'kkkkkkkkk', 'kkkkkkkkk', '..kkkkkk', '.....ffk', '......f', '......f', '......g', '......g'], 2, .3)),
 'Quinn Meinerz': dict(w=8, chin=24, ears=5, cut=[8, 8, 8, 8, 8, 8, 8, 8, 7, 6, 4], skin='eebb9d', tone=8, eye='slim', nose='mid', bridge=1, brow='line', bw=2, browc='4a3325', lips=1, bm=(16, ['.......r', '.RRr..rr', '....r.rr', '....rrrr', '...rrrrr', 'rrrrrrrr', 'RRRRRRRR', 'RRRRRRR', 'RRRRR', 'RRRR']), hr='2a1c15', hl='3c2a20', pal=dict(r='a8703f', R='7a4824', f='8d6b58', g='bd9079'), clean=1, map=half([
  'kkkk', 'kkkkkk', 'fffkkkk', '...ffkkk', '.....gkk', '......gk', '.......k', '.......k', '.......f', '.......f'], 3)),
-'Creed Humphrey': dict(w=8, chin=24, cut=[8, 8, 8, 8, 8, 8, 8, 7, 7, 6, 4], skin='eebaa2', tone=8, eye='slim', iris='6f8f7c', nose='mid', bridge=1, brow='line', bw=2, browc='4d3527', lips=1, blush=1, turtle='f4f4f6', bm=(17, ['.......r', '.......r', '......rr', '.....rrr', 'r..rrrrr', 'rrrrrrrr', 'RRRRRRR', 'RRRRRR', 'RRRR']), hr='2b1a13', hl='553a2c', pal=dict(r='7d4031', R='54291f'), clean=1, map=put({
+'Creed Humphrey': dict(w=8, chin=24, cut=[8, 8, 8, 8, 8, 8, 8, 7, 7, 6, 4], skin='eebaa2', tone=8, eye='slim', iris='6f8f7c', nose='mid', bridge=1, brow='line', bw=2, browc='4d3527', lips=1, blush=1, turtle='f4f4f6', bm=(17, ['.......r', '.......r', '......rr', '.....rrr', 'rrrrrrrr', 'rrrrrrrr', 'RRRRRRR', 'RRRRRR', 'RRRR']), hr='2b1a13', hl='553a2c', pal=dict(r='7d4031', R='54291f'), clean=1, map=put({
  1: [(12, 'kKkkkKk')], 2: [(10, 'kkKkkKkkkKkk')], 3: [(9, 'kKkkKkkKkkkKkkk')], 4: [(8, 'kkkKkkKkkKkkkKkk')], 5: [(8, 'kkkkkKkkKkkkkkkk')], 6: [(8, 'kkkkkkkkKkkkkkkk')], 7: [(8, 'kkk.....kkkkkkkk')], 8: [(8, 'kk'), (21, 'kkk')], 9: [(8, 'kk'), (22, 'kk')], 10: [(8, 'k'), (23, 'k')], 11: [(8, 'k'), (23, 'k')], 12: [(8, 'k'), (23, 'k')], 13: [(8, 'k'), (23, 'k')]})),
 'Tristan Wirfs': dict(w=8, chin=24, cut=[8, 8, 8, 8, 8, 8, 8, 7, 7, 6, 4], skin='d9a078', tone=6, eye='almond', nose='broad', brow='slab', bw=3, lid=0, lips=2, mus='thin', ear=W, bm=(19, ['.......s', '......ss', '......ss', 's...sbb', 'bbbbbbb', 'bbbbbb', 'bbbb']), hr='100e0e', hl='37302e', clean=1, map=half([
  'kkkk.k', 'kkkkkkkk', 'kkkkkkkkkk', 'kkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkkk', 'k.kkkkkkkkkk', '.....kkkkkkkk', '.......kkkkk', '........kkkkk', '........kkkk', '........kkkkk', '.........kkk', '.........kk', '..........k'], 1, .4)),

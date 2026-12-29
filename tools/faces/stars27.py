@@ -119,3 +119,9 @@ for n in SLIM:
     o = STARS[n]; o['w'] -= 1; o['cut'] = [v - 1 for v in o['cut']]
     o['map'] = '\n'.join('.' + q[:9] + q[10:22] + q[23:] + '.' for q in o['map'].split('\n'))
     if o.get('bm'): o['bm'] = (o['bm'][0], [q[:6] + q[7:] for q in o['bm'][1]])
+from hand27e import BIG, TOPS, KEEP
+for n, k in KEEP.items(): STARS[n].update(k)
+for n, k in BIG.items(): STARS[n] = dict(k)
+for n, m in TOPS.items(): STARS[n]['map'] = m; STARS[n]['cut'] = [7, 7, 7, 7, 7, 7, 7, 6, 6, 5, 4]
+from hand27f import CFB
+for n, k in CFB.items(): STARS[n] = dict(k)
