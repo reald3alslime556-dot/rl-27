@@ -107,7 +107,11 @@
     for (i = 3; i < notes.length; i++) if (notes[i][2] === notes[i - 1][2] && notes[i][2] === notes[i - 2][2] && notes[i][2] === notes[i - 3][2]) notes[i][2] += 12 <= 0 ? 0 : -(notes[i][2] - (base + tone(road[Math.floor(notes[i][0] / 4)], notes[i][2] - base - 5)));
     return {t: '', own: true, bar: 4, bpm: 184 + Math.floor(r() * 9) * 6, notes: notes, beats: 64, pick: 0, chords: road.map(function (q) { return [CH[q].map(function (v) { return (v + tonic + 24) % 12; })]; }), opener: FIRST[Math.floor(r() * FIRST.length)]};
   }
-  function score(id) { // ready to play: notes, chords a bar, tempo
+  function score(id) { // ready to play. A tune too high or low for the horns moves as a whole, chords and all
+    var s = written(id), p = s.notes.map(function (n) { return n[2]; }), hi = Math.max.apply(null, p), lo = Math.min.apply(null, p), by = hi > 82 ? 82 - hi : lo < 58 ? 58 - lo : 0; if (!by) return s;
+    s.notes.forEach(function (n) { n[2] += by; }); s.chords = s.chords.map(function (c) { return c.map(function (q) { return q.map(function (v) { return (v + by + 24) % 12; }); }); }); return s;
+  }
+  function written(id) {
     var s = SONGS[id]; if (!s) return compose(Number(String(id).replace(/\D/g, '')) || 1); var o = s.raw ? letters(s) : read(s);
     return {t: s.t, y: s.y, bar: s.bar, bpm: s.bpm, notes: o.notes, beats: o.beats, pick: o.pick, bars: o.bars, chords: s.ch.split(' ').map(function (c) { return c.split('+').map(function (q) { return chord(q, s.up); }); }), triple: s.u === 6 || s.L < 0.4 && Math.abs(s.L - 1 / 3) < 0.01};
   }

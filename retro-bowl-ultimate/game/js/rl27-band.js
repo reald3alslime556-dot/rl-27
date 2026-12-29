@@ -57,7 +57,7 @@
     }
     // Tune, with a second trumpet a chord tone underneath.
     s.notes.forEach(function (n) {
-      var t = n[0] * beat, long = n[1] * beat * (n[1] <= 0.5 ? 0.82 : 0.93), p = n[2], set = here(s, n[0]), low = p - 3, i; while (p > 80) p -= 12; while (p < 62) p += 12;
+      var t = n[0] * beat, long = n[1] * beat * (n[1] <= 0.5 ? 0.82 : 0.93), p = n[2], set = here(s, n[0]), low = p - 3, i;
       blow(t, long, p, brass, 0.3, 1.0015); blow(t, long, p, brass, 0.2, 0.9975); if (set) { for (i = 3; i < 10; i++) if (set.indexOf((p - i) % 12) >= 0) break; low = p - i; if (i < 10) blow(t, long, low, brass, 0.17, 1); }
     });
     // Oom-pah.
