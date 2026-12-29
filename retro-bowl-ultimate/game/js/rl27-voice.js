@@ -29,13 +29,19 @@
     'int': ['int1', 'int2', 'int3'], 'int.late': ['int-late'], 'int.title': ['int-title'], 'int.mine': ['int-mine'],
     'inc': ['inc1', 'inc2', 'inc3', 'inc4', 'inc5', 'inc6', 'inc7'], 'inc.deep': ['inc-deep'], 'inc.third': ['inc-third'],
     'inc.fourth': ['inc-fourth'], 'inc.clock': ['inc-clock'], 'inc.needed': ['inc-needed'], 'inc.streak': ['inc-streak'], 'inc.mine': ['inc-mine'],
-    'snap': ['snap1', 'snap2', 'snap3', 'snap4', 'snap5', 'snap6'], 'run': ['run1', 'run2'], 'loose': ['run4', 'run5'], 'run.keep': ['run3'], 'throw': ['throw1', 'throw2', 'throw3'],
+    'snap': ['snap1', 'snap2', 'snap3', 'snap4', 'snap5', 'snap6'], 'run': ['run1', 'run2'], 'loose': ['run4', 'run5', 'run6'], 'scramble': ['sc1', 'sc2', 'sc3', 'sc5', 'run3'], 'scramble.late': ['sc4', 'sc1', 'sc2'], 'scramble.hot': ['sc-hot1', 'sc-hot2', 'sc-hot3'], 'scramble.first': ['sc-first1', 'sc-first2', 'sc-first3'], 'loose.qb': ['sc-go1', 'sc-go2'], 'throw': ['throw1', 'throw2', 'throw3'],
     'catch': ['catch1', 'catch2', 'catch3', 'catch4', 'catch5', 'catch6', 'catch7'], 'catch.deep': ['catch-deep1', 'catch-deep2'],
     'catch.first': ['catch-first', 'catch1', 'catch2', 'catch5'], 'catch.fourth': ['catch-first'], 'zone': ['zone1', 'zone2'],
     'fumble': ['fumble', 'fumble2'], 'sack': ['sack1', 'sack2', 'sack3'], 'sack.late': ['sack-late'], 'safety': ['safety'],
     'hit': ['hit1', 'hit2', 'hit3', 'hit4', 'hit5'], 'great': ['gc1', 'gc2', 'gc3', 'gc4', 'gc5'], 'great.one': ['gc-one', 'gc2', 'gc4'],
     'fg.walkoff': ['gw-fg1', 'gw-fg2'], 'fg': ['fg'], 'fg.goahead': ['fg-goahead'], 'fg.goahead.late': ['fg-goahead-late'], 'fg.tying': ['fg-tying'], 'fg.tying.late': ['fg-tying'],
     'miss': ['miss'], 'miss.late': ['miss-late'],
+    'xp': ['xp1', 'xp2', 'xp3'], 'xp.tying': ['xp-tying'], 'xp.goahead': ['xp-goahead'], 'xpmiss': ['xp-miss1', 'xp-miss2'], 'xpmiss.late': ['xp-miss-late'],
+    'two': ['two-try1', 'two-try2'], 'two.late': ['two-try-late'], 'twogood': ['two-good1', 'two-good2'], 'twogood.tying': ['two-tying'], 'twogood.goahead': ['two-goahead'],
+    'twono': ['two-no1', 'two-no2'], 'twono.late': ['two-no-late'],
+    // A man beaten on the run (rl27-runcall.js).
+    'move.miss': ['mv-miss1', 'mv-miss2', 'mv-miss3', 'mv-miss4', 'mv-miss5', 'mv-miss6'], 'move.truck': ['mv-truck1', 'mv-truck2', 'mv-truck3', 'mv-truck4', 'mv-truck5'],
+    'move.break': ['mv-break1', 'mv-break2', 'mv-break3'], 'move.arm': ['mv-arm1', 'mv-break2', 'mv-break3'], 'move.multi': ['mv-multi1', 'mv-multi2', 'mv-multi3', 'mv-multi4'],
     'drive.tied.late': ['drive-tied'], 'drive.trail.late': ['drive-trail'], 'drive.lead.late': ['drive-lead'],
     'half': ['half'], 'half.tied': ['half'], 'record': ['record'],
     'final': ['final'], 'final.winner': ['final-winner', 'final-winner2'], 'final.title': ['final-title'], 'final.bowl': ['final-bowl'],
@@ -86,6 +92,9 @@
     'int': ['c-throw', 'c-qb', 'c-pick'], 'fumble': ['c-fumble'], 'sack': ['c-sack', 'c-dirt'],
     'inc': ['c-timing', 'c-credit', 'c-back', 'c-down', 'c-samepage'], 'inc.third': ['c-bigstop', 'c-credit'], 'inc.fourth': ['c-bigstop'],
     'inc.needed': ['c-back'], 'inc.streak': ['c-settle'], 'inc.mine': ['c-young', 'c-down'],
+    'scramble.first': ['c-sc1', 'c-sc2'], 'loose.qb': ['c-sc1', 'c-sc2', 'c-sc3'],
+    'xpmiss': ['c-xp'], 'two': ['c-two1'], 'twono': ['c-two2'],
+    'move.miss': ['c-mv3', 'c-mv4'], 'move.truck': ['c-mv1', 'c-mv2', 'c-mv3'], 'move.break': ['c-mv5', 'c-mv2'], 'move.arm': ['c-mv5', 'c-mv2'], 'move.multi': ['c-mv6', 'c-mv2', 'c-mv5'],
     'fg.goahead.late': ['c-ice'], 'fg.tying.late': ['c-ice'], 'miss': ['c-miss'],
     'final': ['c-hats'], 'final.winner': ['c-leave', 'c-gw1', 'c-gw3'], 'final.title': ['c-years']
   };
@@ -114,12 +123,23 @@
     if (e.type === 'open') { var w = welcome(e); return (w ? [w, call] : [call]).concat(a && b ? [a, versus(e), b] : []); }
     return [call];
   }
+  // The countdown on a breakaway. The first line he crosses is a sentence, the
+  // rest are shouts, all from the same read.
+  var MARKS = {
+    first: {50: ['yd-a50', 'yd-c50', 'yd-d50'], 40: ['yd-a40', 'yd-d40'], 30: ['yd-a30', 'yd-d30'], 20: ['yd-a20', 'yd-d20'], 10: ['yd-d10']},
+    then: [{40: 'yd-b40', 30: 'yd-b30', 20: 'yd-b20', 10: 'yd-b10', 5: 'yd-b5'}, {40: 'yd-c40', 30: 'yd-c30', 20: 'yd-c20', 10: 'yd-c10', 5: 'yd-c5'}, {40: 'yd-d40', 30: 'yd-d30', 20: 'yd-d20', 10: 'yd-d10', 5: 'yd-b5'}]
+  }, counting = {run: null, set: 0};
+  function mark(e) {
+    if (counting.run === e.run) return MARKS.then[counting.set][e.mark] || '';
+    var l = MARKS.first[e.mark]; return l ? l[Math.floor(Math.random() * l.length)] : '';
+  }
+  function counted(e, name) { if (counting.run === e.run) return; counting = {run: e.run, set: /^yd-d/.test(name) ? 2 : Math.random() < 0.5 ? 0 : 1}; }
   // A bigger moment talks over a smaller one; anything else waits its turn.
   // Under 1 is routine: short, a little quieter, and dropped if it would come late.
-  var WEIGHT = {great: 2.6, hit: 2.4, loose: 1.5, zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
+  var WEIGHT = {scramble: 1.45, move: 1.7, mark: 1.6, xp: 1.9, xpmiss: 3, two: 2, twogood: 4, twono: 4, great: 2.6, hit: 2.4, loose: 1.5, zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
 
   var files = Object.create(null), used = [], line = null, waiting = null;
-  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], STAGES: STAGES, ANSWERS: ANSWERS, special: special, team: team, GAMES: GAMES, AGAINST: AGAINST, welcome: welcome, TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
+  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], STAGES: STAGES, ANSWERS: ANSWERS, special: special, team: team, GAMES: GAMES, AGAINST: AGAINST, MARKS: MARKS, mark: mark, welcome: welcome, TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
     mute: function (off) { try { root.localStorage.setItem(MUTE, off ? '1' : '0'); } catch (_) {} muted = !!off; if (off) stop(); }};
   var muted = false;
   try { muted = root.localStorage.getItem(MUTE) === '1'; } catch (_) {}
@@ -139,7 +159,7 @@
   var had = {};
   function special(e, table) {
     var k = (e.walkoff ? 'win.' : '') + e.type + '.' + stageOf(e), list = table[k]; if (!list || !e.walkoff && e.type === 'td' && e.late && (e.swing === 'goahead' || e.swing === 'tying')) return '';
-    if (table === STAGES && /^(td|int|sack|hit)\./.test(k)) { if (had[k] && Math.random() > 0.35) return ''; had[k] = true; }
+    if (table === STAGES && /^(td|int|sack|hit)\./.test(k)) { if (had[k] && Math.random() > 0.5) return ''; had[k] = true; }
     var fresh = list.filter(function (n) { return used.indexOf(n) < 0; }); return fresh.length ? note(fresh[Math.floor(Math.random() * fresh.length)]) : '';
   }
   // A team's touchdown calls: its own line (tt-cowboys), then the plain
@@ -193,11 +213,21 @@
     }).catch(function (err) { delete files[name]; throw err; });
     return files[name];
   }
-  function prepare() {
+  // Clips are fetched ahead of time, a few at once and the ones this game needs
+  // first: the welcome, the big-game calls and both teams, then everything else.
+  // A clip needed right now never stands in this line (load goes straight out).
+  var line_up = [], busy = 0;
+  function prepare(e) {
     if (muted || !root.fetch) return;
-    [CALLS, ANALYST, AGAINST].forEach(function (t) { Object.keys(t).forEach(function (k) { t[k].forEach(bringOne); }); });
+    if (e) { teams(e); bring(e); }
+    Object.keys(MARKS.first).forEach(function (k) { MARKS.first[k].forEach(bringOne); }); MARKS.then.forEach(function (t) { Object.keys(t).forEach(function (k) { bringOne(t[k]); }); });
+    [CALLS, AGAINST, ANALYST].forEach(function (t) { Object.keys(t).forEach(function (k) { t[k].forEach(bringOne); }); });
   }
-  function bringOne(n) { load(n).catch(function () {}); }
+  function bringOne(n) { if (files[n] || line_up.indexOf(n) >= 0) return; line_up.push(n); more(); }
+  function more() {
+    while (busy < 4 && line_up.length) { busy++; load(line_up.shift()).catch(function () {}).then(function () { busy--; more(); }); }
+  }
+  function teams(e) { [e.spoken, e.spokenOther].forEach(function (t) { t = called(t); if (t) [t, t.replace('t-', 'tt-'), t.replace('t-', 'tp-'), t.replace('t-', 'tw-')].forEach(bringOne); }); }
   // The big game calls, only for the kind of game this is.
   function bring(e) {
     var k = '.' + stageOf(e), w = welcome(e); if (w) bringOne(w); if (k === '.') return;
@@ -222,11 +252,13 @@
       line = null;
       duck(job.ctx, false);
       var next = waiting; waiting = null;
-      if (next && Date.now() - next.at < (next.weight < 1 ? 900 : 6000)) begin(next);
+      if (next && Date.now() - next.at < (next.mark ? 650 : next.move ? 1200 : next.weight < 1 ? 900 : 6000)) begin(next);
       return;
     }
+    var asked = Date.now();
     load(name).then(function (data) { return job.ctx.decodeAudioData(data.slice(0)); }).then(function (buffer) {
       if (line !== job) return;
+      if (Date.now() - asked > (job.weight < 1 || job.mark ? 900 : 4000) && !job.source) { job.names = []; play(job); return; } // it took too long to arrive: the moment is gone
       var source = job.source = job.ctx.createBufferSource();
       source.buffer = buffer;
       source.connect(job.gain);
@@ -247,16 +279,18 @@
   function say(e) {
     var ctx = context();
     if (!ctx) return;
-    if (e.type === 'open') { turn = {}; had = {}; bring(e); [e.spoken, e.spokenOther].forEach(function (t) { t = called(t); if (t) [t, t.replace('t-', 'tt-'), t.replace('t-', 'tp-'), t.replace('t-', 'tw-')].forEach(function (n) { load(n).catch(function () {}); }); }); } // ready before the first score
+    if (e.type === 'open') { turn = {}; had = {}; bring(e); teams(e); } // ready before the first score
     var weight = e.type === 'open' ? stageOf(e) ? 2.5 : 2.3 : e.walkoff ? 4.5 : WEIGHT[e.type] || 1; // a big game's welcome is not cut off by an incompletion
     // Two routine calls in a row: finish the word, then say the newer one.
-    var both = line && line.weight < 1 && weight < 1;
-    if (line && line.weight >= weight && !both && e.type !== 'record' && e.type !== 'final') return;
-    var own = special(e, STAGES), call = own || team(e) || pick(e, CALLS);
+    var both = line && line.weight < 1 && weight < 1, count = e.type === 'mark', move = e.type === 'move' || e.how === 'first';
+    // The countdown and the moves never chop a sentence in half: a yard line that would come late is skipped.
+    if (line && (count && line.weight >= 1 && line.weight < 2 || move && line.move)) both = true;
+    if (line && line.weight >= weight && !both && !/^(record|final|xp|xpmiss|two|twogood|twono)$/.test(e.type)) return;
+    var own = special(e, STAGES), call = count ? mark(e) : own || team(e) || pick(e, CALLS);
     if (!call) return;
     var big = e.late || e.walkoff || e.type === 'final' || e.mine;
-    var reply = own && special(e, ANSWERS) || (big || Math.random() < 0.6 ? pick(e, ANALYST) : '');
-    var job = {ctx: ctx, weight: weight, names: reply ? named(e, call).concat(reply) : named(e, call), at: Date.now()};
+    var reply = own && special(e, ANSWERS) || (!count && (move ? Math.random() < (e.how === 'multi' || e.how === 'truck' || e.how === 'first' ? 0.4 : 0.15) : big || Math.random() < (/^xp/.test(e.type) ? 0.35 : 0.6)) ? pick(e, ANALYST) : '');
+    var job = {ctx: ctx, weight: weight, names: reply ? named(e, call).concat(reply) : named(e, call), at: Date.now(), mark: count, move: move, started: count ? function () { counted(e, call); } : null};
     if (line && (both || line.weight >= weight)) { waiting = job; return; }
     stop();
     begin(job);

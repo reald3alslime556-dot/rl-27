@@ -47,7 +47,9 @@
     // ---- the ordinary business of a play
     'snap':        ['{P} takes the snap.', '{P} back there.', 'Snap to {P}.', 'Here\'s the snap.', '{T} snaps it.'],
     'run':         ['Handoff to {P}.', '{P} with the carry.', '{P} on the ground.', 'Give to {P}.'],
-    'run.keep':    ['{P} keeps it!', '{P} takes off!', '{P} on the move!'],
+    'scramble.hot':   ['{P} escapes the pressure!', '{P} slips the rush!'],
+    'scramble.first': ['{P} runs for the first down!', '{P} moves the chains himself!'],
+    'scramble':    ['{P} takes off!', '{P} tucks it and runs!', '{P} is going to run it!'],
     'catch':       ['Caught by {P}.', '{P} makes the catch.', 'Complete to {P}.', '{P} hauls it in.', '{P} has it.', 'Good hands by {P}.'],
     'catch.first': ['{P} moves the chains!', 'First down catch, {P}!', '{P} past the sticks!'],
     'catch.deep':  ['{P} with a big one downfield!', 'Deep ball, caught by {P}!', '{P} hauls in the long one!'],
@@ -75,6 +77,19 @@
     'fg.goahead':      ['Good from {N}! Lead to {T}!', 'It\'s good! {T} in front!'],
     'fg':              ['Good from {N} yards out!', 'Three more for {T}!', 'It\'s good!'],
     'miss.late':       ['No good! A huge miss with {C} left!', 'No good! What a time to miss!'],
+
+    // ---- after a touchdown
+    'xp.goahead':      ['The extra point puts {T} in front!'],
+    'xp.tying':        ['The extra point is good. All tied up!'],
+    'xp':              ['The extra point is good.', 'Tack on one more for {T}.'],
+    'xpmiss':          ['No good! They missed the extra point!'],
+    'two.late':        ['Going for two! The game could be right here!'],
+    'two':             ['{T} going for two!', 'They want two!'],
+    'twogood.goahead': ['Two points, and {T} in front!'],
+    'twogood.tying':   ['Two points! We are tied!'],
+    'twogood':         ['The two-point try is good!', 'Two more for {T}!'],
+    'twono.late':      ['Stopped! The two-point try fails with {C} left!'],
+    'twono':           ['No good on the two-point try!', 'Denied! No two points!'],
 
     // ---- the situation
     'drive.tied.late':  ['Tied up. {C} left. {T} ball.'],
@@ -120,7 +135,8 @@
     f = f || {};
     var cat = String(f.cat || '').toLowerCase(), name = shortName(f.name);
     // Brackets that share one competition count rounds down: 1.01 is the final.
-    var bracketFinal = cat === 'po' && String(f.mid || '').split('.')[0] === '1';
+    // Division II regions (4101 to 4104) end in a 1.01 of their own, one step short.
+    var bracketFinal = cat === 'po' && !(f.cid >= 4101 && f.cid <= 4104) && String(f.mid || '').split('.')[0] === '1';
     if (cat === 'f' || cat === 'cc' || bracketFinal) return {kind: 'title', name: name || 'Championship'};
     if (cat === 'sf') return {kind: 'semi', name: name};
     if (cat === 'qf' || cat === 'r1' || cat === 'po') return {kind: 'playoff', name: name};
@@ -130,7 +146,8 @@
   }
   function shortName(name) {
     return String(name || '').replace(/^College Football Playoff /i, '')
-      .replace(/ Conference Championship Game$/i, ' Championship')
+      .replace(/^FBS Round$/i, 'College Football Playoff').replace(/^FBS National/i, 'National').replace(/^D2 Super$/i, 'Division II Playoff').replace(/^D2 Football$/i, 'Division II Championship')
+      .replace(/ (Conference|Association) (Championship )?Game$/i, ' Championship')
       .replace(/ Championship Game$/i, ' Championship').replace(/ National$/i, ' National Championship')
       .replace(/ Classic$/i, '');
   }
@@ -179,6 +196,14 @@
       if (sw) add('fg.' + sw);
     } else if (t === 'miss') {
       if (late && e.close) add('miss.late');
+    } else if (t === 'xp' || t === 'twogood') {
+      if (sw === 'goahead' || sw === 'tying') add(t + '.' + sw);
+    } else if (t === 'two' || t === 'twono' || t === 'xpmiss') {
+      if (late && e.close) add(t + '.late');
+    } else if (t === 'scramble' || t === 'loose') {
+      if (e.how) add(t + '.' + e.how);
+    } else if (t === 'move') {
+      if (e.how) add('move.' + e.how);
     } else if (t === 'drive') {
       if (late && e.close) add('drive.' + (e.margin === 0 ? 'tied' : e.margin < 0 ? 'trail' : 'lead') + '.late');
     } else if (t === 'catch') {
@@ -187,8 +212,6 @@
       if (e.first && e.down >= 2) add('catch.first');
     } else if (t === 'great') {
       if (e.how) add('great.' + e.how);
-    } else if (t === 'run') {
-      if (e.keep) add('run.keep');
     } else if (t === 'half') {
       if (e.margin === 0) { add('half.tied'); return out; }
     } else if (t === 'final') {

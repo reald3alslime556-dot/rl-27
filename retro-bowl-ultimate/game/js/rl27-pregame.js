@@ -24,11 +24,11 @@
     return {uid: uid, name: String(get(t, 'name') || ''), nick: '', rank: rank, w: num(get(t, 'wins')), l: num(get(t, 'losses')), power: num(get(t, 'rb_nil_prestige'), 50), star: star};
   }
   function college(m) {
-    var w = num(m.gmlweek), f = root.gml_Script_s_get_human_fixture_by_week(m, m, w); if (!exists(f)) return null;
+    var w = num(m.gmlweek), f = root.gml_Script_s_get_human_fixture_by_week(m, m, w); if (!exists(f)) return null; if (root.RL27Commentary) f = root.RL27Commentary.fixture(m, f);
     var me = num(m.gmlmyteam_id), home = num(get(f, 'home_team'), -1), away = num(get(f, 'away_team'), -1), foe = home === me ? away : home, a = root.gml_Script_s_get_team_by_id(m, m, me), b = root.gml_Script_s_get_team_by_id(m, m, foe); if (!exists(a) || !exists(b)) return null;
-    var neutral = !!get(f, 'neutral_site'), rival = root.RBC27Rivalries && root.RBC27Rivalries.name(me, foe) || get(f, 'rivalry_name') || '', x = {kind: 'college', key: 'c' + m.gmlyear + '.' + w, me: side(m, a, me), foe: side(m, b, foe), home: home === me && !neutral, neutral: neutral, show: 'SATURDAY KICKOFF'}, comp = '';
+    var neutral = !!(root.rb_crowd_fixture_is_neutral ? root.rb_crowd_fixture_is_neutral(m, m, f) : get(f, 'neutral_site')), rival = root.RBC27Rivalries && root.RBC27Rivalries.name(me, foe) || get(f, 'rivalry_name') || '', x = {kind: 'college', key: 'c' + m.gmlyear + '.' + w, me: side(m, a, me), foe: side(m, b, foe), home: home === me && !neutral, neutral: neutral, show: 'SATURDAY KICKOFF'}, comp = '';
     try { var c = root.gml_Script_s_get_competition(m, m, get(f, 'cid')); comp = c && c !== -4 ? String(root.yyInst(m, m, c).gmlname || '') : ''; } catch (_) {}
-    var g = root.RL27CommentaryCore ? root.RL27CommentaryCore.gameKind({cat: get(f, 'cat'), mid: get(f, 'mid'), name: comp}) : {}, post = !!g.kind, first = x.me.w + x.me.l === 0;
+    var g = root.RL27CommentaryCore ? root.RL27CommentaryCore.gameKind({cat: get(f, 'cat'), mid: get(f, 'mid'), cid: num(get(f, 'cid')), name: comp}) : {}, post = !!g.kind, first = x.me.w + x.me.l === 0;
     x.title = String(post && (g.name || comp || 'PLAYOFFS') || rival || (x.me.rank && x.foe.rank ? 'TOP 25 SHOWDOWN' : x.foe.rank ? 'UPSET ALERT' : first ? 'THE SEASON STARTS NOW' : '')).toUpperCase(); x.big = !!x.title; return x;
   }
   function pro(s, clubs) {

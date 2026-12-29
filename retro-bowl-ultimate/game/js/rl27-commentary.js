@@ -24,7 +24,7 @@
   var ID = 'rl27Commentary', OWNER = 'rl27/commentary';
   var CAPTION_MS = 3200, MARGIN = 28;
   // Native numbers. STAGE: controller comm_stage. BALL: ball state.
-  var STAGE = {POSSESSION: 2, ATTACK: 3, FIELDGOAL2: 7, TURNOVER: 8, TOUCHDOWN: 9, PAT1: 10, SHORT: 11, QUARTER_A: 12};
+  var STAGE = {POSSESSION: 2, ATTACK: 3, FIELDGOAL2: 7, TURNOVER: 8, TOUCHDOWN: 9, PAT1: 10, PAT2: 11, QUARTER_A: 12, TWO: 15, TWO2: 16, SHORT: 23};
   var BALL = {DOWN: 4, HELD: 5, TOUCHDOWN: 6, INCOMPLETE: 7, INTERCEPTED: 9, SACKED: 11, SAFETY: 12, FG_GOOD: 14, FG_BAD: 15};
   var ACTION = 2; // controller state while a play is live
   var LIVE_RECORDS = ['ui_LongPassingPlay', 'ui_LongPassTD', 'ui_LongRushingPlay', 'ui_LongRushTD',
@@ -60,11 +60,11 @@
     if (s && s.c === c) return s;
     s = {c: c, game: game(c), opened: false, plays: {}, tally: new Map(), caption: null, pending: '',
       score: points(c), lead: null, scorer: null, driveKey: '', finaled: false, misses: [0, 0]};
-    if (root.RL27Voice) root.RL27Voice.prepare();
     s.say = K.announcer(Math.random, function (text) {
       return root.gml_Script_string_hd_width(c, c, text) <= root.display_get_gui_width() - MARGIN;
     });
     api.log = [];
+    if (root.RL27Voice) root.RL27Voice.prepare(event('open', 0, null));
     return s;
   }
   function points(c) { return [num(c.gmlteam_score[0], 0), num(c.gmlteam_score[1], 0)]; }
@@ -90,6 +90,16 @@
       return comp && comp !== -4 ? String(root.yyInst(m, m, comp).gmlname || '') : '';
     } catch (_) { return ''; }
   }
+  // Your own copy of a bowl or playoff game has no category or competition until
+  // it is over; the master schedule always does. Returns the one that knows.
+  api.fixture = function (m, f) {
+    if (!exists(f) || get(f, 'cat')) return f;
+    try {
+      var full = root.gml_Script_s_get_player_schedule_fixture_by_week(m, m, num(get(f, 'week'), -1));
+      if (exists(full) && num(get(full, 'home_team'), -1) === num(get(f, 'home_team'), -2) && num(get(full, 'away_team'), -1) === num(get(f, 'away_team'), -2)) return full;
+    } catch (e) { warn('schedule', e); }
+    return f;
+  };
   // Rivalry, bowl or title game? Exhibition has no fixture, only two schools.
   function game(c) {
     var out = {kind: '', name: ''};
@@ -103,11 +113,11 @@
           num(get(a, 'rival'), -3) === ub || num(get(b, 'rival'), -3) === ua;
       }
       if (!root.global.gmlexhibition) {
-        var f = root.gml_Script_s_get_human_fixture_next(m, m);
+        var f = api.fixture(m, root.gml_Script_s_get_human_fixture_next(m, m));
         if (exists(f)) {
           var fa = num(get(f, 'away_team'), -4), fh = num(get(f, 'home_team'), -4);
           if ((fa === ua && fh === ub) || (fa === ub && fh === ua)) {
-            info.cat = get(f, 'cat'); info.mid = get(f, 'mid');
+            info.cat = get(f, 'cat'); info.mid = get(f, 'mid'); info.cid = num(get(f, 'cid'), 0);
             info.name = competition(m, get(f, 'cid'));
           }
         }
@@ -192,12 +202,19 @@
     session(c); said[type] = t; if (type === 'great') s.plays.great = true;
     var off = possession(c), side = p && !p.gmloffense ? 1 - off : off; speak(event(type, side, p ? player(p.gmlpmap) : null, {how: how || ''}));
   };
+  // Runs (rl27-runcall.js): 'move', a man beaten, and 'mark', a yard line on a breakaway.
+  api.call = function (type, side, p, extra) { var c = R.controller(); if (on(c)) { session(c); speak(event(type, side, p ? player(p.gmlpmap) : null, extra)); } };
   // Does a score by this side end the game right now? Time is (as good as) out, or overtime and the other team has had the ball.
   function walkoff(c, side, pts) {
     var p = points(c), q = num(c.gmlquarter, 1); if (!(p[side] <= p[1 - side] && p[side] + pts > p[1 - side])) return false;
     if (q === 4 && !c.gmlcollege_overtime) return seconds(c) <= 4;
     if (q < 5 && !c.gmlcollege_overtime || num(c.gmlcollege_overtime_round, 0) > 1) return false;
     try { return !!root.gml_Script_s_both_teams_had_possession(c, c); } catch (_) { return false; }
+  }
+  // A free rusher is on top of the quarterback.
+  function rushed(p) {
+    var list = root.GetWithArray(root.YYASSET_REF(0x6d)) || [];
+    return Object.keys(list).some(function (k) { var d = list[k]; return d && !d.gmldead && !(d.gmltackling && d.gmltackling !== -4) && Math.hypot(num(d.x, 0) - num(p.x, 0), num(d.y, 0) - num(p.y, 0)) < 55; });
   }
   // A long one with a defender all over him.
   function contested(p) {
@@ -217,7 +234,8 @@
     var q = s.plays, down = num(c.gmldown, 1), e = null, h = null;
     if (!(down >= 1 && down <= 4 || down === 6) || num(c.gmlkicking, 0)) return;
     try { h = root.yyInst(c, c, ball.gmlholder); } catch (_) {}
-    var who = h && h.gmlpmap ? player(h.gmlpmap) : null, qb = !!h && num(h.gmlposition, 0) === 1;
+    var who = h && h.gmlpmap ? player(h.gmlpmap) : null, qb = !!h && (num(h.gmlposition, 0) === 1 || !!h.gmlqb_rushing); // a quarterback who takes off is relabelled a back
+    if (!q.since && st >= 1) q.since = Date.now();
     if (!q.snap && [1, 2, 5, 19].indexOf(st) >= 0) { q.snap = true; if (st !== 5) e = event('snap', off, qb ? who : null); }
     else if (st === 3 && !q.thrown) { q.thrown = true; speak(event('throw', off, null)); return; }
     else if (st === BALL.HELD && !q.held && h && h.gmloffense) {
@@ -225,12 +243,13 @@
       var yards = (num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20;
       q.at = q.thrown ? yards : 0;
       if (q.thrown && yards >= 18 && !q.great && contested(h)) { api.moment('great', h); return; }
+      if (qb && !q.thrown) { speak(event('scramble', off, who, {how: rushed(h) ? 'hot' : Date.now() - q.since > 2600 ? 'late' : ''})); return; }
       e = q.thrown ? event('catch', off, who, {down: down, yards: Math.round(yards), first: down <= 4 && yards >= num(c.gmlyards, 99)}) :
-        event('run', off, who, {keep: qb});
+        event('run', off, who);
     }
     // Loose in the open field.
     else if (st === BALL.HELD && q.held && !q.loose && h && h.gmloffense && !ball.gmlis_dead && down !== 6 &&
-      (num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20 - num(q.at, 0) >= (q.thrown ? 14 : 17)) { q.loose = true; speak(event('loose', off, who)); return; }
+      (num(ball.x, 0) - num(c.gmlx_scrim, 0)) * (num(c.gmldrivedir, 1) === -1 ? -1 : 1) / 20 - num(q.at, 0) >= (q.thrown ? 14 : 17)) { q.loose = true; speak(event('loose', off, who, {how: qb ? 'qb' : ''})); return; }
     if (e) caption(speak(e), e.type === 'snap' ? 1100 : 1800);
   }
 
@@ -272,14 +291,17 @@
     if (s.plays.key !== key) s.plays = {key: key};
     if (st <= 2) s.plays.from = num(ball.x, 0); // where the snap was
     if (st === BALL.HELD) s.misses[possession(c)] = 0; // a catch or a run ends the cold streak
-    routine(c, ball, st, possession(c));
+    var two = num(c.gmldown, 1) === 6, kick = num(c.gmlkicking, 0);
+    if (two && !s.plays.two && !kick) { s.plays.two = true; speak(event('two', possession(c), null)); }
+    if (!two) routine(c, ball, st, possession(c));
+    if (two && !kick) { twoPoint(c, ball, st); return; }
     if (s.plays[st]) return; // said it (a replay shows the same state again)
-    var off = possession(c), text = '', who, twoPoint = num(c.gmldown, 1) === 6;
+    var off = possession(c), text = '', who;
     if (st === BALL.TOUCHDOWN) {
       who = holder(c, ball);
       var side = off;
       try { if (!root.yyInst(c, c, ball.gmlholder).gmloffense) side = 1 - off; } catch (_) {}
-      if (!twoPoint) text = speak(touchdown(side, who, num(c.gmldist_td, 0), points(c)));
+      text = speak(touchdown(side, who, num(c.gmldist_td, 0), points(c)));
     } else if (st === BALL.INCOMPLETE) {
       s.misses[off]++;
       // 20 field pixels make a yard.
@@ -293,9 +315,24 @@
       var p = points(c);
       text = speak(event('fg', off, null, {swing: K.swing(p[off], p[1 - off], 3), walkoff: walkoff(c, off, 3), number: num(c.gmlkick_dist, 0) || ''}));
     } else if (st === BALL.FG_BAD && num(c.gmlkicking, 0) === 1) text = speak(event('miss', off, null));
+    else if (kick === 2 && st === BALL.FG_GOOD) text = speak(extra(c, off, 'xp', 1));
+    else if (kick === 2 && st === BALL.FG_BAD) text = speak(event('xpmiss', off, null));
     else return;
     s.plays[st] = true;
     caption(text);
+  }
+
+  // The points after a touchdown. pts: 1 or 2, not on the board yet.
+  function extra(c, side, type, pts, before) {
+    var p = before || points(c); return event(type, side, null, {swing: K.swing(p[side], p[1 - side], pts), walkoff: false});
+  }
+  // One play for two: in, or not.
+  function twoPoint(c, ball, st) {
+    if (s.plays.twoDone) return; var off = possession(c), h = null; try { h = root.yyInst(c, c, ball.gmlholder); } catch (_) {}
+    if (st === BALL.TOUCHDOWN && (!h || h.gmloffense)) speak(extra(c, off, 'twogood', 2));
+    else if ([BALL.DOWN, BALL.INCOMPLETE, 8, BALL.INTERCEPTED, 10, BALL.SACKED].indexOf(st) >= 0) speak(event('twono', off, null));
+    else return;
+    s.plays.twoDone = true;
   }
 
   // The same bubble and lettering as the stock commentary, on the top sideline:
@@ -369,6 +406,13 @@
         s.misses[off]++;
         text = speak(event('inc', 1 - off, null, {streak: s.misses[off]}));
       }
+    } else if (last === STAGE.PAT2) {
+      if (now[off] - before[off] === 1) text = speak(extra(c, off, 'xp', 1, before));
+      else if (now[off] === before[off]) text = speak(event('xpmiss', off, null));
+    } else if (last === STAGE.TWO) text = speak(event('two', off, null));
+    else if (last === STAGE.TWO2) { // a live try leaves this stage for the field
+      if (now[off] - before[off] === 2) text = speak(extra(c, off, 'twogood', 2, before));
+      else if (num(c.gmlstate, 0) !== ACTION && now[off] === before[off]) text = speak(event('twono', off, null));
     } else if (last === STAGE.POSSESSION || last === STAGE.ATTACK) {
       var key = off + ':' + num(c.gmldrives, 0);
       if (late(c) && s.driveKey !== key && c.gmlcomm_txt) {

@@ -36,7 +36,7 @@
     if (!m || !m.gmlteamlist || root.global.gmlexhibition || R.online()) return null;
     var hs = root.RBC27HighSchools; if (hs && hs.active && hs.active()) return null;
     var f = root.gml_Script_s_get_human_fixture_by_week(m, m, week); if (!exists(f) || String(get(f, 'human_win')) !== 'win') return null;
-    var g = K.gameKind({cat: get(f, 'cat'), mid: get(f, 'mid'), name: named(m, get(f, 'cid'))}); var bowl = g.kind !== 'title' && !!S.bowlFor(g.name); if (g.kind !== 'title' && !bowl) return null;
+    var g = K.gameKind({cat: get(f, 'cat'), mid: get(f, 'mid'), cid: num(get(f, 'cid')), name: named(m, get(f, 'cid'))}); var bowl = g.kind !== 'title' && !!S.bowlFor(g.name); if (g.kind !== 'title' && !bowl) return null;
     var home = num(get(f, 'home_team')) === num(m.gmlmyteam_id), foe = num(get(f, home ? 'away_team' : 'home_team')), t = root.gml_Script_s_get_team_by_id(m, m, foe), y = num(m.gmlyear, 1);
     var a = num(get(f, 'home_score')), b = num(get(f, 'away_score')), row = {id: 'c' + y + '.' + week, y: y, kind: bowl ? 'bowl' : String(get(f, 'cat')).toLowerCase() === 'cc' ? 'conf' : 'nat', name: g.name, us: home ? a : b, them: home ? b : a, uid: num(m.gmlmyteam_id), opp: exists(t) ? String(get(t, 'name')) : '', mvp: best(men || roster(m))};
     add(m, row); return row;
