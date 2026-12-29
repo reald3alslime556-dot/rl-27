@@ -93,7 +93,7 @@
   }
   function ctx(x) {
     var w = wall(x.s), d = social(x.s), c = Object.assign(base(x), w.c && w.c.level === base(x).level ? w.c : {});
-    if (!x.setup) { c.next = ''; try { var n = ui.matchup(x); c.next = n && n.name || ''; } catch (_) {} }
+    if (!x.setup) { c.next = ''; try { var n = ui.matchup(x); c.next = n && n.name && !/TRAINING CAMP|OFFSEASON|DRAFT PREP|BYE/i.test(n.name) ? n.name : ''; } catch (_) {} }
     else if (!c.next && x.s.schedule && !w.c && x.s.schedule[0]) c.next = x.s.schedule[0].name;
     c.fans = d.fans; c.rep = d.rep; return c;
   }
@@ -207,7 +207,7 @@
     if (!w.c) out += ui.para('Reporters show up after your first game.', 18, 80, 180, 4, 8, muted);
     else if (q && q.done) out += T('TODAY\'S HEADLINE', 18, 78, 180, 13, 7, muted) + ui.para(q.headline, 18, 92, 180, 4, 9) + (q.total ? T(plus(q.total.fans) + ' FANS', 18, 150, 180, 14, 9, q.total.fans < 0 ? red : green) + T(plus(q.total.rep) + ' REPUTATION', 18, 166, 180, 14, 9, q.total.rep < 0 ? red : green) + (q.total.team ? T(plus(q.total.team) + ' TEAM', 18, 182, 180, 14, 9, q.total.team < 0 ? red : green) : '') : '') + T('They will be back after your next game.', 18, 208, 182, 14, 7, muted);
     else out += ui.para(w.vowed ? 'They want to talk about your guarantee.' : 'Three questions about ' + (c.win == null ? 'your week.' : c.win ? 'the win.' : 'the loss.') + ' Say the wrong thing and it is a headline.', 18, 80, 180, 5, 8) +
-      H.button('TAKE QUESTIONS (1 TIME)', 16, 150, 184, 36, x.time >= 1 ? function () { if (!H.spend(1)) return; w.press = {who: (stories[0] && stories[0].kind !== 'poll' ? stories[0].who : 'Dana Whitlock'), list: K.questions(c, w, rnd)}; H.save(); H.refresh(); } : null, 'rbc-ui-pick') +
+      H.button('TAKE QUESTIONS (1 TIME)', 16, 150, 184, 36, x.time >= 1 ? function () { if (!H.spend(1)) return; w.press = {who: (stories[0] && stories[0].kind !== 'poll' ? stories[0].who : 'Dana Whitlock'), list: K.questions(c, w, rnd)}; H.save(); if (!podium(x, w, c)) H.refresh(); } : null, 'rbc-ui-pick') +
       H.button('SKIP IT', 16, 190, 184, 34, function () { w.press = {done: 1, headline: K.headline([], c, rnd), total: {fans: 0, rep: -2, team: 0}}; apply(x.s, {rep: -2}, master(x)); story(w, w.press.headline, c); H.save(); H.refresh(); }, 'j-tab');
     out += T('WHAT THEY ARE WRITING', 216, 33, 250, 14, 8, gold);
     stories.forEach(function (p, i) {
@@ -215,6 +215,12 @@
     });
     return {title: 'PRESS ROOM', extra: out, footer: foot};
   });
+  // The same questions at a real podium (rl27-press.js). Skip it and whatever is left waits on the page.
+  function podium(x, w, c) {
+    var q = w.press; return !!(root.RL27Press && root.RL27Press.play({x: x, c: c, who: q.who, list: q.list, options: function (v) { return K.options(v, c); },
+      answer: function (v, t) { var r = K.answer(w, v, t, c, rnd); if (r) apply(x.s, r.effect, master(x)); if (q.list.length && q.list.every(function (z) { return z.r; })) finish(x, w, c); H.save(); return v.r; },
+      result: function () { return q.done ? {headline: q.headline, total: q.total} : null; }, done: function () { H.refresh(); }}));
+  }
   function story(w, text, c) { w.posts.unshift({id: ++w.n, kind: 'story', who: 'The Morning Paper', tag: 'HEADLINE', text: text, w: c.week, check: 1, likes: Math.round(40 + num(c.fans, 0) * 0.08)}); w.posts = w.posts.slice(0, K.MAX); }
   function finish(x, w, c) {
     var q = w.press, done = q.list.filter(function (v) { return v.r; });

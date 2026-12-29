@@ -51,7 +51,7 @@
     box.style.cssText = 'position:absolute;left:0;right:0;bottom:calc(' + px + ' * 8);display:flex;justify-content:center;gap:calc(' + px + ' * 6)';
     c.picks.forEach(function (p) {
       var b = doc.createElement('button'), w = Math.min(150, 444 / c.picks.length); b.type = 'button'; b.textContent = p.t;
-      b.style.cssText = 'width:calc(' + px + ' * ' + w + ');height:calc(' + px + ' * 34);background:#c9a24a;color:#1b1407;border:3px solid #fff;font:inherit;font-weight:bold;font-size:calc(' + px + ' * ' + Math.min(8.5, (w - 10) / Math.max(1, p.t.length) * 1.02) + ');cursor:pointer;padding:0';
+      b.style.cssText = 'width:calc(' + px + ' * ' + w + ');height:calc(' + px + ' * 34);background:' + (p.risk ? '#a8432f' : '#c9a24a') + ';color:' + (p.risk ? '#fff' : '#1b1407') + ';border:3px solid #fff;font:inherit;font-weight:bold;font-size:calc(' + px + ' * ' + Math.min(8.5, (w - 10) / Math.max(1, p.t.length) * 1.02) + ');cursor:pointer;padding:0';
       b.addEventListener('click', function (e) { e.stopPropagation(); if (!show || c.picked) return; c.picked = p; try { if (p.go) p.go(); } catch (x) { console.warn('[RL27] choice', x); } go(show.at + 1); });
       box.appendChild(b);
     });

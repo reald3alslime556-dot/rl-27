@@ -1,102 +1,123 @@
 /*
- * RL 27 draft night: the wait, the call, the podium and the walk out.
+ * RL 27 draft night: the stage, the desk, the wait, the call, the podium, the
+ * jersey and the grades.
  *
  * The NFL league has already made every pick when this plays; it only tells
- * the story. First-round talent waits in the green room, everybody else at
- * home. Picks before yours tick by (your rival's too), and if you go later
- * than the scouts said, the room notices. The phone rings, you answer the GM
- * (what you say counts), the pick is announced and you hold up the jersey.
+ * the story. First-round talent waits in the green room, everybody else on the
+ * couch at home, family beside him either way. Picks before yours tick by (your
+ * rival's too), and if you go later than the scouts said, the room notices. The
+ * phone rings, you answer the GM (what you say counts), the commissioner reads
+ * your team's name out loud and you hold up the jersey.
  *
  * RL27Draft.due(x) is called by the draftNight page and plays it once
  * (journey.show27). RL27Draft.play(x) shows it again without the choice.
  * Console, in a pro career: RL27Draft.play(RBC27Journey.context())
+ * Pictures and voices: rl27-shows-art.js.
  */
 (function (root) {
   'use strict';
-  var S = root.RL27Stage, H = root.RBC27Journey, C = root.RBC27Career;
-  if (!S || !H || !C || root.RL27Draft) return;
-  var api = root.RL27Draft = {enabled: true, play: play, due: due, ordinal: ordinal, story: story};
+  var S = root.RL27Stage, H = root.RBC27Journey, C = root.RBC27Career, V = root.RL27ShowsArt, A = root.RL27PregameArt, P = root.RL27Pixels;
+  if (!S || !H || !C || !V || !A || !P || root.RL27Draft) return;
+  var api = root.RL27Draft = {enabled: true, play: play, due: due, ordinal: ordinal, story: story, grade: grade};
   function ordinal(n) { var s = ['TH', 'ST', 'ND', 'RD'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   // Where the scouts had him against where he went: 'slide', 'rise' or ''.
   function story(round, pick) { if (!pick) return round ? 'slide' : ''; if (!round) return 'rise'; return pick > round * 32 + (round === 1 ? 0 : 12) ? 'slide' : pick <= (round - 1) * 32 - 8 ? 'rise' : ''; }
+  // What the desk thinks of it, one each. A slide is a bargain for the team.
+  function grade(went, pick) { return went === 'slide' ? ['A+', 'A', 'A+'] : went === 'rise' ? ['C+', 'B', 'A'] : pick <= 32 ? ['A', 'A-', 'A'] : ['B+', 'A-', 'B+']; }
   function due(x) {
     if (!api.enabled || !x || !x.pro || !x.pro.entry || x.j.show27 || S.active || due.busy) return; due.busy = true;
     root.setTimeout(function () { due.busy = false; var y = H.context(); if (H.current() !== 'draftNight' || !y || !y.pro || y.j.show27) return; y.j.show27 = 1; play(y, true); H.save(); }, 60);
   }
+  var DESK = [{id: 'p0', seed: 1, name: 'RICK VANCE', skin: '#b9794e', hair: '#1d1714', style: 'slick', beard: true, jacket: '#22335c', shirt: '#f4f4f8', tie: '#b3262e'}, {id: 'p1', seed: 2, name: 'LENA MARSH', skin: '#f0c6a4', hair: '#c98a2e', style: 'long', eye: [64, 124, 150], jacket: '#8a2146', shirt: '#f8f4f6'}, {id: 'p2', seed: 3, name: 'COACH BUD', skin: '#e2b08c', hair: '#d9d9de', brow: [196, 196, 202], style: 'bald', stache: true, glasses: true, jacket: '#4b4d5c', shirt: '#dfe9f7', tie: '#c9a24a', square: '#c9a24a'}];
+  var BOSS = {id: 'boss', seed: 7, skin: '#e0b090', hair: '#8a6a4a', style: 'slick', jacket: '#1b2236', shirt: '#f4f4f8', tie: '#b3282d'}, GMS = [{id: 'gm0', seed: 9, skin: '#5c3a28', hair: '#1a1412', style: 'bald', beard: true, jacket: '#2a2e3c', shirt: '#f4f4f8'}, {id: 'gm1', seed: 11, skin: '#e2b08c', hair: '#a8a8b0', style: 'slick', jacket: '#3a3440', shirt: '#eef2fa'}], AGENT = {id: 'agent', seed: 13, skin: '#c98a5a', hair: '#1f1512', style: 'slick', glasses: true, jacket: '#2c3a5c', shirt: '#f8f4f6', tie: '#2f8a6a'};
+  function hex(c) { return '#' + c.map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); }
   function play(x, first) {
     var q = x.pro, e = q && q.entry; if (!e) return false;
     var L = root.RBC27ProLeague, st = !x.preview && L.state(), log = st && (st.rbDrafts || []).slice(-1)[0], all = log && log.picks || [], pick = S.num(e.pick), club = pick ? S.num(e.draftClub) : S.num(q.club, -1), team = club >= 0 ? S.club(club) : null;
     var name = q.player && q.player.name || [x.s.fname, x.s.lname].filter(Boolean).join(' ') || 'Jordan Hill', first27 = name.split(' ')[0], last = name.split(' ').slice(1).join(' ') || name;
-    var guess = /ROUND (\d)/.exec(String(H.scouting(x).round)), round = guess ? Number(guess[1]) : 0, went = story(round, pick), green = round === 1 || pick > 0 && pick <= 32;
-    var b = x.j.build || {}, number = b.number != null ? b.number : 7, school = '';
+    var board = H.scouting(x), guess = /ROUND (\d)/.exec(String(board.round)), round = guess ? Number(guess[1]) : 0, went = story(round, pick), green = round === 1 || pick > 0 && pick <= 32;
+    var b = x.j.build || {}, number = b.number != null ? b.number : 7, school = '', W = S.W, B = A.B;
     try { school = x.preview ? '' : String(C.get(x.m.gmlmyteam, 'name') || ''); } catch (_) {}
-    var suit = S.face({map: C.exists(x.p) ? x.p : S.stranger(name), pos: x.pos, state: x.s, shirt: '#22283a', helmet: '#ffffff'}), kit = null, crest = team && S.crest(club, true), shield = S.crest('nfl', true), color = team ? S.floor(team.primary, team.secondary) : [60, 70, 100];
-    if (team) kit = S.face({map: C.exists(x.p) ? x.p : S.stranger(name), pos: x.pos, state: x.s, shirt: '#' + team.primary, helmet: '#' + team.helmet});
+    var face = S.face({map: C.exists(x.p) ? x.p : S.stranger(name), pos: x.pos, state: x.s, shirt: '#22283a', helmet: '#ffffff'}), crest = team && S.crest(club, true), shield = S.crest('nfl', true), color = team ? S.floor(team.primary, team.secondary) : [60, 70, 100], tone = S.css(color), trim = team ? S.css(S.rgb(team.secondary)) : '#ffffff';
+    var you = V.me(face, {id: 'draft', kind: 'suit', color: '#2a3350', shirt: '#f4f4f8', tie: '#c9a24a'}), skin = '#c98a5a'; try { var d0 = face.getContext('2d').getImageData(16, 18, 1, 1).data; if (d0[3]) skin = hex([d0[0], d0[1], d0[2]]); } catch (_) {}
+    var mom = {id: 'mom' + skin, seed: 21, skin: skin, hair: '#2a1c18', style: 'long', jacket: '#8a3a5c', shirt: '#f8f0e6'}, dad = {id: 'dad' + skin, seed: 23, skin: skin, hair: '#2a221e', style: 'bald', beard: true, jacket: '#3c5a48', shirt: '#eef0f4', tie: '#c9a24a'}, sis = {id: 'sis' + skin, seed: 25, skin: skin, hair: '#1c1416', style: 'long', glasses: true, jacket: '#3f6fa8', shirt: '#ffe9b0'}, gm = GMS[Math.max(0, club) % 2];
     // The picks that go by while you wait: the last dozen before yours.
-    var before = all.filter(function (r) { return !pick || r.n < pick; }), tick = before.slice(-Math.min(12, before.length)), crests = {}, STEP = 620, wait = 1500 + tick.length * STEP + 700;
+    var before = all.filter(function (r) { return !pick || r.n < pick; }), tick = before.slice(-Math.min(12, before.length)), crests = {}, STEP = 680, wait = 1900 + tick.length * STEP + 900;
     tick.forEach(function (r) { crests[r.club] = crests[r.club] || S.crest(r.club, true); });
-    var rival = x.j.rival27, words = null, said = null, W = S.W;
-    function room(t) { // the green room, or the living room
-      var h = S.H, f = h - 46; S.hall(green ? '#1f6a4a' : '#7a5230', 0.9, [120]); var g = S.g;
-      if (!green) { g.fillStyle = '#2b1d15'; g.fillRect(56, f - 26, 128, 34); g.fillStyle = '#5a3a28'; g.fillRect(50, f - 14, 140, 24); g.fillStyle = '#6b4632'; g.fillRect(50, f - 20, 14, 30); g.fillRect(176, f - 20, 14, 30); }
-      S.pic(suit, 120, f + (green ? 8 : 2), Math.min(126, f - 20));
-      if (green) { g.fillStyle = '#e9e4d6'; g.fillRect(62, f - 4, 116, 8); g.fillStyle = '#c4beae'; g.fillRect(62, f + 4, 116, 20); }
-      g.fillStyle = '#0a0c14'; g.fillRect(152, f - 14, 13, 9); g.fillStyle = '#26304a'; g.fillRect(153, f - 13, 11, 7); // his phone
+    var rival = x.j.rival27, words = null, said = null, call = team ? pick ? went === 'slide' ? ['gm-slide', 'We cannot believe you\'re still here. We\'re coming to get you right now. How do you feel?'] : ['gm-go', 'This is the call you\'ve been waiting for. We\'re taking you. You ready to go to work?'] : ['gm-camp', 'No draft pick, but we want you in camp right now. Nobody is giving you anything. You in?'] : ['gm-agent', 'Hang in there. Teams are already calling about camp spots. We pick the best one.'], slug = team ? String(team.mascot).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+    V.ready(['fx-cheer', call[0], 'gm-b1', 'gm-b2', 'gm-b3', 'gm-b4'].concat(pick ? ['dn-in', 'dn-next', 'dn-' + slug, 'fx-clap'] : []));
+    function screen(z, c, a) { A.crest(c, z.x + z.w / 2, z.y + z.h / 2, z.w - 24, z.h - 16, a == null ? 1 : a); }
+    // Your side of the room: family, you, the table or the couch. mood: 1 happy, -1 worried.
+    function room(t, mood, talking) {
+      var f = green ? V.greenroom(t) : V.livingroom(t), w = B.w, base = f - 4, hop = function (i) { return mood > 0 ? Math.round(Math.abs(Math.sin(t / 130 + i * 1.3)) * 6) : 0; }, low = mood < 0 ? 3 : 0;
+      [[dad, 0.065, 1], [mom, 0.175, 2], [sis, 0.405, 3]].forEach(function (z) { V.person(z[0], Math.round(w * z[1]) + 4, base + low - hop(z[2]), t, mood > 0, 1); }); V.person(you, Math.round(w * 0.29) + 4, base + 1 + low - (mood > 0 ? hop(0) : 0), t, talking, 1);
+      if (green) { var R = Math.round(w * 0.49); A.rect(0, base, R, 4, [250, 248, 240]); A.rect(0, base + 4, R, B.h - base, [222, 216, 202]); for (var i = 6; i < R; i += 17) A.rect(i, base + 6, 1, B.h, 'rgba(0,0,0,.09)'); A.rect(R - 1, base, 1, B.h, [180, 172, 158]); A.rect(Math.round(w * 0.235), base - 13, 4, 14, [214, 180, 96]); A.rect(Math.round(w * 0.235) - 5, base - 20, 14, 8, [255, 238, 180]); [0.1, 0.36].forEach(function (z) { A.rect(Math.round(w * z), base - 8, 5, 9, [180, 214, 236]); }); }
+      else { V.counter(base + 3, '#6b4632', {l: 12, w: Math.round(w * 0.44)}); A.rect(Math.round(w * 0.1), base - 2, 22, 6, [230, 230, 238]); for (i = 0; i < 9; i++) A.rect(Math.round(w * 0.1) + 2 + i * 2, base - 4 - i % 3, 3, 3, [232, 170, 70]); A.rect(Math.round(w * 0.38), base - 8, 7, 12, [200, 50, 48]); }
+      var px = Math.round(w * 0.29) + 26; A.rect(px, base - 1, 9, 5, [16, 18, 28]); A.rect(px + 1, base, 7, 3, t % 1800 < 160 ? [120, 200, 255] : [40, 60, 100]); return f; // his phone
     }
+    // The desk at the draft. who talks now, by index.
+    function desk(t, who) {
+      var z = V.theater({c: '#1d3f8a'}, t), w = B.w, f = Math.round(B.h * 0.7); screen(z, shield, 0.5); A.rect(0, 0, w, f, 'rgba(6,6,20,.3)'); DESK.forEach(function (h, i) { V.person(h, Math.round(w * (0.22 + i * 0.28)), f + 1, t, i === who, 1); }); V.counter(f, '#1d3f8a'); DESK.forEach(function (h, i) { V.gesture(h, Math.round(w * (0.22 + i * 0.28)), f, t, i === who, 1); }); return f;
+    }
+    var pos = {QB: 'QUARTERBACKS', RB: 'RUNNING BACKS', WR: 'RECEIVERS', TE: 'TIGHT ENDS', CB: 'CORNERS', S: 'SAFETIES', LB: 'LINEBACKERS'}[x.pos] || 'PLAYERS AT HIS SPOT', best = [['film', 'THE FILM IS FUN TO WATCH'], ['talent', 'YOU CANNOT TEACH THAT TALENT'], ['drills', 'HE LIT UP THE COMBINE']].sort(function (m, n) { return S.num(board[n[0]]) - S.num(board[m[0]]); });
+    var takes = [round === 1 ? 'He does not get past the first round. Book it.' : round ? 'I have him going in round ' + round + '. Not a pick later.' : 'I am not sure he hears his name tonight.', best[0][1].charAt(0) + best[0][1].slice(1).toLowerCase() + '. I have watched all of the ' + pos.toLowerCase() + '.', S.num(board.interview) >= 60 ? 'I sat down with him. That kid wins you a locker room.' : S.num(board.score) >= 70 ? 'Forget the numbers. I would coach him tomorrow.' : 'He has something to prove. I like that in a player.'];
     var scenes = [
-      {sound: 'open', hold: 700, draw: function (t) {
-        S.hall('#1d3f8a', 1); S.badge(shield.img, W / 2, S.H - 100, 84 * S.pop(S.span(t, 100, 600))); S.crowd();
-        S.fade(S.span(t, 350, 500), function () { S.word('DRAFT NIGHT', W / 2, S.H * 0.17, 30, '#ffe08a', 'center'); });
-        S.fade(S.span(t, 900, 500), function () { S.word(green ? 'YOU ARE IN THE GREEN ROOM' : 'WATCHING FROM HOME WITH THE FAMILY', W / 2, S.H * 0.17 + 24, 9, '#fff', 'center'); S.word(round ? 'SCOUTS HAVE YOU IN ROUND ' + round : 'SCOUTS ARE NOT SURE YOU GET PICKED', W / 2, S.H * 0.17 + 38, 8, '#d5ddff', 'center'); });
-        var ot7 = (x.j.titles27 || []).filter(function (q) { return q.name === 'OT7 MVP' || q.kind === 'ot7'; }).pop(); if (ot7) S.fade(S.span(t, 1500, 500), function () { S.word(ot7.name === 'OT7 MVP' ? 'THE OT7 MVP. THEY HAVE KNOWN HIS NAME SINCE HIGH SCHOOL.' : 'AN OT7 CHAMPION IN HIGH SCHOOL', W / 2, S.H * 0.86, 8, '#c6ff00', 'center', 440); });
+      {sound: 'open', hold: 900, enter: function () { V.say('fx-cheer', '', 200, 0.6); }, draw: function (t) {
+        A.begin(); var z = V.theater({c: '#1d3f8a'}, t, true), k = S.pop(S.span(t, 150, 600)); A.clip(z.x, z.y, z.w, z.h, function () { A.crest(shield, z.x + z.w / 2, z.y + z.h / 2 + 4, (z.w - 70) * k, (z.h - 10) * k); }); V.fans({c: '#1d3f8a', e: '#ffe08a', c2: '#a02c3c', e2: '#ffffff'}, t, true); if (t < 2600) V.flash(t, 8, 5); A.end();
+        S.fade(S.span(t, 350, 400), function () { V.bar(104, S.H - 74, 272, 32, '#14285c'); S.word('DRAFT NIGHT', W / 2, S.H - 58, 21, '#ffe08a', 'center', 254); }); S.fade(S.span(t, 900, 400), function () { V.bar(84, S.H - 40, 312, 17); S.word(green ? name.toUpperCase() + ' IS IN THE GREEN ROOM' : name.toUpperCase() + ' IS WATCHING FROM HOME', W / 2, S.H - 31.5, 8.5, '#fff', 'center', 300); });
+        var ot7 = (x.j.titles27 || []).filter(function (z2) { return z2.name === 'OT7 MVP' || z2.kind === 'ot7'; }).pop(); if (ot7) S.fade(S.span(t, 1500, 500), function () { S.word(ot7.name === 'OT7 MVP' ? 'THE OT7 MVP. THEY HAVE KNOWN HIS NAME SINCE HIGH SCHOOL.' : 'AN OT7 CHAMPION IN HIGH SCHOOL', W / 2, S.H - 13, 7.5, '#c6ff00', 'center', 430); });
       }},
-      {hold: 700, auto: wait + 1500, sound: 'card', draw: function (t) {
-        room(t); var g = S.g, i = Math.min(tick.length - 1, Math.floor((t - 900) / STEP)), x0 = 214, top = Math.max(16, S.H * 0.09), over = t > wait;
-        S.word(over ? pick ? 'ON THE CLOCK' : 'THE DRAFT IS OVER' : 'THE PICKS ARE IN', x0, top, 9, '#ffe08a');
-        for (var n = 0; n < 6; n++) {
-          var r = tick[i - n]; if (!r) continue; var k = n ? 1 : S.out(S.span(t, 900 + i * STEP, 260)), y = top + 14 + (n + (n ? S.out(S.span(t, 900 + i * STEP, 260)) - 1 : 0)) * 21, his = rival && r.name === rival.n;
-          S.fade((n ? 1 - n * 0.14 : k), function () { g.fillStyle = his ? 'rgba(170,40,40,.85)' : 'rgba(8,10,22,.72)'; g.fillRect(x0, y, 254, 19); S.badge(crests[r.club].img, x0 + 14, y + 9.5, 17); S.word('#' + r.n, x0 + 28, y + 10, 8, '#ffe08a'); S.word(r.pos + ' ' + r.name.toUpperCase(), x0 + 68, y + 10, 8, '#fff', 'left', 112); S.word(his ? 'YOUR RIVAL' : String(r.school || '').toUpperCase(), x0 + 250, y + 10, 6.5, his ? '#fff' : '#b9c4e8', 'right', 64); });
-        }
-        var y2 = top + 14 + 6 * 21 + 10;
-        if (over) S.fade(S.span(t, wait, 300), function () { if (pick) { S.badge(crest.img, x0 + 16, y2 + 2, 26); S.word('#' + pick + '  ' + String(team.name + ' ' + team.mascot).toUpperCase(), x0 + 36, y2 + 2, 10, '#fff', 'left', 216); } else S.word('NOBODY CALLED YOUR NAME', x0, y2 + 2, 11, '#ffa28f', 'left', 250); });
-        else if (went === 'slide' && t > wait * 0.45) S.word('YOU ARE SLIDING. THE PHONE IS QUIET.', x0, y2 + 2, 8, '#ffa28f', 'left', 250);
-        else if (went === 'rise' && t > wait * 0.45) S.word('SOMEBODY IS TRADING UP...', x0, y2 + 2, 8, '#74e5bd', 'left', 250);
+      {hold: 900, sound: 'card', draw: function (t) { // the scouting report, and three opinions
+        var who = Math.min(2, Math.floor((t - 500) / 3000)), on = t > 500 && (t - 500) % 3000 < 2000 && t < 9500; if (who < 0) who = 0; A.begin(); desk(t, on ? who : -1); A.end(); V.bar(9, 9, 392, 50); S.word(name.toUpperCase(), 18, 20, 12, '#ffe08a', 'left', 170); S.word(x.pos + (school ? '   ' + school.toUpperCase() : ''), 18, 34, 8, '#fff', 'left', 170); S.word(round ? 'PROJECTED ROUND ' + round : 'MAY GO UNDRAFTED', 18, 48, 8, round ? '#8df0c2' : '#ff9a8a', 'left', 170);
+        [['FILM', board.film], ['TALENT', board.talent], ['DRILLS', board.drills], ['INTERVIEW', board.interview]].forEach(function (z, i) { var X = 204 + i % 2 * 99, y = 15 + Math.floor(i / 2) * 21, v = S.clamp(S.num(z[1]), 0, 100) * S.out(S.span(t, 300 + i * 150, 700)), g = S.g, c; S.word(z[0], X, y + 4, 6.5, '#cfd8ff', 'left', 60); S.word(Math.round(v), X + 90, y + 4, 9, '#fff', 'right'); for (c = 0; c < 22; c++) { g.fillStyle = c * 4.55 < v ? v > 74 ? '#74e5bd' : v > 49 ? '#ffe08a' : '#ff9a6a' : 'rgba(255,255,255,.14)'; g.fillRect(X + c * 4.1, y + 11, 3.3, 5); } });
+        if (t > 500) V.caption(t - 500 - who * 3000, DESK[who].name, takes[who], S.H - 58);
       }},
-      {hold: 500, sound: 'ring', picks: [{t: 'ANSWER THE PHONE'}], draw: function (t) {
-        room(t); var g = S.g, f = S.H - 46, buzz = Math.sin(t / 22) * (Math.floor(t / 750) % 2 ? 0 : 2), px = 340 + buzz, h = Math.min(130, S.H - 76), y = 14; S.lights(0.6, [340], f);
-        g.fillStyle = '#0a0c14'; g.fillRect(px - 36, y, 72, h); g.fillStyle = '#1d2742'; g.fillRect(px - 32, y + 6, 64, h - 12); S.word('INCOMING CALL', px, y + 18, 6, '#b9c4e8', 'center', 56); if (crest) S.badge(crest.img, px, y + 50, 40); S.word(team ? team.city || team.name : 'YOUR AGENT', px, y + 80, 8, '#fff', 'center', 58); S.word('GENERAL MANAGER'.slice(0, team ? 15 : 0), px, y + 92, 5, '#b9c4e8', 'center', 58);
-        g.fillStyle = '#3fbf6a'; g.beginPath(); g.arc(px, y + h - 18, 8 + Math.abs(Math.sin(t / 240)) * 2, 0, 7); g.fill();
+      {hold: 700, auto: wait + 2400, sound: 'card', enter: function () { if (pick) V.say('dn-in', 'The pick is in', wait + 100, 0.8); }, draw: function (t) {
+        var g = S.g, i = Math.min(tick.length - 1, Math.floor((t - 1100) / STEP)), x0 = 246, wd = 222, over = t > wait, worried = went === 'slide' && t > wait * 0.45 || !pick && over; A.begin(); room(t, over && pick ? 1 : worried ? -1 : 0); A.end();
+        var top = 38, left = Math.max(0, 300 - t * 0.021 % 300), clock = Math.floor(left / 60) + ':' + ('0' + Math.floor(left % 60)).slice(-2); V.bar(x0, 9, 150, 22, over && pick ? '#7a1c24' : '#14285c'); S.word(over ? pick ? 'THE PICK IS IN' : 'THE DRAFT IS OVER' : 'ON THE CLOCK  ' + clock, x0 + 75, 20, 10, over && pick ? '#fff' : '#ffe08a', 'center', 138);
+        for (var n = 0; n < 5; n++) { var r = tick[i - n]; if (!r) continue; var k = S.out(S.span(t, 1100 + i * STEP, 260)), y = top + (n + (n ? k - 1 : 0)) * 24, his = rival && r.name === rival.n; S.fade(n ? 1 - n * 0.13 : k, function () { V.bar(x0 + (n ? 0 : (1 - k) * 60), y, wd, 21, his ? '#7a1c24' : null); var X = x0 + (n ? 0 : (1 - k) * 60); S.badge(crests[r.club].img, X + 14, y + 10.5, 17); S.word('#' + r.n, X + 27, y + 11, 8, '#ffe08a'); S.word(r.pos + ' ' + r.name.toUpperCase(), X + (r.n > 99 ? 66 : 58), y + 11, 8, '#fff', 'left', r.n > 99 ? 88 : 96); S.word(his ? 'YOUR RIVAL' : String(r.school || '').toUpperCase(), X + wd - 6, y + 11, 6.5, his ? '#fff' : '#b9c4e8', 'right', 52); }); }
+        var y2 = top + 5 * 24 + 4, line = over ? pick ? '#' + pick + '   ' + String(team.name + ' ' + team.mascot).toUpperCase() : 'NOBODY CALLED YOUR NAME' : went === 'slide' && t > wait * 0.45 ? 'YOU ARE SLIDING. THE PHONE IS QUIET.' : went === 'rise' && t > wait * 0.45 ? 'SOMEBODY IS TRADING UP...' : ''; if (line) { V.bar(x0, y2, wd, 24, over && pick ? S.css(S.mix(color, [0, 0, 0], 0.35)) : null); if (over && pick) S.badge(crest.img, x0 + 16, y2 + 12, 20); S.word(line, x0 + (over && pick ? 30 : 10), y2 + 12.5, 9, over && pick ? '#fff' : went === 'rise' && !over ? '#74e5bd' : '#ffa28f', 'left', wd - (over && pick ? 38 : 20)); }
       }},
-      {hold: 900, sound: 'chime', draw: function (t) {
-        room(t); talk(t, team ? 'THE ' + team.mascot.toUpperCase() + ' GM' : 'YOUR AGENT', team ? pick ? went === 'slide' ? '"' + first27 + '? We cannot believe you are still here. We are taking you at ' + pick + '. How do you feel?"' : '"' + first27 + ', this is the call you have been waiting for. We are taking you at number ' + pick + '. You ready to go to work?"' :
-          '"No draft pick, but the ' + team.mascot + ' want you in camp right now. Nobody is giving you anything. You in?"' : '"Hang in there, ' + first27 + '. Teams are calling about camp spots already. We pick the best one."');
-      }}
+      {hold: 700, sound: 'ring', picks: [{t: 'ANSWER THE PHONE'}], draw: function (t) { // the phone in his hand
+        A.begin(); room(t, 0); var w = B.w, h = B.h, buzz = t % 1500 < 900 ? Math.round(Math.sin(t / 18) * 2) : 0, X = Math.round(w * 0.72) + buzz, ph = Math.min(156, h - 52), y = Math.max(8, Math.round((h - 44 - ph) / 2)), sk = S.rgb(skin), sd = P.shade(sk, -0.25), i; A.rect(0, 0, w, h, 'rgba(6,6,18,.5)');
+        A.rect(X - 47, y + ph - 40, 14, 60, sk); A.rect(X - 47, y + ph - 40, 3, 60, P.shade(sk, 0.18)); for (i = 0; i < 4; i++) { A.rect(X + 32, y + ph - 74 + i * 17, 18, 14, sk); A.rect(X + 32, y + ph - 62 + i * 17, 18, 2, sd); } A.rect(X - 40, y + ph - 6, 82, 60, sk); A.rect(X + 30, y + ph - 6, 12, 60, sd); A.rect(X - 48, y + ph + 26, 98, 40, [42, 51, 80]); A.rect(X - 48, y + ph + 26, 98, 5, [244, 244, 248]);
+        A.rect(X - 39, y - 1, 78, ph + 2, [10, 10, 18]); A.rect(X - 38, y, 76, ph, [54, 58, 78]); A.rect(X - 36, y + 2, 72, ph - 4, [10, 12, 22]); A.bands(X - 33, y + 6, 66, ph - 12, [S.mix(color, [20, 24, 50], 0.4), [14, 18, 40]]); A.rect(X - 9, y + 3, 18, 2, [60, 64, 84]); if (crest) A.crest(crest, X, y + ph * 0.42, 46, 40); else V.person(AGENT, X, y + Math.round(ph * 0.64), t, false, 1); for (i = 0; i < 3; i++) { var a = (t / 900 + i / 3) % 1; A.rect(X - 33 - Math.round(a * 14), y + ph / 2 - 14, 1, 28, 'rgba(255,255,255,' + 0.4 * (1 - a) + ')'); A.rect(X + 33 + Math.round(a * 14), y + ph / 2 - 14, 1, 28, 'rgba(255,255,255,' + 0.4 * (1 - a) + ')'); }
+        [[-18, [214, 60, 54]], [18, [66, 196, 108]]].forEach(function (z) { for (var j = -7; j <= 7; j++) { var ww = Math.round(Math.sqrt(49 - j * j)); A.rect(X + z[0] - ww, y + ph - 20 + j, ww * 2 + 1, 1, z[1]); } if (z[0] < 0) A.rect(X + z[0] - 3, y + ph - 21, 7, 2, [255, 255, 255]); else [[-3, 0], [-2, 1], [-1, 2], [0, 1], [1, 0], [2, -1], [3, -2]].forEach(function (c) { A.rect(X + z[0] + c[0], y + ph - 21 + c[1], 1, 2, [255, 255, 255]); }); }); A.end(); var cx = X * B.u; S.word('INCOMING CALL', cx, (y + 14) * B.u, 6.5, '#d5ddff', 'center', 66 * B.u); S.word(team ? (team.city || team.name).toUpperCase() : 'YOUR AGENT', cx, (y + 24) * B.u, 9, '#fff', 'center', 66 * B.u);
+        V.bar(20, 14, 196, 24); S.word(went === 'slide' && pick ? 'FINALLY.' : 'EVERYBODY GOES QUIET', 118, 26.5, 10, '#ffe08a', 'center', 184);
+      }},
+      {hold: 900, enter: function () { V.quiet(); scenes.voice = V.say(call[0], call[1], 200); }, draw: function (t) { line(t, scenes.voice, call[1], S.H - (first ? 92 : 58)); }}
     ];
-    function talk(t, who, line) { var g = S.g, y = Math.max(20, S.H * 0.13); S.fade(S.span(t, 0, 250), function () { g.fillStyle = '#f2eee6'; g.fillRect(212, y, 256, 92); g.fillRect(202, y + 60, 12, 8); }); S.word(who, 222, y + 13, 8, '#a5471f'); g.save(); g.shadowColor = 'transparent'; plain(line.slice(0, Math.floor(t / 16)), 222, y + 30, 9, 236, 13); g.restore(); }
-    function plain(s, x0, y, px, wide, lead) { var g = S.g, line = '', n = 0; g.font = px + 'px RBUBoot,RBCOperator8,monospace'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#241a35'; s.split(' ').forEach(function (w) { if (line && g.measureText(line + w).width > wide) { g.fillText(line, x0, y + n++ * lead); line = ''; } line += w + ' '; }); g.fillText(line, x0, y + n * lead); }
-    if (first) {
-      words = [{t: 'LET US GO WIN', me: '"Get me the playbook tonight. I came to win a ring."', back: '"That is what we wanted to hear."', fx: {rep: 4, team: 6}}, {t: 'THANK MY FAMILY', me: '"Can you say that again so my mom can hear it?"', back: '"Put her on. We would love to meet her."', fx: {rep: 8, team: 2}},
-        went === 'slide' ? {t: 'THEY WILL PAY', me: '"Every team that passed on me is going to see me twice."', back: '"Good. Bring that chip with you."', fx: {fans: 0.06, rep: -2, team: 3}} : {t: 'BEST IN THE CLASS', me: '"You just got the best player in this draft."', back: '"Big words. We are going to hold you to it."', fx: {fans: 0.08, rep: -4}}];
-      scenes[3].hold = 1700; scenes[3].picks = words.map(function (w) { return {t: w.t, go: function () { said = w; answer(x, w, name, team); }}; });
-      scenes.push({hold: 700, draw: function (t) { room(t); talk(t, said ? 'YOU' : '', said ? said.me : ''); if (said) S.fade(S.span(t, 900, 300), function () { S.word(said.back, 212, Math.max(20, S.H * 0.13) + 106, 8, '#74e5bd', 'left', 256); }); }});
+    // Both ends of the call. mine: your line now, else theirs.
+    function line(t, voice, text, y, mine, wild) {
+      var w, m, i, on = voice && voice.on(); A.begin(); w = B.w; m = w >> 1; var f = Math.round(B.h * 0.84);
+      A.clip(0, 0, m, B.h, function () { if (green) V.greenroom(t); else V.livingroom(t); A.rect(0, 0, m, B.h, 'rgba(6,6,18,.35)'); V.person(you, m >> 1, f + 4, t, mine && on, 2); var hx = (m >> 1) + 22, hy = f - 100, sk = S.rgb(skin); A.rect(hx, hy, 8, 26, [14, 16, 26]); A.rect(hx + 7, hy + 1, 1, 24, [120, 126, 150]); A.rect(hx + 3, hy + 8, 13, 20, sk); A.rect(hx + 3, hy + 8, 13, 2, P.shade(sk, 0.2)); A.rect(hx + 3, hy + 14, 11, 1, P.shade(sk, -0.25)); A.rect(hx + 3, hy + 20, 11, 1, P.shade(sk, -0.25)); A.rect(hx + 5, hy + 28, 16, 60, [42, 51, 80]); A.rect(hx + 5, hy + 28, 16, 3, [244, 244, 248]); });
+      A.clip(m, 0, w - m, B.h, function () { if (team) V.warroom({c: tone, e: trim, crest: crest}, t, wild); else { V.set('morning', t); } A.rect(m, 0, m, B.h, 'rgba(6,6,18,.3)'); var o = team ? Object.assign({}, gm, {id: gm.id + club, tie: '#' + team.primary}) : AGENT, X = m + (m >> 1); V.person(o, X, f + 4, t, !mine && on, 2); A.rect(X - 32, f - 100, 8, 26, [14, 16, 26]); A.rect(X - 38, f - 92, 13, 20, P.hue(o.skin)); A.rect(X - 38, f - 86, 11, 1, P.shade(P.hue(o.skin), -0.25)); A.rect(X - 38, f - 80, 11, 1, P.shade(P.hue(o.skin), -0.25)); A.rect(X - 44, f - 72, 16, 60, P.hue(o.jacket)); A.rect(X - 44, f - 72, 16, 3, [244, 244, 248]); });
+      for (i = 0; i < B.h; i++) A.rect(m - 2 + Math.round((B.h / 2 - i) * 0.04), i, 4, 1, i % 2 ? [232, 200, 112] : [250, 226, 150]); A.end(); V.bar(9, 9, 128, 15); S.word(last.toUpperCase(), 73, 16.5, 8, '#fff', 'center', 118); V.bar(258, 9, 142, 15, team ? S.css(S.mix(color, [0, 0, 0], 0.4)) : null); S.word(team ? String(team.mascot).toUpperCase() + ' WAR ROOM' : 'YOUR AGENT', 329, 16.5, 8, '#fff', 'center', 132);
+      V.caption(t, mine ? last.toUpperCase() : team ? 'THE ' + String(team.mascot).toUpperCase() + ' GM' : 'YOUR AGENT', text, y, mine ? '#74e5bd' : null);
     }
-    if (pick) scenes.push({hold: 3300, sound: 'roll', draw: function (t) {
-      var g = S.g, f = S.H - 46; S.hall('#1d3f8a', 1.1, [240]); S.crowd(); // somebody in a suit at the podium, nobody in particular
-      g.fillStyle = '#c99a78'; g.fillRect(231, f - 66, 18, 20); g.fillStyle = '#4a4038'; g.fillRect(230, f - 70, 20, 7); g.fillStyle = '#1b2236'; g.fillRect(219, f - 46, 42, 40); g.fillStyle = '#fff'; g.fillRect(236, f - 46, 8, 14); g.fillStyle = '#b3282d'; g.fillRect(238.5, f - 45, 3, 14);
-      g.fillStyle = '#2a3c78'; g.fillRect(206, f - 24, 68, 40); g.fillStyle = '#c9a24a'; g.fillRect(206, f - 26, 68, 3); S.badge(shield.img, 240, f - 4, 26); g.fillStyle = '#222'; g.fillRect(239, f - 36, 2, 11);
-      S.fade(S.span(t, 100, 400), function () { S.word('WITH THE ' + ordinal(pick) + ' PICK IN THE NFL DRAFT,', W / 2, Math.max(16, S.H * 0.07), 11, '#fff', 'center', 350); });
-      S.fade(S.span(t, 1300, 400), function () { S.word('THE ' + (team.name + ' ' + team.mascot).toUpperCase() + ' SELECT...', W / 2, Math.max(16, S.H * 0.07) + 20, 14, '#ffe08a', 'center', 350); });
-      if (t > 1300) { var k = S.pop(S.span(t, 1300, 500)); S.badge(crest.img, 90, f - 50, 90 * k); S.badge(crest.img, 390, f - 50, 90 * k); }
-      if (t > 3400) S.next();
+    if (first) {
+      words = [{t: 'LET US GO WIN', me: team ? '"Get me the playbook tonight. I came to win a ring."' : '"Get me into any camp. I will do the rest."', back: ['gm-b1', 'That\'s what we wanted to hear.'], fx: {rep: 4, team: 6}}, {t: 'THANK MY FAMILY', me: team ? '"Can you say that again so my mom can hear it?"' : '"Tell my mom that. She needs to hear it from you."', back: ['gm-b2', 'Put her on! We\'d love to meet her.'], fx: {rep: 8, team: 2}},
+        went === 'slide' || !pick ? {t: 'THEY WILL PAY', me: '"Every team that passed on me is going to see me twice."', back: ['gm-b3', 'Good. Bring that chip with you.'], fx: {fans: 0.06, rep: -2, team: 3}} : {t: 'BEST IN THE CLASS', me: '"You just got the best player in this draft."', back: ['gm-b4', 'Big words. We\'re going to hold you to it.'], fx: {fans: 0.08, rep: -4}}];
+      var mine = null, back = null; scenes[4].hold = 1900; scenes[4].picks = words.map(function (w) { return {t: w.t, go: function () { said = w; answer(x, w, name, team); }}; });
+      scenes.push({hold: 3200, enter: function () { V.quiet(); if (!said) return; mine = V.say('', said.me, 100); back = V.say(said.back[0], said.back[1], 2600); if (team) V.say('fx-clap', '', 2800, 0.35); }, draw: function (t) { if (!said) return line(t, null, call[1], S.H - 58); if (t < 2500) line(t, mine, said.me, S.H - 58, true); else line(t - 2500, back, said.back[1], S.H - 58, false, true); }});
+    }
+    if (pick) scenes.push({hold: 5000, auto: 9000, sound: 'roll', enter: function () { V.quiet(); V.say('dn-next', 'With the next pick in the NFL draft', 500); V.say('dn-' + slug, 'The ' + team.name + ' ' + team.mascot + ' select', 2900); V.say('fx-cheer', '', 4300, 0.8); }, draw: function (t) {
+      var shown = t > 2900; A.begin(); var z = V.theater({c: shown ? '#' + team.primary : '#1d3f8a'}, t), w = B.w, X = w >> 1, f = z.f; if (shown) { var k = S.pop(S.span(t, 2900, 450)); A.clip(z.x, z.y, z.w, z.h, function () { [-1, 1].forEach(function (s) { A.crest(crest, z.x + z.w / 2 + s * z.w * 0.32, z.y + z.h * 0.45, 72 * k, 60 * k); }); }); } else { A.crest(shield, z.x + z.w * 0.18, z.y + z.h * 0.45, 60, 52); A.crest(shield, z.x + z.w * 0.82, z.y + z.h * 0.45, 60, 52); }
+      V.person(BOSS, X, f + 2, t, t > 500 && t < 2500 || t > 2900 && t < 4600, 1); A.rect(X - 30, f - 8, 60, 6, [168, 116, 70]); A.rect(X - 30, f - 8, 60, 1, [226, 178, 120]); A.bands(X - 26, f - 2, 52, 60, [[42, 66, 136], [20, 32, 74]]); A.rect(X - 26, f - 2, 1, 60, [120, 150, 230]); A.crest(shield, X, f + 14, 26, 24); [-7, 7].forEach(function (d) { A.rect(X + d, f - 20, 1, 13, [40, 42, 56]); A.rect(X + d - 1, f - 23, 3, 5, [90, 94, 112]); }); V.fans({c: shown ? tone : '#1d3f8a', e: shown ? trim : '#ffe08a', c2: '#a02c3c', e2: '#ffffff'}, t, t > 4200); if (t > 4200) V.flash(t, 8, 9); A.end();
+      S.fade(S.span(t, 500, 300), function () { V.bar(74, S.H - 60, 332, 20); S.word('WITH THE ' + ordinal(pick) + ' PICK IN THE NFL DRAFT', W / 2, S.H - 50, 9.5, '#fff', 'center', 318); }); S.fade(S.span(t, 2900, 300), function () { V.bar(54, S.H - 37, 372, 26, S.css(S.mix(color, [0, 0, 0], 0.35))); S.word(t < 4700 ? 'THE ' + (team.name + ' ' + team.mascot).toUpperCase() + ' SELECT...' : name.toUpperCase() + ', ' + x.pos + (school ? ', ' + school.toUpperCase() : ''), W / 2, S.H - 24, 13, '#ffe08a', 'center', 356); });
     }});
-    if (team) scenes.push({hold: 1400, sound: 'win', enter: function () { S.confetti([team.primary, team.secondary, '#ffffff', '#ffe08a']); }, draw: function (t) {
-      var g = S.g, f = S.H - 46, k = S.out(S.span(t, 0, 700)), top = Math.max(40, S.H * 0.14); S.hall('#' + team.primary, 1.4, [96, 208]); S.badge(crest.img, 150, f - 76, 150, 0.2);
-      S.fade(1 - S.span(t, 0, 420), function () { g.fillStyle = '#fff'; g.fillRect(0, 0, W, S.H); }); S.pic(t < 1400 ? suit : kit || suit, 96 - (1 - k) * 90, f + 6, Math.min(140, f - 14)); S.shirt(208 + (1 - k) * 60, f - 88 - Math.sin(t / 420) * 1.5, 92, team.primary, team.secondary, number, last); S.crowd();
-      S.fade(S.span(t, 250, 400), function () { S.word(pick ? 'ROUND ' + Math.ceil(pick / 32) + '     PICK ' + pick : 'UNDRAFTED FREE AGENT', 366, top, 10, '#ffe08a', 'center', 200); S.word(first27.toUpperCase(), 366, top + 18, 11, '#fff', 'center', 200); S.word(last.toUpperCase(), 366, top + 38, 22, '#fff', 'center', 204); S.word(x.pos + (school ? '     ' + school.toUpperCase() : ''), 366, top + 57, 8, '#ffe9b0', 'center', 200); });
-      S.fade(S.span(t, 800, 400), function () { S.plate(270, top + 68, 194, 40, color); S.badge(crest.img, 290, top + 88, 32); S.word((team.name + ' ' + team.mascot).toUpperCase(), 310, top + 81, 10, '#fff', 'left', 148); S.word(q.years + ' YEARS     $' + S.num(q.salary) * S.num(q.years) + 'M TOTAL', 310, top + 97, 7.5, '#ffe9b0', 'left', 148);
-        S.word(went === 'slide' && pick ? 'THEY WILL REGRET WAITING' : went === 'rise' ? 'NOBODY SAW IT COMING' : 'WELCOME TO THE NFL', 366, top + 122, 9, '#74e5bd', 'center', 200); });
+    if (team) scenes.push({hold: 1600, sound: 'win', enter: function () { V.quiet(); V.say('fx-cheer', '', 200, 0.6); S.confetti([team.primary, team.secondary, '#ffffff', '#ffe08a']); }, draw: function (t) {
+      A.begin(); var w = B.w, k = S.out(S.span(t, 0, 700)), f = Math.round(B.h * 0.92), X = Math.round(w * 0.15 - (1 - k) * 120), z; if (green && pick) { z = V.theater({c: '#' + team.primary}, t); A.crest(crest, w * 0.5, z.y + z.h / 2, 120, 90, 0.35); } else { V.livingroom(t); [[mom, 0.045], [dad, 0.29], [sis, 0.4]].forEach(function (p, i) { V.person(p[0], Math.round(w * p[1]), Math.round(B.h * 0.7) - Math.round(Math.abs(Math.sin(t / 130 + i)) * 6), t, true, 1); }); A.rect(0, 0, w, B.h, S.css(S.mix(color, [0, 0, 0], 0.3), 0.3)); }
+      var at = V.person(you, X, f + 14, t, t > 900 && t < 2400, 2); A.end(); P.hat(at.x * B.u, (at.y - 132 + 30) * B.u - 14, 1.7, tone, crest, 0, true); S.shirt(178 + (1 - k) * 60, S.H * 0.3 - Math.sin(t / 420) * 1.5, 88, team.primary, team.secondary, number, last);
+      var x0 = 252, wd = 218, top = 44; S.fade(S.span(t, 250, 400), function () { V.bar(x0, top, wd, 74); S.word(pick ? 'ROUND ' + Math.ceil(pick / 32) + '   PICK ' + pick : 'UNDRAFTED FREE AGENT', x0 + wd / 2, top + 12, 9, '#ffe08a', 'center', wd - 16); S.word(first27.toUpperCase(), x0 + wd / 2, top + 28, 11, '#fff', 'center', wd - 16); S.word(last.toUpperCase(), x0 + wd / 2, top + 46, 21, '#fff', 'center', wd - 16); S.word(x.pos + (school ? '     ' + school.toUpperCase() : ''), x0 + wd / 2, top + 64, 7.5, '#ffe9b0', 'center', wd - 16); });
+      S.fade(S.span(t, 800, 400), function () { V.bar(x0, top + 80, wd, 38, S.css(S.mix(color, [0, 0, 0], 0.3))); S.badge(crest.img, x0 + 21, top + 99, 30); S.word((team.name + ' ' + team.mascot).toUpperCase(), x0 + 41, top + 92, 9.5, '#fff', 'left', wd - 50); S.word(q.years + ' YEARS     $' + S.num(q.salary) * S.num(q.years) + 'M TOTAL', x0 + 41, top + 107, 7.5, '#ffe9b0', 'left', wd - 50); V.bar(x0, top + 124, wd, 18); S.word(went === 'slide' && pick ? 'THEY WILL REGRET WAITING' : went === 'rise' ? 'NOBODY SAW IT COMING' : 'WELCOME TO THE NFL', x0 + wd / 2, top + 133, 8.5, '#74e5bd', 'center', wd - 14); });
+      S.fade(1 - S.span(t, 0, 420), function () { S.g.fillStyle = '#fff'; S.g.fillRect(0, 0, W, S.H); });
     }});
-    return S.open({label: 'NFL draft night', scenes: scenes, done: function () { if (H.current && H.current() === 'draftNight') H.refresh(); }});
+    if (pick) { // what they say about it on TV
+      var marks = grade(went, pick), notes = went === 'slide' ? ['Steal of the draft. I am not even arguing.', 'How was he still there? How?', 'Thirty teams are going to feel sick.'] : went === 'rise' ? ['I did not see it coming. Early for me.', 'Somebody fell in love with the tape.', 'They got their guy. Good for them.'] : ['Right where he should have gone.', 'It fits. He plays early.', 'I would have done the same thing.'];
+      scenes.push({hold: 1100, sound: 'chime', enter: function () { V.quiet(); }, draw: function (t) { var who = Math.min(2, Math.floor((t - 400) / 2600)), on = t > 400 && (t - 400) % 2600 < 1700 && t < 8000; if (who < 0) who = 0; A.begin(); desk(t, on ? who : -1); A.end(); V.bar(84, 7, 312, 18, S.css(S.mix(color, [0, 0, 0], 0.35))); S.word('DRAFT GRADES: ' + (team.name + ' ' + team.mascot).toUpperCase(), 240, 16, 9.5, '#ffe08a', 'center', 300); DESK.forEach(function (h, i) { var k = S.pop(S.span(t, 400 + i * 2600, 380)), X = (0.22 + i * 0.28) * B.w * B.u; if (t < 400 + i * 2600) return; S.g.save(); S.g.translate(X, 43); S.g.scale(k, k); V.bar(-25, -14, 50, 28); S.word(marks[i], 0, 1, 17, /A/.test(marks[i]) ? '#74e5bd' : '#ffe08a', 'center', 44); S.g.restore(); }); if (t > 400) V.caption(t - 400 - who * 2600, DESK[who].name, notes[who], S.H - 58); }});
+    }
+    return S.open({label: 'NFL draft night', scenes: scenes, done: function () { V.forget(); A.forget(); if (H.current && H.current() === 'draftNight') H.refresh(); }});
   }
   function answer(x, w, name, team) {
     var d = x.j.social; if (d) { if (w.fx.rep) d.rep = S.clamp(S.num(d.rep, 50) + w.fx.rep, 0, 100); if (w.fx.team) d.team = S.clamp(S.num(d.team, 50) + w.fx.team, 0, 100); if (w.fx.fans) d.fans = Math.round(S.num(d.fans) * (1 + w.fx.fans)) + 400; }
