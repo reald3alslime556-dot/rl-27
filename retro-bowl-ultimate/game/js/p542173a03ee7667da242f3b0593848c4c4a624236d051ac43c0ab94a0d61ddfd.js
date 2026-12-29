@@ -244,7 +244,8 @@
         else if(team.crest){
           // Clean turf from the 30 first, or the old painted wordmark shows round the logo.
           ctx.drawImage(ctx.canvas,cx+155,cy+offset-46,90,92,cx-45,cy+offset-46,90,92);
-          ctx.drawImage(team.crest,cx-52,cy+offset-52);
+          ctx.drawImage(team.crest,cx-Math.round(team.crest.width/2),cy+offset-Math.round(team.crest.height/2));
+          if(team.sides)[-194,194].forEach(function(d){ctx.drawImage(team.sides,cx+d-32,cy+offset-22,64,45);});
         }
       });
     } finally {

@@ -107,6 +107,8 @@
     return man;
   }
   // The career editor's own portrait painter, in this team's colors.
+  // Team Pearls has a gray scoreboard but plays in white.
+  function worn(team) { var u = root.RL27AllStar && root.RL27AllStar.shirt && root.RL27AllStar.shirt(team); return u || team.color; }
   function portrait(map, state, team, pos) {
     var look = root.RBC27CareerLook;
     if (!look || !look.render) return null;
@@ -115,7 +117,7 @@
     if (!c.isConnected) doc.body.appendChild(c);
     try {
       look.render({p: map, m: null, pos: pos, s: state || {position: pos || 'WR', journey: {build: {}}},
-        teamColors: {primary: team.color, helmet: team.secondary || '#ffffff'}}, null, c);
+        teamColors: {primary: worn(team), helmet: team.secondary || '#ffffff'}}, null, c);
       return c;
     } catch (err) { console.warn('[RL27] portrait', err); return null; }
   }
