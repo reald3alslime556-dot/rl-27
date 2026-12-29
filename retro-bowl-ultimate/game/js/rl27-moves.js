@@ -126,7 +126,7 @@
   var WORDS = {toe: 'TOE TAP!', jump: 'JUMP BALL!', one: 'ONE HANDED!'};
   R.modifiers('catch.completed').add(ID, function (_, ctx) {
     var p = ctx.player; if (!live() || !receiver(p)) return _; var kind = kindOf(p), edge = num(p.y) < 143 || num(p.y) > 457; if (!(ctx.extendedReach && p.rl27Extra) && !(kind === 'toe' && edge)) return _;
-    if (kind === 'toe') { p.y = Math.max(136, Math.min(464, num(p.y))); p.vspeed = num(p.y) < 300 ? 0.25 : -0.25; } api.log.push(kind); word(p, WORDS[kind], 0x30d8ff); pose(p, kind); try { root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {} return _;
+    if (kind === 'toe') { p.y = Math.max(136, Math.min(464, num(p.y))); p.vspeed = num(p.y) < 300 ? 0.25 : -0.25; } api.log.push(kind); word(p, WORDS[kind], 0x30d8ff); if (root.RL27Commentary && root.RL27Commentary.moment) root.RL27Commentary.moment('great', p, kind); pose(p, kind); try { root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {} return _;
   });
 
   // ---- How it looks: a few frames of the dance artist's figure in his place ------------------------------------

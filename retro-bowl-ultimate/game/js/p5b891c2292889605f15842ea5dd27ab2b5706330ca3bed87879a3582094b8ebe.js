@@ -320,6 +320,7 @@
     return f.pose;
   }
   function arms(f, s) {
+    if (f.homeFan && root.RL27Pop && root.RL27Pop.wild > 0.05) return f.cheerer || (s.clock + f.phase) % 700 < 420; // RL 27: the place goes off
     var side = s.cheerSide == null ? 1 : s.cheerSide;
     if ((f.homeFan ? 1 : 0) !== side || !f.cheerer || s.clock - s.modeSince < f.cheerLag) return false;
     return s.mode === 'fieldgoal' || (s.mode === 'cheer' && (s.clock + f.phase) % f.cycle < f.cycle * 0.66);
@@ -554,7 +555,7 @@
     }
     sample(s,c);
     root.draw_sprite_ext(c,s.stands,0,0,0,SCALE_X,SCALE_Y,0,0xffffff,1);
-    var range = visibleRange();
+    var range = visibleRange(), wild = root.RL27Pop ? root.RL27Pop.wild : 0;
     for (var row = 0; row < s.rows.length; row++) {
       var list = s.rows[row];
       // Binary search into each sorted row; do not walk off-camera people.
@@ -562,7 +563,7 @@
       while (lo < hi) { var mid = (lo + hi) >>> 1; if (list[mid].x + FRAME_WIDTH < range[0]) lo = mid + 1; else hi = mid; }
       for (var i = lo; i < list.length && list[i].x <= range[1]; i++) {
         var f = list[i], dir = pose(f,s,s.ballX), up = arms(f,s);
-        var a = f.frames[up ? 3 : dir + 1], top = f.feet - a.h, clip = Math.max(0,-top);
+        var a = f.frames[up ? 3 : dir + 1], top = f.feet - a.h - (wild && f.homeFan ? Math.round(Math.abs(Math.sin((s.clock + f.phase * 3) / (95 + f.cheerLag / 12))) * 2.6 * wild) : 0), clip = Math.max(0,-top);
         if (clip >= a.h) continue;
         root.draw_sprite_part_ext(c,s.atlas,0,f.ax+a.x,f.ay+a.y+clip,a.w,a.h-clip,
           f.x*SCALE_X,Math.max(0,top)*SCALE_Y,SCALE_X,SCALE_Y,0xffffff,1);

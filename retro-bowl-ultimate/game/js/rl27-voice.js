@@ -5,7 +5,8 @@
  * plays. rl27-commentary.js sends every event here; this file picks a clip
  * that fits, using the same most-specific-first rules as the written lines.
  * Recorded calls name no player. The 32 NFL teams and 52 of the biggest
- * schools have their name recorded (TEAMS); it follows a touchdown, comes
+ * schools have their name recorded (TEAMS, t-georgia) and a touchdown call of
+ * their own (tt-georgia), a plain one (tp-) and a game winner (tw-); the name also follows other touchdowns, comes
  * before the last call, and opens the broadcast. Everybody else: silence.
  *
  * TO ADD A CLIP: put name.mp3 in html5game/sound/rl27 and add its name below.
@@ -21,38 +22,58 @@
   var CALLS = {
     'open': ['open'], 'open.title': ['open-title'], 'open.semi': ['open-playoff'], 'open.playoff': ['open-playoff'],
     'open.bowl': ['open-bowl'], 'open.rivalry': ['open-rivalry'],
-    'td': ['td1', 'td2', 'td3'], 'td.goahead.late': ['td-goahead-late1', 'td-goahead-late2'],
-    'td.tying.late': ['td-tying'], 'td.tying': ['td-tying'], 'td.long': ['td-long'], 'td.goahead': ['td-goahead', 'td1', 'td2'],
+    'td': ['td1', 'td2', 'td3', 'td4'], 'td.walkoff': ['gw-td1', 'gw-td2'], 'td.goahead.late': ['td-goahead-late1', 'td-goahead-late2'],
+    'td.tying.late': ['td-tying'], 'td.tying': ['td-tying'], 'td.long': ['td-long', 'td-long2'], 'td.goahead': ['td-goahead', 'td1', 'td2'],
     'td.trailing': ['td-trailing', 'td3'], 'td.rout': ['td-rout'], 'td.multi': ['td-multi'], 'td.title': ['td-title'],
     'td.mine': ['td-mine', 'td1', 'td2'], 'td.mine.goahead.late': ['td-mine-late'], 'td.mine.multi': ['td-multi'], 'td.mine.title': ['td-title', 'td-mine'],
-    'int': ['int1', 'int2'], 'int.late': ['int-late'], 'int.title': ['int-title'], 'int.mine': ['int-mine'],
+    'int': ['int1', 'int2', 'int3'], 'int.late': ['int-late'], 'int.title': ['int-title'], 'int.mine': ['int-mine'],
     'inc': ['inc1', 'inc2', 'inc3', 'inc4', 'inc5', 'inc6', 'inc7'], 'inc.deep': ['inc-deep'], 'inc.third': ['inc-third'],
     'inc.fourth': ['inc-fourth'], 'inc.clock': ['inc-clock'], 'inc.needed': ['inc-needed'], 'inc.streak': ['inc-streak'], 'inc.mine': ['inc-mine'],
-    'snap': ['snap1', 'snap2', 'snap3', 'snap4', 'snap5', 'snap6'], 'run': ['run1', 'run2', 'run4', 'run3'], 'run.keep': ['run3'], 'throw': ['throw1', 'throw2', 'throw3'],
+    'snap': ['snap1', 'snap2', 'snap3', 'snap4', 'snap5', 'snap6'], 'run': ['run1', 'run2'], 'loose': ['run4', 'run5'], 'run.keep': ['run3'], 'throw': ['throw1', 'throw2', 'throw3'],
     'catch': ['catch1', 'catch2', 'catch3', 'catch4', 'catch5', 'catch6', 'catch7'], 'catch.deep': ['catch-deep1', 'catch-deep2'],
     'catch.first': ['catch-first', 'catch1', 'catch2', 'catch5'], 'catch.fourth': ['catch-first'], 'zone': ['zone1', 'zone2'],
-    'fumble': ['fumble'], 'sack': ['sack1', 'sack2'], 'sack.late': ['sack-late'], 'safety': ['safety'],
-    'fg': ['fg'], 'fg.goahead': ['fg-goahead'], 'fg.goahead.late': ['fg-goahead-late'], 'fg.tying': ['fg-tying'], 'fg.tying.late': ['fg-tying'],
+    'fumble': ['fumble', 'fumble2'], 'sack': ['sack1', 'sack2', 'sack3'], 'sack.late': ['sack-late'], 'safety': ['safety'],
+    'hit': ['hit1', 'hit2', 'hit3', 'hit4', 'hit5'], 'great': ['gc1', 'gc2', 'gc3', 'gc4', 'gc5'], 'great.one': ['gc-one', 'gc2', 'gc4'],
+    'fg.walkoff': ['gw-fg1', 'gw-fg2'], 'fg': ['fg'], 'fg.goahead': ['fg-goahead'], 'fg.goahead.late': ['fg-goahead-late'], 'fg.tying': ['fg-tying'], 'fg.tying.late': ['fg-tying'],
     'miss': ['miss'], 'miss.late': ['miss-late'],
     'drive.tied.late': ['drive-tied'], 'drive.trail.late': ['drive-trail'], 'drive.lead.late': ['drive-lead'],
     'half': ['half'], 'half.tied': ['half'], 'record': ['record'],
-    'final': ['final'], 'final.winner': ['final-winner'], 'final.title': ['final-title'], 'final.bowl': ['final-bowl'],
+    'final': ['final'], 'final.winner': ['final-winner', 'final-winner2'], 'final.title': ['final-title'], 'final.bowl': ['final-bowl'],
     'final.rivalry': ['final-rivalry'], 'final.rout': ['final-rout'], 'final.mine.winner': ['final-mine']
   };
   // The biggest games have their own calls, tried first. stage: super, natl,
-  // conf, semi, playoff (college, NFL, high school), bowl, state.
+  // conf, semi, playoff (college, NFL, high school), bowl, rivalry, state.
+  // win.td / win.fg: the score that wins it.
   var STAGES = {
-    'open.super': ['sp-super-open'], 'td.super': ['sp-super-td'], 'final.super': ['sp-super-final'],
-    'open.natl': ['sp-natl-open'], 'td.natl': ['sp-natl-td'], 'final.natl': ['sp-natl-final'],
+    'open.super': ['sp-super-open', 'sp-super-open2', 'sp-super-open3'], 'td.super': ['sp-super-td', 'sp-super-td2', 'sp-super-td3'], 'final.super': ['sp-super-final', 'sp-super-final2'],
+    'int.super': ['sp-super-int1', 'sp-super-int2'], 'sack.super': ['sp-super-sack'], 'hit.super': ['sp-super-hit'], 'win.td.super': ['sp-super-win'], 'win.fg.super': ['sp-super-win-fg'],
+    'open.natl': ['sp-natl-open', 'sp-natl-open2', 'sp-natl-open3'], 'td.natl': ['sp-natl-td', 'sp-natl-td2', 'sp-natl-td3'], 'final.natl': ['sp-natl-final', 'sp-natl-final2'],
+    'int.natl': ['sp-natl-int1', 'sp-natl-int2'], 'sack.natl': ['sp-natl-sack'], 'hit.natl': ['sp-natl-hit'], 'win.td.natl': ['sp-natl-win'], 'win.fg.natl': ['sp-natl-win-fg'],
     'open.playoff': ['sp-playoff-open'], 'td.playoff': ['sp-playoff-td'], 'int.playoff': ['sp-playoff-int'], 'final.playoff': ['sp-playoff-final'],
     'open.semi': ['sp-semi-open'], 'td.semi': ['sp-playoff-td'], 'int.semi': ['sp-playoff-int'], 'final.semi': ['sp-playoff-final'],
-    'open.bowl': ['sp-bowl-open', 'open-bowl'], 'td.bowl': ['sp-bowl-td'], 'open.conf': ['sp-conf-open'], 'final.conf': ['sp-conf-final'], 'open.state': ['sp-state-open'],
+    'open.bowl': ['sp-bowl-open', 'open-bowl', 'sp-bowl-open2', 'sp-bowl-open3'], 'td.bowl': ['sp-bowl-td', 'sp-bowl-td2', 'sp-bowl-td3'], 'final.bowl': ['final-bowl', 'sp-bowl-final2'],
+    'int.bowl': ['sp-bowl-int1', 'sp-bowl-int2'], 'sack.bowl': ['sp-bowl-sack'], 'win.td.bowl': ['sp-bowl-win'], 'win.fg.bowl': ['sp-bowl-win-fg'],
+    'open.rivalry': ['open-rivalry', 'sp-riv-open1', 'sp-riv-open2'], 'td.rivalry': ['sp-riv-td1', 'sp-riv-td2', 'sp-riv-td3'], 'final.rivalry': ['final-rivalry', 'sp-riv-final2'],
+    'int.rivalry': ['sp-riv-int1', 'sp-riv-int2'], 'sack.rivalry': ['sp-riv-sack'], 'hit.rivalry': ['sp-riv-hit'], 'win.td.rivalry': ['sp-riv-win'], 'win.fg.rivalry': ['sp-riv-win-fg'],
+    'open.conf': ['sp-conf-open'], 'final.conf': ['sp-conf-final'], 'open.state': ['sp-state-open'],
     'bowl.rose': ['sp-rose'], 'bowl.sugar': ['sp-sugar'], 'bowl.orange': ['sp-orange'], 'bowl.cotton': ['sp-cotton'], 'bowl.fiesta': ['sp-fiesta'], 'bowl.peach': ['sp-peach']
   };
+  // Every bowl (bn-) and the famous rivalries (rv-) by name, for the welcome.
+  var GAMES = {};
+  'celebration citrus alamo gasparilla reliaquest holiday texas las-vegas gator dukes-mayo sun music-city pinstripe liberty independence cure military armed-forces fenway hawaii birmingham first-responder new-mexico famous-idaho-potato arizona myrtle-beach new-orleans boca-raton frisco 68-ventures pop-tarts camellia puerto-rico cactus poinsettia'.split(' ').forEach(function (n) { GAMES[n + '-bowl'] = 'bn-' + n; });
+  'iron-bowl the-game red-river-rivalry egg-bowl cocktail-party clean-old-fashioned-hate third-saturday-in-october backyard-brawl paul-bunyan-trophy apple-cup civil-war holy-war lone-star-showdown bedlam-series palmetto-bowl sunshine-showdown cy-hawk-game commonwealth-cup army-navy-game old-oaken-bucket floyd-of-rosedale paul-bunyans-axe border-war sunflower-showdown jeweled-shillelagh big-game magnolia-bowl governors-cup victory-bell duel-in-the-desert farmageddon little-brown-jug keg-of-nails southwest-classic'.split(' ').forEach(function (n) { GAMES[n] = 'rv-' + n; });
+  GAMES['worlds-largest-outdoor-cocktail-party'] = 'rv-cocktail-party'; delete GAMES['cocktail-party']; GAMES['governors-victory-bell'] = GAMES['blue-key-victory-bell'] = 'rv-victory-bell';
+  function welcome(e) {
+    var w = STAGES['bowl.' + e.bowl], k = stageOf(e); if (w) return w[0]; if (k !== 'bowl' && k !== 'rivalry') return '';
+    return GAMES[String(e.game || '').toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')] || '';
+  }
+  function stageOf(e) { return e.stage || (e.kind === 'rivalry' ? 'rivalry' : ''); }
   var ANSWERS = {
+    'open.rivalry': ['cr-hate', 'c-records'], 'td.rivalry': ['cr-hurt', 'cr-dinner'], 'int.rivalry': ['cr-hurt'], 'final.rivalry': ['cr-dinner'],
+    'int.super': ['cs-legend'], 'int.natl': ['cs-banner'], 'win.td.super': ['cs-statue'], 'win.td.natl': ['cs-statue'], 'win.td.rivalry': ['cr-dinner'],
     'open.super': ['cs-kid'], 'open.natl': ['cs-kid'], 'open.playoff': ['cs-nextweek'], 'open.semi': ['cs-nextweek'], 'open.conf': ['cs-workouts'], 'open.state': ['cs-workouts'], 'open.bowl': ['cs-workouts'],
-    'td.super': ['cs-forever'], 'td.natl': ['cs-forever'], 'td.playoff': ['cs-january'], 'td.semi': ['cs-january'], 'int.playoff': ['cs-january'], 'int.semi': ['cs-january'],
-    'final.super': ['cs-rings'], 'final.natl': ['cs-rings'], 'final.bowl': ['cs-end'], 'final.conf': ['cs-rings']
+    'td.super': ['cs-legend', 'cs-forever'], 'td.natl': ['cs-forever', 'cs-banner'], 'td.playoff': ['cs-january'], 'td.semi': ['cs-january'], 'int.playoff': ['cs-january'], 'int.semi': ['cs-january'],
+    'final.super': ['cs-rings'], 'final.natl': ['cs-title', 'cs-rings'], 'final.bowl': ['cs-end', 'cs-seniors', 'cs-trophy'], 'final.conf': ['cs-rings']
   };
   // The analyst's answer. No list for an event means silence.
   var ANALYST = {
@@ -60,11 +81,13 @@
     'zone': ['c-great', 'c-hope'],
     'td': ['c-blocking', 'c-noanswer', 'c-celebrate1', 'c-celebrate2'], 'td.goahead.late': ['c-goosebumps'], 'td.tying.late': ['c-goosebumps', 'c-ballgame'],
     'td.tying': ['c-ballgame'], 'td.long': ['c-gear'], 'td.rout': ['c-rout'], 'td.mine': ['c-kid', 'c-noanswer'],
-    'int': ['c-throw', 'c-qb'], 'fumble': ['c-fumble'], 'sack': ['c-sack'],
+    'td.walkoff': ['c-gw1', 'c-gw2', 'c-gw3'], 'fg.walkoff': ['c-gw1', 'c-gw2', 'c-gw3', 'c-ice'],
+    'hit': ['c-hit1', 'c-hit2', 'c-hit3', 'c-hit4'], 'great': ['c-gc1', 'c-gc2', 'c-gc3'],
+    'int': ['c-throw', 'c-qb', 'c-pick'], 'fumble': ['c-fumble'], 'sack': ['c-sack', 'c-dirt'],
     'inc': ['c-timing', 'c-credit', 'c-back', 'c-down', 'c-samepage'], 'inc.third': ['c-bigstop', 'c-credit'], 'inc.fourth': ['c-bigstop'],
     'inc.needed': ['c-back'], 'inc.streak': ['c-settle'], 'inc.mine': ['c-young', 'c-down'],
     'fg.goahead.late': ['c-ice'], 'fg.tying.late': ['c-ice'], 'miss': ['c-miss'],
-    'final': ['c-hats'], 'final.winner': ['c-leave'], 'final.title': ['c-years']
+    'final': ['c-hats'], 'final.winner': ['c-leave', 'c-gw1', 'c-gw3'], 'final.title': ['c-years']
   };
   var TEAMS = {};
   ('cardinals falcons ravens bills panthers bears bengals browns cowboys broncos lions packers texans colts jaguars chiefs raiders chargers rams dolphins vikings patriots saints giants jets eagles steelers niners seahawks buccaneers titans commanders ' +
@@ -75,18 +98,19 @@
   // Where the names go around a call.
   function named(e, call) {
     var a = called(e.spoken), b = called(e.spokenOther);
-    if (e.type === 'td') return a && Math.random() < 0.75 ? [call, a] : [call];
+    if (e.type === 'td' && /^t[tpw]-/.test(call)) return [call];
+    if (e.type === 'td') return a && (e.walkoff || Math.random() < 0.75) ? [call, a] : [call];
     if (e.type === 'fg' && e.swing === 'goahead') return a ? [call, a] : [call];
     if (e.type === 'final') return a ? [a, call] : [call]; // side is the winner
-    if (e.type === 'open') { var w = STAGES['bowl.' + e.bowl]; return (w ? e.stage === 'bowl' ? [w[0]] : [w[0], call] : [call]).concat(a && b ? [a, b] : []); }
+    if (e.type === 'open') { var w = welcome(e); return (w ? [w, call] : [call]).concat(a && b ? [a, b] : []); }
     return [call];
   }
   // A bigger moment talks over a smaller one; anything else waits its turn.
   // Under 1 is routine: short, a little quieter, and dropped if it would come late.
-  var WEIGHT = {zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
+  var WEIGHT = {great: 2.6, hit: 2.4, loose: 1.5, zone: 2.5, catch: 0.6, run: 0.5, throw: 0.4, snap: 0.3, final: 5, td: 4, int: 4, fumble: 4, safety: 4, fg: 3, miss: 3, record: 3, sack: 2, inc: 2, half: 2, drive: 1, open: 1};
 
   var files = Object.create(null), used = [], line = null, waiting = null;
-  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], STAGES: STAGES, ANSWERS: ANSWERS, special: special, TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
+  var api = root.RL27Voice = {CALLS: CALLS, ANALYST: ANALYST, log: [], STAGES: STAGES, ANSWERS: ANSWERS, special: special, team: team, GAMES: GAMES, welcome: welcome, TEAMS: TEAMS, called: called, named: named, say: say, prepare: prepare, pick: pick, stop: stop, bus: bus,
     mute: function (off) { try { root.localStorage.setItem(MUTE, off ? '1' : '0'); } catch (_) {} muted = !!off; if (off) stop(); }};
   var muted = false;
   try { muted = root.localStorage.getItem(MUTE) === '1'; } catch (_) {}
@@ -101,11 +125,23 @@
     if (!lists.length) return '';
     return note(table[lists[0]].slice().sort(function (a, b) { return used.lastIndexOf(a) - used.lastIndexOf(b); })[0]);
   }
-  // The call only this kind of game gets, or ''. Said once, then the usual
-  // calls take over until it is fresh again.
+  // The call only this kind of game gets, or ''. The first touchdown, pick, sack
+  // and hit always get one, later ones now and then.
+  var had = {};
   function special(e, table) {
-    var list = e.stage && table[e.type + '.' + e.stage]; if (!list || e.type === 'td' && e.late && (e.swing === 'goahead' || e.swing === 'tying')) return '';
+    var k = (e.walkoff ? 'win.' : '') + e.type + '.' + stageOf(e), list = table[k]; if (!list || !e.walkoff && e.type === 'td' && e.late && (e.swing === 'goahead' || e.swing === 'tying')) return '';
+    if (table === STAGES && /^(td|int|sack|hit)\./.test(k)) { if (had[k] && Math.random() > 0.35) return ''; had[k] = true; }
     var fresh = list.filter(function (n) { return used.indexOf(n) < 0; }); return fresh.length ? note(fresh[Math.floor(Math.random() * fresh.length)]) : '';
+  }
+  // A team's touchdown calls: its own line (tt-cowboys), then the plain
+  // "Touchdown, Cowboys!" (tp-), then the general calls, and round again. A
+  // game winner is tw-. A late lead or tie keeps the big general calls.
+  var turn = {};
+  function team(e) {
+    var t = e.type === 'td' && called(e.spoken), n; if (!t) return '';
+    if (e.walkoff) return note(t.replace('t-', 'tw-'));
+    if (e.late && (e.swing === 'goahead' || e.swing === 'tying')) return '';
+    n = turn[t] = (turn[t] || 0) + 1; return n % 3 === 1 ? note(t.replace('t-', 'tt-')) : n % 3 === 2 ? note(t.replace('t-', 'tp-')) : '';
   }
   function note(n) { used.push(n); if (used.length > 14) used.shift(); return n; }
 
@@ -122,7 +158,8 @@
   // somebody talks, as on TV. The crowd and touchdown files connect to it
   // themselves; the engine's master gain node (global _Ca1) is moved onto it
   // here. If an engine update renames that node, only the dip is lost.
-  var DUCK = 0.25, DUCK_LIGHT = 0.6, buses = new WeakMap(), moved = null;
+  var DUCK = 0.3, DUCK_BIG = 0.55, DUCK_LIGHT = 0.6, // a big play: he shouts over the crowd, the crowd does not go quiet
+     buses = new WeakMap(), moved = null;
   function bus(ctx) {
     var b = buses.get(ctx);
     if (!b) { b = ctx.createGain(); b.connect(ctx.destination); buses.set(ctx, b); }
@@ -135,7 +172,7 @@
         master.disconnect(); master.connect(b); moved = master;
       }
       b.gain.cancelScheduledValues(ctx.currentTime);
-      b.gain.setTargetAtTime(on ? light ? DUCK_LIGHT : DUCK : 1, ctx.currentTime, on ? 0.06 : 0.35);
+      b.gain.setTargetAtTime(on ? light > 0 ? light : DUCK : 1, ctx.currentTime, on ? 0.06 : 0.35);
     } catch (err) { console.warn('[RL27] duck failed', err); }
   }
   // Keep the small mp3 in memory and decode when needed: decoded audio is
@@ -149,9 +186,13 @@
   }
   function prepare() {
     if (muted || !root.fetch) return;
-    [CALLS, ANALYST, STAGES, ANSWERS].forEach(function (t) {
-      Object.keys(t).forEach(function (k) { t[k].forEach(function (n) { load(n).catch(function () {}); }); });
-    });
+    [CALLS, ANALYST].forEach(function (t) { Object.keys(t).forEach(function (k) { t[k].forEach(bringOne); }); });
+  }
+  function bringOne(n) { load(n).catch(function () {}); }
+  // The big game calls, only for the kind of game this is.
+  function bring(e) {
+    var k = '.' + stageOf(e), w = welcome(e); if (w) bringOne(w); if (k === '.') return;
+    [STAGES, ANSWERS].forEach(function (t) { Object.keys(t).forEach(function (id) { if (id.slice(-k.length) === k) t[id].forEach(bringOne); }); });
   }
   function stop() {
     waiting = null;
@@ -181,7 +222,7 @@
       source.buffer = buffer;
       source.connect(job.gain);
       source.onended = function () { root.setTimeout(function () { play(job); }, 220); };
-      duck(job.ctx, true, job.weight < 1);
+      duck(job.ctx, true, job.weight < 1 ? DUCK_LIGHT : job.weight >= 2.4 ? DUCK_BIG : 0);
       source.start();
       if (job.started) { try { job.started(); } catch (_) {} job.started = null; }
       api.log.push(name);
@@ -197,14 +238,15 @@
   function say(e) {
     var ctx = context();
     if (!ctx) return;
-    var weight = e.type === 'open' && e.stage ? 2.5 : WEIGHT[e.type] || 1; // a big game's welcome is not cut off by an incompletion
+    if (e.type === 'open') { turn = {}; had = {}; bring(e); [e.spoken, e.spokenOther].forEach(function (t) { t = called(t); if (t) [t, t.replace('t-', 'tt-'), t.replace('t-', 'tp-'), t.replace('t-', 'tw-')].forEach(function (n) { load(n).catch(function () {}); }); }); } // ready before the first score
+    var weight = e.type === 'open' && stageOf(e) ? 2.5 : e.walkoff ? 4.5 : WEIGHT[e.type] || 1; // a big game's welcome is not cut off by an incompletion
     // Two routine calls in a row: finish the word, then say the newer one.
     var both = line && line.weight < 1 && weight < 1;
     if (line && line.weight >= weight && !both && e.type !== 'record' && e.type !== 'final') return;
-    var own = special(e, STAGES), call = own || pick(e, CALLS);
+    var own = special(e, STAGES), call = own || team(e) || pick(e, CALLS);
     if (!call) return;
-    var big = e.late || e.type === 'final' || e.mine;
-    var reply = own && special(e, ANSWERS) || (big || Math.random() < 0.55 ? pick(e, ANALYST) : '');
+    var big = e.late || e.walkoff || e.type === 'final' || e.mine;
+    var reply = own && special(e, ANSWERS) || (big || Math.random() < 0.6 ? pick(e, ANALYST) : '');
     var job = {ctx: ctx, weight: weight, names: reply ? named(e, call).concat(reply) : named(e, call), at: Date.now()};
     if (line && (both || line.weight >= weight)) { waiting = job; return; }
     stop();

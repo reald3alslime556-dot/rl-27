@@ -148,6 +148,7 @@
     var t = e.type, out = [], late = e.late, sw = e.swing, k = BIG[e.kind] ? e.kind : '';
     function add(id) { if (table[id] && out.indexOf(id) < 0) out.push(id); }
     if (t === 'open') { add('open.' + k); add('open'); return out; }
+    if (e.walkoff && (t === 'td' || t === 'fg')) add(t + '.walkoff');
     if (t === 'td') {
       if (e.mine) {
         if (late && sw === 'goahead') add('td.mine.goahead.late');
@@ -184,6 +185,8 @@
       if (e.first && e.down === 4) add('catch.fourth');
       if (e.yards >= 20) add('catch.deep');
       if (e.first && e.down >= 2) add('catch.first');
+    } else if (t === 'great') {
+      if (e.how) add('great.' + e.how);
     } else if (t === 'run') {
       if (e.keep) add('run.keep');
     } else if (t === 'half') {

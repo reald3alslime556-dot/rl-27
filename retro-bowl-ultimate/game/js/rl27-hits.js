@@ -72,6 +72,7 @@
     word(p, mine ? 'HIT STICK!' : 'BIG HIT!', mine ? 0x30b8ff : 0xffffff);
     try { root.global.gmlsnd_tackle_time = 0; root.gml_Script_s_sound_tackle(p, t); } catch (_) {}
     shake(); api.log.push(mine ? 'stick' : 'big');
+    if (root.RL27Commentary && root.RL27Commentary.moment) root.RL27Commentary.moment('hit', p);
     if (rnd() < chances.helmet && !t.rl27Bare) pop(t, vx, vy);
     // The game's own fumble, under the game's own limits: a live runner, not on a kickoff or at the goal line.
     if (b && num(b.gmlstate) === 5 && one(b.gmlholder) === t && t.gmloffense && num(t.gmlposition) !== 1 && t.x > 400 && t.x < 2200 && !num(c.gmlkicking) && !num(b.gmlfumble_time) && rnd() < chances.fumble) {

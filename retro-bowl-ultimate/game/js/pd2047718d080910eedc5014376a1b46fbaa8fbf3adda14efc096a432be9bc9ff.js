@@ -482,7 +482,7 @@
 
   // ---- crowd sound: one-off roar (sacks)
   function cheer(strengthNow, gain) {
-    if (crowdReplaced) return;
+    if (crowdReplaced || root.RL27Pop && root.RL27Pop.live() && gain !== 0.45 && gain !== 0.45 * 0.8) return; // RL 27 has its own crowds for the home side
     try {
       var m = master();
       if (!m || !root.ds_map_find_value(m.gmlmap_options, 'op_soundfx')) return;
@@ -559,7 +559,7 @@
     canvas = canvas || root.document.getElementById('canvas');
     if (!canvas) return;
     var now = Date.now(), amp = 0;
-    if (now < s.shakeUntil) amp = s.shakeAmp * ((s.shakeUntil - now) / 380);
+    if (now < s.shakeUntil) amp = s.shakeAmp * Math.min(1, (s.shakeUntil - now) / 380);
     // Faint rumble while the visitors line up for a loud pressure snap.
     else if ((presnap() || fgSetup(c)) && pressureSnap(s, c) && loudness(shown(s)) >= 0.5) amp = 0.6;
     if (amp > 0.05) {
@@ -887,5 +887,6 @@
   root.RBC27Pulse = {replaceCrowd: replaceCrowd, level: level, strength: strength, rankBonus: rankBonus,
                      composure: function () { var c = controller(); return {qb: composure(offenseQB(), c), calm: c ? calmFor(c) : 0}; },
                      state: function () { return game && {mood: game.mood, surge: game.surge, shown: shown(game), ceiling: game.ceiling, meter: game.meterA || 0, play: game.play, sackPending: game.sackPending, gain: game.gain}; },
+                     jolt: function (ms, amp) { var c = controller(); if (c && active(c)) shake(state(c), ms, amp); },
                      bump: function (n) { var c = controller(); if (c) add(state(c), n, true); }};
 })(typeof window !== 'undefined' ? window : this);

@@ -7,10 +7,10 @@ test('each big game has its own welcome', () => {
   for (const s of ['super', 'natl', 'conf', 'semi', 'playoff', 'state']) assert.match(V.special({type: 'open', stage: s}, V.STAGES), new RegExp('^sp-' + s));
   assert.equal(V.special({type: 'open', stage: ''}, V.STAGES), '');
   assert.deepEqual(V.named({type: 'open', stage: 'playoff', bowl: 'rose', spoken: 'Texas', spokenOther: 'Utah'}, 'sp-playoff-open'), ['sp-rose', 'sp-playoff-open', 't-texas', 't-utah']);
-  assert.deepEqual(V.named({type: 'open', stage: 'bowl', bowl: 'cotton'}, 'sp-bowl-open'), ['sp-cotton']);
+  assert.deepEqual(V.named({type: 'open', stage: 'bowl', bowl: 'cotton'}, 'sp-bowl-open'), ['sp-cotton', 'sp-bowl-open']);
 });
-test('a touchdown gets the special call once, then the usual ones', () => {
-  const e = {type: 'td', stage: 'super', kind: 'title'}; assert.equal(V.special(e, V.STAGES), 'sp-super-td'); assert.equal(V.special(e, V.STAGES), '');
+test('the first touchdown always gets a special call, later ones only now and then', () => {
+  const e = {type: 'td', stage: 'super', kind: 'title'}; const r = Math.random; assert.match(V.special(e, V.STAGES), /^sp-super-td/); Math.random = () => 0.9; try { assert.equal(V.special(e, V.STAGES), ''); } finally { Math.random = r; }
   assert.equal(V.special({type: 'td', stage: 'natl', late: true, swing: 'goahead'}, V.STAGES), '');
 });
 test('every rivalry trophy has its picture', () => {
