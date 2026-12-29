@@ -22,7 +22,7 @@ STYLE = {
  'shortlocs': ([5, 7, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 1, 99), 'locs': ([4, 7, 8, 9, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10], 'round', 'rope', 0, 99), 'longlocs': ([4, 7, 8, 9, 10, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 12, 12, 11], 'round', 'rope', 0, 99),
  'braids': ([0, 5, 7, 8, 8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 0, 99), 'cornrows': ([0, 2, 5, 7, 8, 8, 8, 8, 8, 8, 8], 'round', 'rows', 0, 99), 'bun': ([3, 3, 6, 7, 8, 8, 8, 8, 8, 8], 'high', 'line', 0, 99), 'locbun': ([4, 5, 5, 7, 8, 8, 8, 8, 8, 8], 'round', 'rope', 1, 99), 'bald': ([], 'round', 'none', 0, 0), 'balding': ([0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8], 'high', 'curl', 0, 99)}
 JAW = {'round': [0, 0, 1, 1, 2, 3, 4], 'square': [0, 0, 0, 1, 1, 2, 3], 'narrow': [0, 1, 1, 2, 3, 4, 5], 'wide': [-1, 0, 0, 0, 1, 2, 3]}
-D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, bw=2, map=None, cut=None, low=0, hr='', hl='', hy='', pal=None, clean=0)
+D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, bw=2, map=None, cut=None, low=0, hr='', hl='', hy='', pal=None, clean=0, bm=None)
 EYE = {'round': 'LLL. wkw. wiw.', 'almond': 'LLLs wkwL siws', 'slim': 'LLLs wiwL sss.', 'squint': 'LLLL vkvL cccs', 'hood': 'sss. LLLL wiw.', 'down': 'LLs. wkwL siwL', 'up': 'LLLL wkw. siw.'}
 BROW = {'curve': '..... .BBB. ....B', 'line': '..... .BBBB .....', 'arch': '.BBB. ....B .....', 'full': '..... BBBBB ....B', 'angle': '..... ..BBB .b...', 'short': '..... .BBB. .....', 'slab': '..... BBBB. .BBB.'}
 NOSE = {'slim': '... n..', 'mid': '... sn.', 'broad': '... sns'}
@@ -158,6 +158,8 @@ def draw(name, spec, **kit):
     elif k in ('goatee', 'goat'): g = chin - 23; R(0, 1, 22 + g, bd); R(0, 2, 23 + g, bd); R(0, 1, 24 + g, bd); (k == 'goat' and R(0, 2, 22 + g, bd))
     if k == 'chin': R(0, 1, chin - 1, bd); R(0, 1, chin, bd)
     if k == 'long': g = chin - 23; R(0, 1, 22 + g, bd); R(0, 2, 23 + g, bd); R(0, 2, 24 + g, bd); R(0, 1, 25 + g, bd); R(0, 1, 26 + g, bd)
+    if o['bm']: # a beard drawn by hand: first row, then rows from the middle out. b solid, s thin enough to see skin
+        for yy, row in enumerate(o['bm'][1]): [P(i, o['bm'][0] + yy, {'b': bd, 'l': bl, 's': mix(base, bd, .5)}[ch]) for i, ch in enumerate(row) if ch != '.']
     mouth()
     u = o['mus']; mc = {'short': q}.get(k, bd if u == 'full' or k in ('full', 'big') else mix(sh, bd, .72))
     if u and o['cup']: P(1, 17, mix(bd, deep, .25)); P(2, 17, mix(bd, deep, .25)); P(3, 18, mix(bd, deep, .35))
