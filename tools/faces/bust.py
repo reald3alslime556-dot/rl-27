@@ -22,8 +22,10 @@ STYLE = {
  'shortlocs': ([5, 7, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 1, 99), 'locs': ([4, 7, 8, 9, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10], 'round', 'rope', 0, 99), 'longlocs': ([4, 7, 8, 9, 10, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 12, 12, 11], 'round', 'rope', 0, 99),
  'braids': ([0, 5, 7, 8, 8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'round', 'rope', 0, 99), 'cornrows': ([0, 2, 5, 7, 8, 8, 8, 8, 8, 8, 8], 'round', 'rows', 0, 99), 'bun': ([3, 3, 6, 7, 8, 8, 8, 8, 8, 8], 'high', 'line', 0, 99), 'locbun': ([4, 5, 5, 7, 8, 8, 8, 8, 8, 8], 'round', 'rope', 1, 99), 'bald': ([], 'round', 'none', 0, 0), 'balding': ([0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8], 'high', 'curl', 0, 99)}
 JAW = {'round': [0, 0, 1, 1, 2, 3, 4], 'square': [0, 0, 0, 1, 1, 2, 3], 'narrow': [0, 1, 1, 2, 3, 4, 5], 'wide': [-1, 0, 0, 0, 1, 2, 3]}
-D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, map=None, cut=None, low=0, hr='', hl='', hy='')
+D = dict(tone=5, hair='curls', c='k', bc=None, w=7, chin=23, jaw='round', ears=4, brow='drop', by=10, eye='', lid=1, iris=None, nose=2, bridge=0, lips=2, mouth='', mus='', beard='', edge=0, ear='', chain='', band='', bandd='', line='', seed=1, tips='', out=None, extra=(), neck=0, white=0, blush=0, crease=0, eb=0, scar=0, wide=0, rag='', turtle='', browc='', cup=0, skin='', dip=0, bw=2, map=None, cut=None, low=0, hr='', hl='', hy='')
 EYE = {'round': 'LLL. wkw. wiw.', 'almond': 'LLLs wkwL siws', 'slim': 'LLLs wiwL sss.', 'squint': 'LLLL vkvL cccs', 'hood': 'sss. LLLL wiw.', 'down': 'LLs. wkwL siwL', 'up': 'LLLL wkw. siw.'}
+BROW = {'curve': '..... .BBB. ....B', 'line': '..... .BBBB .....', 'arch': '.BBB. ....B .....', 'full': '..... .BBBB .bbbB', 'angle': '..... ..BBB .b...', 'short': '..... .BBB. .....'}
+NOSE = {'slim': '... n..', 'mid': '... sn.', 'broad': '... sns'}
 def shape(mm): # how wide his face is at the mouth in his headshot (100 is slim, 145 is as wide as they come) -> head and jaw
     return (7, 'narrow') if mm < 107 else (7, 'round') if mm < 113 else (8, 'narrow') if mm < 118 else (8, 'round') if mm < 125 else (8, 'square') if mm < 131 else (9, 'narrow') if mm < 138 else (9, 'round')
 def draw(name, spec, **kit):
@@ -107,6 +109,8 @@ def draw(name, spec, **kit):
     if o['crease']: P(3, 17, sh); P(4, 18, sh)
     # brows
     B = mix(hr, ink, .3) if not o['browc'] else rgb(o['browc']); y = o['by']; b = o['brow']
+    if b in BROW: # a faint brow lets the skin show through
+        B = mix(B, base, {1: .45, 2: .16, 3: 0}[o['bw']]); [P(i + 1, y - 1 + r, B if ch == 'B' else mix(B, base, .45)) for r, q in enumerate(BROW[b].split()) for i, ch in enumerate(q) if ch != '.']
     if b == 'drop': R(2, 4, y, B); P(1, y + 1, mix(B, deep, .35)); P(5, y + 1, B)
     if b == 'thick': R(1, 5, y, B); P(5, y + 1, B); P(2, y + 1, mix(B, deep, .55)); P(3, y + 1, mix(B, deep, .55))
     if b == 'flat': R(2, 5, y, B)
@@ -128,8 +132,10 @@ def draw(name, spec, **kit):
     P(1, 12, sh)
     if o['eb']: R(2, 4, 15, (18, 18, 20)); (o['eb'] > 1 and R(3, 4, 16, (18, 18, 20)))
     # nose
-    n = o['nose']; [put(16, yy, sh) for yy in range(13, 16)] if o['bridge'] else None; R(0, n - 1, 16, mix(sh, deep, .45)); (n > 2 and P(n - 1, 15, sh))
-    if o['bridge'] > 1: R(0, 1, 16, sh); R(0, 1, 17, mix(sh, deep, .45)) if not o['mus'] else None
+    n = o['nose']; [put(16, yy, sh) for yy in range(13, 16)] if o['bridge'] else None
+    if n in NOSE: [P(i, 15 + r, sh if ch == 's' else mix(sh, deep, .45)) for r, q in enumerate(NOSE[n].split()) for i, ch in enumerate(q) if ch != '.']
+    else: R(0, n - 1, 16, mix(sh, deep, .45)); (n > 2 and P(n - 1, 15, sh))
+    if o['bridge'] > 1 and n not in NOSE: R(0, 1, 16, sh); R(0, 1, 17, mix(sh, deep, .45)) if not o['mus'] else None
     # mouth
     m = o['mouth']; L = o['lips']
     def mouth():
@@ -155,8 +161,9 @@ def draw(name, spec, **kit):
     mouth()
     u = o['mus']; mc = {'short': q}.get(k, bd if u == 'full' or k in ('full', 'big') else mix(sh, bd, .72))
     if u and o['cup']: P(1, 17, mix(bd, deep, .25)); P(2, 17, mix(bd, deep, .25)); P(3, 18, mix(bd, deep, .35))
-    elif u == 'split' and k not in ('short', 'full', 'big'): R(0, 2, 17, mix(sh, bd, .42)) # just a light one
+    elif u == 'split' and k not in ('short', 'full', 'big'): R(1, 2, 17, mix(sh, bd, .36)) # just a light one, bare in the middle
     elif u or k in ('short', 'full', 'big'): R(0, 3 if u == 'full' or k in ('full', 'big') else 2, 17, mc)
+    if (u or k in ('short', 'full', 'big')) and u not in ('split', 'bushy') and not o['cup']: P(0, 17, mix(base, mc, .3 if u == 'thin' else .5)) # the dip under his nose
     if (u == 'full' and not k) or k in ('full', 'big'): P(4, 17, mc)
     if u == 'bushy': R(0, 3, 17, bd); P(4, 18, bd); R(1, 2, 16, bd); P(0, 16, mix(sh, deep, .45))
     if k == 'goat' or (k in ('full', 'big') and half(20) > 6): P(4, 18, mc) if not o['mouth'] else None

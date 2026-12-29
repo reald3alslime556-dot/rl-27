@@ -100,3 +100,5 @@ for n, h in HAIR.items():
     if n in STARS and not STARS[n].get('hand'): STARS[n].update(h)
 from eyes27 import EYES
 for n, k in EYES.items(): STARS[n]["eye"] = k
+from brow27 import BROW
+for n, k in BROW.items(): STARS[n].update(k)
