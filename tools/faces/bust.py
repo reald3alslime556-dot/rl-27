@@ -97,7 +97,7 @@ def draw(name, spec, **kit):
             elif seen: lo, hi = lo - 1, hi + 1
             if y > 7: lo, hi = 0, 31
             if seen: [put(x, y, base) for x in range(max(lo, 16 - W), min(hi, 15 + W) + 1)]
-    for y in range(10 if hm else 4 + o['low'], chin + 1):
+    for y in range(10 if hm else 6 + o['low'] if o['hair'] == 'bald' else 4 + o['low'], chin + 1):
         w = half(y); top = inner[y] if y < len(inner) and o['hair'] not in ('bald',) else W; R(0, w - 1, y, base); P(w - 1, y, sh)
         if y < chin and half(y + 1) < w: R(half(y + 1) - 1, w - 1, y, sh)
         if y < 10 and o['hair'] != 'bald':

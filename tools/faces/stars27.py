@@ -109,3 +109,5 @@ for n, k in HAND.items(): STARS.setdefault(n, {}).update(k)
 from hand27b import MORE as HAND2
 HAND = dict(HAND, **HAND2)
 for n, k in HAND2.items(): STARS[n] = dict(k)
+from hand27c import REST
+for n, k in REST.items(): STARS[n] = dict(k)
