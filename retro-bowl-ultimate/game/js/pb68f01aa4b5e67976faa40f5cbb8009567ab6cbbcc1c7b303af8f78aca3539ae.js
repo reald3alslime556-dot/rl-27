@@ -168,12 +168,13 @@
       title='SEASON SCHEDULE';
       detail='Check your opponents and results.';
       primary=['VIEW SCHEDULE','schedule'];
-      links=[['OFFSEASON CALENDAR','See the stages between seasons','calendarStages']];
+      links=(root.RL27Rosters&&!x.preview&&matchup(x).uid!=null?[['THEIR ROSTER','See who you are up against',()=>root.RL27Rosters.open(matchup(x).uid)]]:[]).concat([['OFFSEASON CALENDAR','See the stages between seasons','calendarStages']]);
     }else if(section==='league'){
       title=x.pro?'PRO LEAGUE':'COLLEGE LEAGUE';
       detail=x.pro?'Follow the standings and your club.':'Follow the standings and season news.';
       primary=['VIEW LEAGUE','league'];
       links=x.pro?[['CONTRACT','Your pay, years left and new deals','contractInfo'],['PRO TEAM','Team screen and season decisions','pros']]:[];
+      if(root.RL27Rosters&&!x.preview)links.unshift(['TEAM ROSTERS',root.RL27Rosters.line(x),()=>root.RL27Rosters.open()]);
       if(root.RL27ProBowl?.live(x))links.unshift(['PRO BOWL',root.RL27ProBowl.line(x),()=>root.RL27ProBowl.open()]);
       if(root.RL27Rival?.live(x))links.push(['YOUR RIVAL',root.RL27Rival.line(x),'rival']);
     }else{

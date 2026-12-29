@@ -31,15 +31,15 @@
   // ---- Clothes: takes a 32 x 36 portrait and swaps the uniform out -----------------------------------------
   // o: {kind: 'suit' | 'tux' | 'blazer' | 'zip' | 'polo', color, shirt, tie, hair: true for long hair}
   function dress(face, o) {
-    if (!face) return null; var c = sheet(32, 36), q = c.getContext('2d'), r = ink(q), main = hue(o.color || '#23304f'), lit = shade(main, 0.16), dark = shade(main, -0.3), deep = shade(main, -0.55), top = hue(o.shirt || '#f4f4f8'), tie = hue(o.tie || '#b3262e'), y, w;
-    q.drawImage(face, 0, 0); var d = q.getImageData(0, 0, 32, 36).data, at = function (x, y0) { var i = (y0 * 32 + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }, skin = at(16, 18), under = shade(skin, -0.2), hair = at(16, 4);
-    q.clearRect(0, 18, 32, 18); // the neck, then the outfit
+    if (!face) return null; var c = sheet(32, 36), q = c.getContext('2d'), big = !!face.close, drop = big ? 7 : 0, pen = ink(q), r = big ? function (x, y0, w0, h0, k) { if (y0 < 19) { h0 -= 19 - y0; y0 = 19; } if (h0 > 0) pen(x, y0 + drop, w0, h0, k); } : pen, main = hue(o.color || '#23304f'), lit = shade(main, 0.16), dark = shade(main, -0.3), deep = shade(main, -0.55), top = hue(o.shirt || '#f4f4f8'), tie = hue(o.tie || '#b3262e'), y, w;
+    q.drawImage(face, 0, 0); var d = q.getImageData(0, 0, 32, 36).data, at = function (x, y0) { var i = (y0 * 32 + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }, skin = at(16, big ? 9 : 18), under = shade(skin, -0.2), hair = at(16, big ? 2 : 4); c.close = big;
+    q.clearRect(0, 18 + (big ? 8 : 0), 32, 18); // the neck, then the outfit
     r(12, 18, 9, 5, skin); r(13, 18, 7, 1, under);
-    if (o.hair) { var h2 = shade(hair, -0.2); q.clearRect(8, 0, 17, 4); r(11, 3, 11, 1, hair); r(10, 4, 13, 2, hair); r(9, 6, 3, 15, hair); r(21, 6, 3, 15, hair); r(8, 10, 1, 11, h2); r(24, 10, 1, 11, h2); r(9, 21, 3, 2, h2); r(21, 21, 3, 2, h2); r(12, 6, 5, 1, hair); }
+    if (o.hair && !big) { var h2 = shade(hair, -0.2); q.clearRect(8, 0, 17, 4); r(11, 3, 11, 1, hair); r(10, 4, 13, 2, hair); r(9, 6, 3, 15, hair); r(21, 6, 3, 15, hair); r(8, 10, 1, 11, h2); r(24, 10, 1, 11, h2); r(9, 21, 3, 2, h2); r(21, 21, 3, 2, h2); r(12, 6, 5, 1, hair); }
     // shoulders and sleeves
     [[19, 9, 15], [20, 7, 19], [21, 6, 21], [22, 5, 23]].forEach(function (s) { r(s[1], s[0], s[2], 1, main); }); r(5, 23, 23, 13, main); r(4, 25, 25, 11, main);
     r(9, 19, 3, 1, lit); r(7, 20, 3, 1, lit); r(6, 21, 2, 1, lit); r(21, 19, 3, 1, lit); r(4, 25, 1, 11, dark); r(28, 25, 1, 11, dark); r(9, 24, 1, 12, deep); r(23, 24, 1, 12, deep); r(27, 23, 1, 13, dark);
-    if (o.hair) { r(8, 19, 3, 4, hair); r(22, 19, 3, 4, hair); r(8, 23, 2, 2, shade(hair, -0.2)); r(23, 23, 2, 2, shade(hair, -0.2)); }
+    if (o.hair && !big) { r(8, 19, 3, 4, hair); r(22, 19, 3, 4, hair); r(8, 23, 2, 2, shade(hair, -0.2)); r(23, 23, 2, 2, shade(hair, -0.2)); }
     if (o.kind === 'zip' || o.kind === 'polo') {
       r(11, 18, 11, 3, lit); r(12, 18, 9, 1, under); r(13, 19, 7, 1, skin); r(14, 20, 5, 1, skin); r(11, 18, 1, 3, dark); r(21, 18, 1, 3, dark);
       if (o.kind === 'zip') { r(15, 20, 3, 1, top); r(16, 21, 1, 8, [210, 214, 224]); r(15, 21, 1, 8, dark); r(16, 29, 1, 2, [240, 210, 110]); r(10, 34, 13, 2, dark); }

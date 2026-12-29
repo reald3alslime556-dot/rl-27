@@ -4,7 +4,7 @@ on the game's own body. Green, pink and red are the game's uniform masks (jersey
 The head is 9 wide and 11 tall: x 12-20, y 5-15 on a 32 x 36 card.
 Run: python3 tools/faces/make.py    (needs Pillow)
 """
-import json, os, random, re, zlib
+import json, os, random, re, sys, zlib
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 GAME = os.path.join(ROOT, 'retro-bowl-ultimate', 'game'); OUT = os.path.join(GAME, 'html5game', 'faces')
@@ -193,6 +193,21 @@ def add(text): # name: skin, hair, hair color, beard, extras
         for e in v[4:]: k, q = e.strip().split('=', 1); o[k] = int(q) if k in ('eb', 'wide', 'brow', 'tat', 'glass', 'smile', 'lid', 'neck', 'scar', 'fringe') else q
         S[n.strip()] = o
 exec(open(os.path.join(HERE, 'stars.py')).read())
+# ---- The close-up style (bust.py). Men in stars27.py were drawn from their headshots; everybody else is turned from the notes above. ----
+sys.path.insert(0, HERE); import bust; from stars27 import STARS
+def close(name, o, big=False): # old notes -> what bust.py wants, with little things of his own so no two men match
+    r = random.Random(zlib.crc32(('close' + name).encode())); t = o['tone']; hair = {'curlylong': 'flow', 'longwave': 'long', 'mid': 'side'}.get(o['hair'], o['hair']); b = o.get('beard') or ''; hair = 'curls' if hair == 'waves' and r.random() < .4 else hair; light = t > 6
+    n = dict(tone=t, hair=hair, c=o.get('c', 'k'), bc=o.get('bc'), wide=r.randint(126, 146) if big or o.get('wide') or o.get('jaw') == 'square' else r.randint(101, 112) if o.get('jaw') == 'narrow' else r.randint(107, 130), chin=r.choice([23, 23, 24]), nose=3 if o.get('nose') == 'wide' else 2 if light else r.choice([2, 2, 3]), bridge=2 if o.get('nose') == 'long' else int(light), lips=1 if light else r.choice([2, 2, 3]), ears=r.choice([4, 4, 4, 5]))
+    n['brow'] = {1: 'flat' if light else r.choice(['drop', 'drop', 'thin']), 2: 'thick', 3: 'mean', 4: 'arch', 5: 'flat' if light else 'thin'}[o.get('brow', 1)]; n['eye'] = r.choice(['', '', '', 'narrow', 'sleepy'] if not light else ['', '', 'narrow'])
+    if light and o.get('c') not in ('k', 'd'): n['browc'] = {'b': '4f341f', 'm': '7a5530', 'l': 'a07a4c', 'y': 'a87a42', 'w': 'b8945c', 'r': '9a5a30', 'g': '6b6660'}.get(o.get('c'), '4f341f')
+    if o.get('eyes'): n['iris'] = o['eyes']
+    n['mouth'] = {1: r.choice(['grin', 'grin', 'big']), 2: 'smirk'}.get(o.get('smile', 0), r.choice(['', '', '', 'grin'])); n['blush'] = int(t > 7 and r.random() < .5)
+    n['beard'], n['mus'], n['edge'] = {'': ('', '', 0), 'stub': ('stub', '', 1), 'wisp': ('', 'split', 0), 'chin': ('chin', 'split', 0), 'goat': (r.choice(['goat', 'goatee']), 'thin', 0), 'goatbig': ('long', 'full', 0), 'mus': ('', 'full', 0), 'strap': ('strap', 'split', 0), 'short': ('short', '', 0), 'full': ('full', 'full', 0), 'big': ('big', 'full', 0)}[b]
+    for k in ('ear', 'chain', 'neck', 'tips', 'scar', 'eb'):
+        if o.get(k): n[k] = o[k]
+    if o.get('band'): n['band'] = o['band']
+    return n
+def portrait(name, spec, big=False): return bust.draw(name, STARS.get(name) or close(name, spec, big))
 def plain(n): return re.sub(r' (jr|sr|ii|iii|iv|v)$', '', re.sub(r'\s+', ' ', re.sub(r"[.'’\-]", '', n.lower())).strip())
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
@@ -212,8 +227,8 @@ if __name__ == '__main__':
         if k in stars: continue
         spec = S.get(n); own += bool(spec); spec = dict(spec or rolled('star' + k, tone.get(plain(n), 0), g == 'OL'))
         if g == 'OL': spec.setdefault('jaw', 'square')
-        Face(spec).draw().save(os.path.join(OUT, k + '.png'), optimize=True); stars[k] = 1
-    left = [n for n in S if plain(n).replace(' ', '-') not in stars]
+        portrait(n, spec, g == 'OL').save(os.path.join(OUT, k + '.png'), optimize=True); stars[k] = 1
+    left = [n for n in list(S) + list(STARS) if plain(n).replace(' ', '-') not in stars]
     if left: raise SystemExit('not on the star list: ' + ', '.join(left))
     BANK = 40
     for skin in range(3):
@@ -221,6 +236,6 @@ if __name__ == '__main__':
         while i < BANK:
             o = rolled('bank%d-%d' % (skin, tries), skin); tries += 1; key = (o['hair'], o['c'], o['beard'])
             if key in seen or sum(1 for q in seen if q[0] == o['hair']) >= BANK // len(HAIRS[skin]) + 1: continue
-            seen.add(key); Face(o).draw().save(os.path.join(OUT, 'any-%d-%d.png' % (skin, i)), optimize=True); i += 1
+            seen.add(key); portrait('any%d-%d' % (skin, i), o).save(os.path.join(OUT, 'any-%d-%d.png' % (skin, i)), optimize=True); i += 1
     open(os.path.join(GAME, 'js', 'rl27-faces-list.js'), 'w').write('/* Made by tools/faces/make.py. */\n(function (root) {\n  \'use strict\';\n  var L = {bank: %d, stars: %s};\n  if (typeof module !== \'undefined\' && module.exports) module.exports = L;\n  if (root) root.RL27FaceList = L;\n})(typeof window !== \'undefined\' ? window : null);\n' % (BANK, json.dumps(' '.join(sorted(stars)))))
     print(len(stars), 'stars,', own, 'by hand,', BANK * 3, 'for everybody else')

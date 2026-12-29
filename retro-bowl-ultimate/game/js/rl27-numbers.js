@@ -30,7 +30,7 @@
   function dots(n, put) { var s = String(n), x = 0; s.split('').forEach(function (d) { var f = FONT[+d]; for (var y = 0; y < 5; y++) for (var i = 0; i < 3; i++) if (f[y] >> 2 - i & 1) put(x + i, y); x += 4; }); return x - 1; }
   if (typeof module !== 'undefined' && module.exports) module.exports = {plain: plain, real: real, given: given, team: team, dots: dots, WEAR: WEAR};
   var R = root && root.RBC27, C = root && root.RBC27Career; if (!R || !C || root.RL27Numbers) return;
-  var api = root.RL27Numbers = {enabled: true, of: of, stamp: stamp, table: null}, lists = Object.create(null), warned = false;
+  var api = root.RL27Numbers = {enabled: true, of: of, stamp: stamp, table: null, core: {team: team, real: real, given: given}}, lists = Object.create(null), warned = false;
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function get(m, k) { return root.ds_map_exists(m, k) ? root.ds_map_find_value(m, k) : undefined; }
   root.fetch('html5game/v2/numbers.json').then(function (r) { return r.json(); }).then(function (t) { api.table = t; lists = Object.create(null); }).catch(function (e) { console.warn('[RL27] numbers', e); });
@@ -62,10 +62,11 @@
   var cardObj = root.JSON_game.GMObjects.find(function (o) { return o && o.pName === 'obj_player_profile'; }), cardDraw = cardObj && cardObj.DrawGUI;
   if (typeof cardDraw === 'function') cardObj.DrawGUI = function (p) {
     var on = api.enabled && p && p.gmlpmap != null && p.gmlpmap !== -4 && root.ds_exists(p.gmlpmap, 1) && num(get(p.gmlpmap, 'position')) < 90; if (on) try { clubColors(p); } catch (_) {}
-    var out = cardDraw.apply(this, arguments); if (on) try { var n = of(p.gmlpmap), up = p.gmlclicked || !p.gmlactive ? 0 : 2; if (n >= 0 && p.gmlshirt && p.gmlshirt.length >= 3 && !p.gmlflash) chest(num(p.x) + up + 16, num(p.y) - up + 3, 1, n, light(rgbOf(p.gmlshirt))); } catch (e) { if (!warned) console.warn('[RL27] card number', e); warned = true; } return out;
+    var out = cardDraw.apply(this, arguments); if (on) try { var n = of(p.gmlpmap), up = p.gmlclicked || !p.gmlactive ? 0 : 2; if (n >= 0 && p.gmlshirt && p.gmlshirt.length >= 3 && !p.gmlflash) chest(num(p.x) + up + 16, num(p.y) - up + 3 + (root.RL27Faces && root.RL27Faces.close && root.RL27Faces.close(p.gmlpmap) ? 8 : 0), 1, n, light(rgbOf(p.gmlshirt))); } catch (e) { if (!warned) console.warn('[RL27] card number', e); warned = true; } return out;
   };
   // A portrait on a page canvas (32 wide, collar at 20).
-  function stamp(g, n, dark) { if (!api.enabled || !(n >= 0)) return; g.fillStyle = dark ? '#14141a' : '#ffffff'; var l = 16 - (String(n).length * 4 - 1 >> 1); dots(n, function (u, v) { g.fillRect(l + u, 22 + v, 1, 1); }); }
+  function stamp(g, n, dark, low) { // low: a close-up, where the chest starts further down
+    if (!api.enabled || !(n >= 0)) return; g.fillStyle = dark ? '#14141a' : '#ffffff'; var l = 16 - (String(n).length * 4 - 1 >> 1); dots(n, function (u, v) { g.fillRect(l + u, (low ? 30 : 22) + v, 1, 1); }); }
 
   // ---- On the field -----------------------------------------------------------------------------------------------------
   function tag(p) { // his number, kept on the player; the name tags get it too
