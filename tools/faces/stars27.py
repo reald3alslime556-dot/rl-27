@@ -133,3 +133,5 @@ for n, k in REST2.items(): # his own eyes, nose and brows stay, the head and hai
     o = {a: b for a, b in STARS[n].items() if a in ('skin', 'eye', 'iris', 'nose', 'bridge', 'brow', 'bw', 'browc', 'lid', 'by', 'mouth', 'lips', 'mus', 'ear', 'chain', 'blush', 'turtle')}
     STARS[n] = dict(o, tone=_tone(o['skin']), **{}); STARS[n].update(k)
 STARS['Gideon Lampron'] = dict(STARS['Gideon ESPN Lampron']) # the same man under both spellings
+import hand27h
+hand27h.apply(STARS)
