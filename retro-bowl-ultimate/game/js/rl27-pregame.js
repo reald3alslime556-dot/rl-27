@@ -38,7 +38,7 @@
   }
   function school(h) {
     var f = h.schedule && h.schedule[(h.week || 1) - 1], hs = h.school || {}; if (!f && !h.playoff) return null; f = f || {}; var feud = root.RL27Beef && root.RL27Beef.school(h); function hue(o, d) { return '#' + String(o && (o.primary || o.color) || d).replace('#', ''); }
-    return {kind: 'hs', key: 'h' + h.week + ':' + (f.name || ''), me: {name: hs.name || 'YOUR SCHOOL', color: hue(hs, 'b3262e'), rank: 0, w: 0, l: 0}, foe: {name: f.name || 'THE OTHER GUYS', color: hue(f, '1f4fa3'), rank: 0, w: 0, l: 0}, home: !!f.homeGame, big: !!f.playoff || !!feud, title: String(f.playoff || feud && 'RIVALRY WEEK' || 'FRIDAY NIGHT').toUpperCase()};
+    return {kind: 'hs', key: 'h' + h.week + ':' + (f.name || ''), me: {name: hs.name || 'YOUR SCHOOL', band: num(hs.uid), color: hue(hs, 'b3262e'), rank: 0, w: 0, l: 0}, foe: {name: f.name || 'THE OTHER GUYS', color: hue(f, '1f4fa3'), rank: 0, w: 0, l: 0}, home: !!f.homeGame, big: !!f.playoff || !!feud, title: String(f.playoff || feud && 'RIVALRY WEEK' || 'FRIDAY NIGHT').toUpperCase()};
   }
   function info(m) {
     var h = root.global && root.global.rbCareerHS; if (!api.enabled || !R.on(ID) || R.online() || !m || practice(m) || root.RBC27FranchiseMatch && root.RBC27FranchiseMatch.active()) return null;
@@ -75,16 +75,18 @@
         scenes.push({hold: 700, auto: 3000, sound: n ? 'chime' : 'low', draw: function (t) { set(t, -1); S.g.fillStyle = 'rgba(8,6,18,.88)'; S.g.fillRect(0, 12, W, 44); S.word(n === 3 ? 'EVERYBODY IS ON YOUR SIDE. DO NOT GET COMFORTABLE.' : n === 2 ? 'TWO OF THREE THINK YOU WIN.' : n === 1 ? 'ONLY ONE OF THEM BELIEVES IN YOU.' : 'NOBODY PICKED YOU. GOOD.', 222, 34, 11, '#fff', 'center', 380); }});
       }
       scenes.push(entrance(x, a, b, ca, col, foeCol, skin));
-      if (!S.open({label: 'Pregame', scenes: scenes, done: done})) done();
+      song(x); var over = function () { if (root.RL27Band) root.RL27Band.stop(); done(); }; if (!S.open({label: 'Pregame', scenes: scenes, done: over})) done();
     });
     return true;
   }
+  // The band strikes up as they run out (rl27-band.js). High school and college only.
+  function song(x, go) { var N = root.RL27Band, t, id; try { if (!N || x.kind === 'pro' || !x.me || (id = x.me.band || x.me.uid) == null || !(num(root.ds_map_find_value(R.master().gmlmap_options, 'op_soundfx')) > 0)) return; if (go) N.play(id, null, 0.9); else if ((t = N.takes(id))) N.render(t[0].song); } catch (e) { console.warn('[RL27] tunnel song', e); } }
   // Out of the tunnel, through the smoke (rl27-pixels.js paints it). The captain
   // leads with the flag. Home crowds jump; on the road the wall is theirs.
   function entrance(x, a, b, ca, col, foeCol, skin) {
     var puffs = [], i; for (i = 0; i < 22; i++) puffs.push([rnd(), rnd(), rnd()]);
     var mine = S.css(col), loud = x.home || x.neutral, wall = loud ? col : foeCol, trim = S.rgb(loud ? a.helmet : b.helmet), cb = loud ? ca : crest(x.foe);
-    return {hold: 1200, auto: 6400, sound: loud ? 'win' : 'slam', enter: function () { if (loud) S.confetti([mine, a.helmet, '#ffffff'], x.big ? 90 : 30); }, draw: function (t) {
+    return {hold: 1200, auto: 6400, sound: loud ? 'win' : 'slam', enter: function () { song(x, true); if (loud) S.confetti([mine, a.helmet, '#ffffff'], x.big ? 90 : 30); }, draw: function (t) {
       var g = S.g, H = S.H, W = S.W, cam = S.smooth(S.span(t, 1900, 3400)) * 190, u = S.span(t, 700, 5200);
       var T = P.tunnel({color: S.css(wall), trim: S.css(trim), crest: cb, t: t, cam: cam, field: function () { return F.field(20 + cam * 0.6, S.css(wall), S.css(S.mix(wall, [255, 255, 255], 0.4)), t * (loud ? 1.6 : 0.8)); }});
       // One after another out of the light, then they fan out down the field.

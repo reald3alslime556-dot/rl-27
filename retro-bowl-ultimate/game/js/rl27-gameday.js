@@ -138,15 +138,27 @@
     return out;
   }
   if (H && H.ui && root.RL27Story) {
-    var T = H.ui.text, ink = 'var(--j-ink,#211930)', gold = '#ffe08a', dim = '#cbbfdf'; if (root.RL27Band) root.RL27Band.ended = function () { try { if (H.current() === 'gameday27') H.refresh(); } catch (_) {} };
+    var T = H.ui.text, ink = 'var(--j-ink,#211930)', gold = '#ffe08a', dim = '#cbbfdf'; if (root.RL27Band) root.RL27Band.ended = function () { try { if (H.current() === 'gameday27' || H.current() === 'songs27') H.refresh(); } catch (_) {} };
     var B = function (x, y, w, h, c) { return H.ui.box(x, y, w, h, c || 'rgba(255,255,255,.07)'); };
     H.page('gameday27', function () {
       var me = mine(), n = root.RL27Band, out, c, up; if (!me) return {title: 'GAME DAY', extra: T('Your school shows up here.', 10, 110, 460, 30, 9, dim, 'center')}; c = K.custom(me.uid); up = upcoming().slice(0, 3); var rec = root.RBC27FightSongs && root.RBC27FightSongs.tracks[me.uid], on = n && n.playing === me.uid;
-      out = B(10, 34, 460, 58) + T('FIGHT SONG', 18, 38, 200, 12, 7, gold) + T(rec ? String(rec[0]).replace(/^.*? - /, '').replace(/_|8.?Bit|- /gi, ' ').trim().toUpperCase() || 'OUR SONG' : n ? n.title(me.uid, me.name) : 'OUR SONG', 18, 52, 320, 18, 11, '#fff') + T('The band plays it on touchdowns, kicks and big stops.', 18, 73, 330, 14, 7, dim) + (n && n.takes(me.uid) ? H.button(on ? 'STOP' : 'PLAY IT', 366, 46, 94, 32, function () { if (on) n.stop(); else n.play(me.uid); H.refresh(); }, on ? 'j-selected' : 'j-tab') : '');
+      out = B(10, 34, 460, 58) + T('FIGHT SONG', 18, 38, 200, 12, 7, gold) + T(n && n.mine('fight' + me.uid) ? n.names('fight' + me.uid).toUpperCase() : rec ? String(rec[0]).replace(/^.*? - /, '').replace(/_|8.?Bit|- /gi, ' ').trim().toUpperCase() || 'OUR SONG' : n ? n.title(me.uid, me.name) : 'OUR SONG', 18, 52, 320, 18, 11, '#fff') + T('Touchdowns, interceptions and running out of the tunnel.', 18, 73, 330, 14, 7, dim) + (n && n.takes(me.uid) ? H.button(on ? 'STOP' : 'PLAY IT', 366, 46, 94, 32, function () { if (on) n.stop(); else n.play(me.uid); H.refresh(); }, on ? 'j-selected' : 'j-tab') : '');
+      if (n) out += H.button('MY SONGS', 366, 178, 94, 14, function () { H.open('songs27'); }, 'j-tab');
       out += B(10, 96, 460, 50) + T(c.t, 18, 100, 440, 16, 10, gold) + T(c.d, 18, 119, 440, 20, 8, '#fff') + B(10, 150, 460, 24) + T('TAKE THE BALL AWAY AND YOU WEAR', 18, 150, 270, 24, 7, dim) + T(K.PROP[K.prop(me.uid)], 290, 150, 172, 24, 10, '#fff', 'right');
       out += T('THEME GAMES COMING UP', 10, 178, 300, 14, 7, gold); if (!up.length) out += T('None on the schedule. Rivalry games get them most.', 10, 193, 460, 16, 8, '#fff'); up.forEach(function (u, i) { out += B(10, 193 + i * 15, 460, 13, ink) + T('WEEK ' + u.week, 16, 193 + i * 15, 60, 13, 7, dim) + T(u.theme.name, 80, 193 + i * 15, 150, 13, 8, '#fff') + T((u.at ? 'AT ' : 'VS ') + String(u.foe).toUpperCase(), 236, 193 + i * 15, 228, 13, 7, u.at ? '#ffb0a0' : '#74e5bd', 'right'); });
       return {title: 'GAME DAY', extra: out};
     });
+    // Your own audio: a fight song for your school and two for third down. It stays on this device.
+    var note = ''; H.page('songs27', function () {
+      var me = mine(), n = root.RL27Band, out = T('Pick audio files from your phone or computer. They stay on this device.', 10, 36, 460, 14, 8, dim), rows; if (!n) return {title: 'MY SONGS', extra: out};
+      rows = [me ? ['fight' + me.uid, 'FIGHT SONG', String(me.name).toUpperCase(), me.uid, null] : null, ['hype0', 'THIRD DOWN 1', n.HYPE[0].t, 'hype0', 'hype0'], ['hype1', 'THIRD DOWN 2', n.HYPE[1].t, 'hype1', 'hype1']].filter(Boolean);
+      rows.forEach(function (r, i) {
+        var y = 54 + i * 46, has = n.mine(r[0]), id = r[4] ? has ? 'mine:' + r[4] : r[4] : null, on = n.playing === r[3]; out += B(10, y, 460, 42) + T(r[1], 18, y + 4, 130, 12, 7, gold) + T(has ? n.names(r[0]).toUpperCase() : r[4] ? n.HYPE[i - (me ? 1 : 0)].ours : 'BUILT-IN SONG', 18, y + 19, 214, 18, 9, '#fff') + T(r[2], 100, y + 4, 136, 12, 6, dim, 'right');
+        out += H.button(on ? 'STOP' : 'PLAY', 242, y + 6, 66, 28, function () { if (on) n.stop(); else n.play(r[3], id); H.refresh(); }, on ? 'j-selected' : 'j-tab') + H.button(has ? 'CHANGE' : 'ADD FILE', 314, y + 6, 78, 28, function () { choose(r[0]); }, 'j-tab') + (has ? H.button('REMOVE', 398, y + 6, 66, 28, function () { n.forget(r[0]).then(function () { note = ''; H.refresh(); }); }, 'j-tab') : '');
+      });
+      return {title: 'MY SONGS', extra: out + T(note || 'Third down songs play for the home crowd when the other team needs a big one.', 10, 194, 460, 16, 8, note ? '#ffb0a0' : '#fff')};
+    });
+    function choose(key) { var i = doc.createElement('input'); i.type = 'file'; i.accept = 'audio/*,.mp3,.m4a,.wav,.ogg'; i.id = 'rl27-song'; i.style.display = 'none'; doc.body.appendChild(i); i.onchange = function () { var f = i.files && i.files[0]; i.remove(); if (!f) return; note = 'Loading...'; H.refresh(); root.RL27Band.keep(key, f).then(function () { note = ''; }, function () { note = 'That file would not load. Try an MP3 under 25 MB.'; }).then(function () { if (H.current() === 'songs27') H.refresh(); }); }; i.click(); }
     root.RL27Story.add({t: 'GAME DAY', page: 'gameday27', show: function (x) { return !x.pro && !!mine(); }, line: function () { var u = upcoming()[0]; return u ? u.theme.name + ' IN WEEK ' + u.week + (u.at ? ', AT ' : ', VS ') + String(u.foe).toUpperCase() : 'Hear your fight song, see your traditions'; }});
   }
   R.week.listen('rl27/gameday', {after: function (ctx) { // the students let everybody know

@@ -155,8 +155,8 @@
     const base = (local ? 'https://rbc27.pages.dev/' : '') + 'html5game/sound/Fight%20Music/';
     const uids = [0, 1].map(side => Number(root.ds_map_find_value(c.gmlteam[side], 'uid')));
     const teams = uids.map(uid => {
-      const own = tracks[uid];
-      const program = own ? programs[uid] || {td: 0} : bands?.program || {td: 0};
+      const own = bands?.mine('fight' + uid) ? null : tracks[uid]; // your own file beats the recording
+      const program = own ? {turnover: (programs[uid] || {td: 0}).td, entry: [(programs[uid] || {td: 0}).td], td: (programs[uid] || {td: 0}).td} : bands?.program || {td: 0};
       const takes = own ? own.map((name, i) => ({name, full: i === program.td})) : bands?.takes(uid);
       return takes && {uid, program, takes};
     });
@@ -416,10 +416,10 @@
       take.ready.then(buffer => {
         if (!buffer || closed || request !== token || !active() || ctx.state !== 'running') return;
         const {event, volume, home} = token;
-        if (event !== 'td' && ctx.currentTime - requested > (event === 'entry' ? 4 : 1.5)) return;
+        if (event !== 'td' && event !== 'turnover' && ctx.currentTime - requested > (event === 'entry' ? 4 : 1.5)) return;
         const source = ctx.createBufferSource(), gain = ctx.createGain();
         source.buffer = buffer;
-        source.loop = event === 'td';
+        source.loop = event === 'td' || event === 'hype';
         const t = ctx.currentTime;
         const release = arrange(ctx, source, gain, nextEcho || prepareEcho(ctx), t, take.boosts);
         nextEcho = null;
@@ -439,7 +439,7 @@
         gain.gain.linearRampToValueAtTime(volume, t + 0.08);
         source.start(t);
         if (!source.loop) {
-          const length = event === 'entry' ? 3 : event === 'pat' || event === 'fg' ? 9 : 4;
+          const length = event === 'entry' ? 14 : event === 'turnover' ? 16 : event === 'pat' || event === 'fg' ? 9 : 4;
           const end = t + Math.min(length, buffer.duration || length);
           gain.gain.setValueAtTime(volume, Math.max(t + 0.08, end - 0.4));
           gain.gain.linearRampToValueAtTime(0, end);
@@ -464,6 +464,20 @@
     function play(side, volume, home) {
       cue(side, 'td', volume, null, home);
     }
+    // RL 27: the home crowd's third down music, until the snap.
+    let next = null;
+    function ready() { if (bands?.hype && !closed && !next) { next = bands.hype(); load(next); } }
+    function hype(volume) {
+      if (closed || !next || request?.event === 'td') return;
+      const take = next;
+      next = null;
+      fade(0.08);
+      request = {event: 'hype', volume, home: true, sequence: [take]};
+      load(take);
+      start(request, 0);
+    }
+    function snap() { if (request?.event === 'hype') { fade(0.9); ready(); } }
+    const hyped = () => request?.event === 'hype';
     function quiet() {
       if (request && request.event !== 'td') fade(0.12);
     }
@@ -477,7 +491,7 @@
       }
       for (const v of voices) v.source.stop();
     }
-    return {play, cue, quiet, fade, stopBrass, close, chant};
+    return {ready, hype, snap, hyped, play, cue, quiet, fade, stopBrass, close, chant};
   }
 
   // The crowd uses the same stadium reflections, with its own wet level and fader.

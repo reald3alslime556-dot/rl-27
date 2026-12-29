@@ -220,6 +220,13 @@
     if (root.RBC27Phases?.enabled(phase) === false) band.chant.lineup(1 - side, down);
   }
 
+  // Not every third down: close game, and late, long, near the goal line, or a theme game.
+  function pivotal(c, p) {
+    const gap = Math.abs(Number(c.gmlteam_score[0]) - Number(c.gmlteam_score[1])), left = p.dir > 0 ? (2300 - p.los) / 20 : (p.los - 300) / 20;
+    if (gap > 21) return false;
+    return Number(c.gmlquarter) >= 3 && gap <= 16 || p.need >= 7 || left <= 35 || !!root.RL27GameDay?.loud(c);
+  }
+
   // Read the spot and possession before the engine advances the chains.
   // Wait for the whistle on takeaways so a return TD always gets the floor.
   function betweenPlays(s, b) {
@@ -241,7 +248,12 @@
       band.chant.lineup(1 - p.side, p.down);
     }
     // Let the entrance finish over kickoff, never over the return.
-    if (state === 5 || (!p.kickoff && [2, 3, 18, 19].includes(state))) band.quiet();
+    if (band.ready && !p.skip && !p.hyped && (state === 0 || state === 18)) { // RL 27: their third down in our house
+      p.hyped = true;
+      if (p.down === 2) band.ready();
+      if (p.down === 3 && p.side === 0 && homeField(s) && pivotal(c, p)) { band.ready(); band.hype(R.value(ID, 'touchdownBandGain') * 0.85); }
+    }
+    if (band.hyped?.() ? [1, 2, 3, 5, 19].includes(state) : (state === 5 || (!p.kickoff && [2, 3, 18, 19].includes(state)))) { if (band.hyped?.()) band.snap(); else if (!p.picked) band.quiet(); }
     // State 18 is still pre-snap. Never reroll during the pass or the catch.
     if (band.chant && !p.snapped && (state === 5 || (!p.kickoff && [1, 2, 3, 19].includes(state)))) {
       p.snapped = true;
@@ -249,9 +261,10 @@
     }
     if (p.skip) return;
     if (state === 9 || state === 10 || state === 21) p.turnover = true;
+    if (state === 9 && !p.picked) { p.picked = p.done = true; return cue(s, 1 - p.side, 'turnover'); } // picked off: the song starts with the return
     if (![4, 7, 8, 11, 21].includes(state)) return;
     p.done = true;
-    if (p.turnover) return cue(s, 1 - p.side, 'turnover');
+    if (p.turnover) return cue(s, 1 - p.side, 'stop', 'turnover');
     const gain = state === 7 ? 0 : (Number(b.gmlxdead) - p.los) * p.dir / 20;
     const first = state !== 7 && gain >= p.need;
     if (state === 11 || gain < 0 || (!first && (p.down === 3 || p.down === 4)))
