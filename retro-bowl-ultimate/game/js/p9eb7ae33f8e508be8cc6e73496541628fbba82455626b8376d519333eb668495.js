@@ -304,7 +304,7 @@
   function toneKey(a){return faceName(a)+':'+a.face+':'+(a.hair||0);}
   function render(x,pose,canvas){
     if(!canvas?.isConnected)return;
-    var closeup=pose==='head';
+    var closeup=pose==='head'||pose==='hair',near=pose; // hair: zoomed out so wide styles fit
     if(closeup)pose=null;
     var s=copy(x),a=defaults(s,x.p),sp=sprite(pose||faceName(a));
     var entry=frame(sp,pose?sp?.TPEntryIndex?.length-1:a.face);
@@ -313,7 +313,7 @@
     if(!size.every(function(n){return n>0&&n<=128;}))return;
     var source=document.createElement('canvas');
     source.width=size[0];source.height=size[1];
-    var c=source.getContext('2d'),redraw=function(){render(x,closeup?'head':pose,canvas);};
+    var c=source.getContext('2d'),redraw=function(){render(x,closeup?near:pose,canvas);};
     if(!c)return;
     drawFrame(c,entry,redraw);
     if(!pose)strips(a,function(i,left,top,w,h){
@@ -394,7 +394,7 @@
     ctx.drawImage(source,Math.round((canvas.width-source.width)/2),pose?canvas.height-source.height:0);
   }
   function portrait(x,left,y,size,pose){
-    var id='career-portrait-'+(++serial),side=pose?20:32;
+    var id='career-portrait-'+(++serial),side=pose==='hair'?30:pose?20:32;
     root.requestAnimationFrame(function(){render(x,pose,document.getElementById(id));});
     return '<canvas id="'+id+'" width="'+side+'" height="'+side+'" style="pointer-events:none;image-rendering:pixelated;'+UI.at(left,y,size,size)+'"></canvas>';
   }
@@ -418,7 +418,7 @@
     // closing the menu or switching saves all discard it.
     var draft=entry.draft||(entry.draft={s:copy(x),tab:0});
     var a=defaults(draft.s,x.p),preview={...x,s:draft.s},pose,caption='PORTRAIT PREVIEW';
-    if(title==='APPEARANCE')pose='head';
+    if(title==='APPEARANCE')pose=draft.tab===1?'hair':'head';
     else if(title==='ACCESSORIES'&&draft.tab===2){
       pose='spr_player_edit_co';caption='CARD PREVIEW';
     }
@@ -480,7 +480,7 @@
       cuts.slice(at*14,at*14+14).forEach(function(cut,i){
         var l=10+66*(i%7),t=34+101*Math.floor(i/7),now=(a.cut||0)===cut;
         var s=copy({s:draft.s});s.journey.build.look.cut=cut;
-        out+=ui.box(l,t,64,98,now?'#514370':'#281e3c')+portrait({...x,s:s},l+2,t+2,60,'head')+
+        out+=ui.box(l,t,64,98,now?'#514370':'#281e3c')+portrait({...x,s:s},l+2,t+2,60,'hair')+
           H.button(named(cut),l+2,t+66,60,30,function(){a.cut=cut;draft.all=0;},now?'j-selected':'j-tab');
       });
       return {title:'HAIRSTYLES',extra:out,footer:H.button('<',166,237,40,29,function(){draft.all=(at+last)%(last+1)+1;},'j-tab')+
