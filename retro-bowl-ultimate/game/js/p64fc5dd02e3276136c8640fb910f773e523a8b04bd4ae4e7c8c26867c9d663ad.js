@@ -486,6 +486,7 @@
   function grade() {
     var h = hs(), m = C.master(), c = list(0x69)[0];
     if (!c || !c.gmlteam_roster) return;
+    root.RL27TwoWay?.finish(c);
     var side=Number(c.gmlhuman_team)===1?1:0;
     var qb = null, roster = c.gmlteam_roster[side];
     for (var i = 0; roster >= 0 && i < root.ds_list_size(roster); i++) {
@@ -496,6 +497,7 @@
     var us = Number(c.gmlteam_score[side]) || 0, them = Number(c.gmlteam_score[1-side]) || 0;
     var rules=root.RBC27CareerSenior;
     h.stats=Object.assign(rules.statLine(h.position||'QB',st),{us:us,them:them});
+    var also=c.rl27Two?.line;if(also)h.stats.two=also;
     h.stats.g=rules.performance(h.stats);
     h.grade=h.stats.g+(us>them?2:us===them?1:0);
     // The recruiting board owns gradual development; do not overwrite its

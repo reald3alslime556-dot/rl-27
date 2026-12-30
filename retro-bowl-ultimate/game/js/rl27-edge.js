@@ -30,9 +30,9 @@
   }
   function career(p) { var f = root.ds_map_find_value; return f(p, 'rb_career') != null || Number(f(p, 'rb_career_hs')) === 1 || Number(f(p, 'rb_career_practice')) === 1; }
   // My own edge rusher on the field, and where he stands: a step outside the tackle.
-  function mine(p) { try { var m = p && p.gmlpmap; return !!m && m !== -4 && career(m) && is(state()); } catch (_) { return false; } }
+  function mine(p) { try { var m = p && p.gmlpmap; return !!m && m !== -4 && career(m) && (is(state()) || !!(root.RL27TwoWay && root.RL27TwoWay.edge && root.RL27TwoWay.edge())); } catch (_) { return false; } }
   function wide(y, mid) { return mid + (y < mid ? -1 : 1) * Math.max(38, Math.abs(y - mid)); }
-  root.RL27Edge = {is: is, set: set, order: order, state: state, mine: mine, wide: wide, slot: function (list) { var s; try { return list.length < 4 || !list.some(career) || !(s = state()) || s.position !== 'DL' ? list : order(list, career, is(s)); } catch (_) { return list; } }};
+  root.RL27Edge = {is: is, set: set, order: order, state: state, mine: mine, wide: wide, slot: function (list) { var s; try { if (list.length > 3 && list.some(career) && root.RL27TwoWay && root.RL27TwoWay.edge && root.RL27TwoWay.edge()) return order(list, career, true); return list.length < 4 || !list.some(career) || !(s = state()) || s.position !== 'DL' ? list : order(list, career, is(s)); } catch (_) { return list; } }};
   root.RL27PosTag = function (x) { return x && is(x.s || x) ? 'EDGE' : x && x.pos || x && x.position || 'QB'; };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RL27Edge;
 })(typeof window !== 'undefined' ? window : globalThis);

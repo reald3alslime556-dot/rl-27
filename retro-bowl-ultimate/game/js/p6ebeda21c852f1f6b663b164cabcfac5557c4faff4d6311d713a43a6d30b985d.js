@@ -168,6 +168,7 @@
         else {q.week++;q.opponent=q.week<=18?(q.week*3+1)%32:-1;}
       }else if(!L().careerWeek(x.m,q.week,result))return H.toast('Check your contract and schedule');
       const y=H.context();
+      if(!result&&!x.preview&&q.club>=0&&q.opponent>=0&&q.player?.start)root.RL27TwoWay?.simmed(x.s);
       if(paid){
         x.s.money=(x.s.money||0)+paid;
         x.j.proEarnings=(x.j.proEarnings||0)+paid;
@@ -192,6 +193,7 @@
       const v=C.get(x.p,k);if(v!=null)fields[k]=v;
     }
     H.close();match=true;
+    const two=root.RL27TwoWay?.second(x.s);if(root.RL27TwoWay)root.RL27TwoWay.last=null;
     const done=(score,error,lines)=>{
       match=false;
       if(error||!score){H.home('pros');H.toast(error||'Fixture still available');return;}
@@ -199,7 +201,8 @@
       // RL 27: the final score, before next week's PLAY GAME is under his thumb.
       try{
         const S=root.RBC27CareerSenior,raw=lines?.get?.(q.player.id)||{},home=state.weeks[q.week-1]?.find(g=>g.home===q.club||g.away===q.club)?.home===q.club;
-        const line=S.lineText(S.statLine(x.pos,k=>raw[k.slice(5)]));
+        const own=S.statLine(x.pos,k=>raw[k.slice(5)]),also=two&&root.RL27TwoWay?.last;if(also?.line){own.two=also.line;const y=H.context();if(y?.s){root.RL27TwoWay.note(also.line,two,y.s);H.save();}}
+        const line=S.lineText(own);
         root.RL27Final?.show({us:q.club,them:q.opponent,score:home?[score[1],score[0]]:[score[0],score[1]],line,name:q.player.name,pos:q.player.pos});
       }catch(e){C.warn('final score',e);}
     };

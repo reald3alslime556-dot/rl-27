@@ -53,7 +53,13 @@
 
   // Single-player identity is keyed to the roster map, not the current
   // ball carrier or a formation slot. Never inspect career state online.
+  // RL 27: a two-way player (rl27-twoway.js) is whoever this snap needs.
   function position(){
+    var pos=mainPosition(),W=root.RL27TwoWay;
+    return pos&&W&&W.now(RBC27.controller(),pos)||pos;
+  }
+  function bothWays(c){return !!root.RL27TwoWay?.active(c);}
+  function mainPosition(){
     if(!careerMatch())return null;
     var session=practice();
     if(session)return session.position;
@@ -137,6 +143,7 @@
     return current;
   }
   function careerUnit(pos, c) {
+    if (bothWays(c)) return true;
     return isDefense(pos) ? Number(c.gmlpossession) !== Number(c.gmlhuman_team) :
       Number(c.gmlpossession) === Number(c.gmlhuman_team);
   }
@@ -235,6 +242,12 @@
         } finally { if (typeof restore === 'function') restore(); }
       };
     }
+    var two=c&&!session&&c.rl27Two;
+    if (two&&two.away&&!two.done&&pos&&Number(c.gmlkicking)===0&&Number(c.gmldown)>=1&&Number(c.gmldown)<=6&&(!r||r.plan.available)) {
+      // His second position: he takes one of that group's spots.
+      var back=taggedLineup(c,pos);
+      return function(){try{if(back)back();}finally{if(typeof restore==='function')restore();}};
+    }
     if (!r || !pos || !careerUnit(pos, c) || Number(c.gmlkicking) !== 0 ||
         Number(c.gmldown) < 1 || Number(c.gmldown) > 4) return restore;
     var playing = getsSnap(c, r), last = Number(c.gmlsnaps) || 0;
@@ -319,6 +332,7 @@
   RBC27.modifiers('gameplay.beforeSnap').add(OWNER,function(handled,ctx){
     if(handled||!careerMatch())return handled;
     var c=ctx.cont,session=practice();
+    if(!session&&Number(ctx.cont?.gmlkicking)===0){gameRotation(c);root.RL27TwoWay?.sync(c,mainPosition());}
     if(session)return practiceRep(c,ctx.other,session);
     // Native setup keeps spawning a live formation after it asks what
     // to do on fourth down. Resolve a kick/punt before it gets that far.
@@ -359,6 +373,7 @@
         !!(kicker && !getsSnap(cont,kicker));
     }
     var r = gameRotation(cont);
+    if (bothWays(cont) && Number(cont.gmlpossession)===Number(cont.gmlhuman_team) === !!isDefense(mainPosition())) return !!(r && !(r.plan.available && Number(C.get(r.player,'condition'))>0));
     return r ? !getsSnap(cont, r) : sim;
   });
   RBC27.modifiers('gameplay.simHandoff').add(OWNER,function(){
@@ -390,6 +405,7 @@
   });
   RBC27.modifiers('gameplay.phase').add(OWNER,function(enabled,ctx){
     var pos=position();if(!pos)return enabled;
+    if(bothWays(RBC27.controller())&&(ctx.key==='defense'||ctx.key==='offense'))return true;
     if(ctx.key==='defense')return !!isDefense(pos);
     if(ctx.key==='offense')return !isDefense(pos);
     if(ctx.key==='punt_return')return false;
@@ -777,5 +793,5 @@
       return result;
     };
   });
-  root.RBC27CareerMatchday = {owner: OWNER, careerMatch: careerMatch, position:position,mine:mine,receiverPreference:receiverPreference,statMap:statMap,playedSnaps:function(c){return rotations.get(c)?.snaps;},defenseSimmed: function () { return saved !== null && !isDefense(position()); }};
+  root.RBC27CareerMatchday = {owner: OWNER, careerMatch: careerMatch, position:position,mine:mine,receiverPreference:receiverPreference,statMap:statMap,playedSnaps:function(c){return rotations.get(c)?.snaps;},defenseSimmed: function () { return saved !== null && !isDefense(position()) && !bothWays(RBC27.controller()); }};
 })(typeof window !== 'undefined' ? window : globalThis);

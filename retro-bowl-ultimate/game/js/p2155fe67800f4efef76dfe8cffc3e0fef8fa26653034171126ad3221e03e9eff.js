@@ -247,6 +247,7 @@
         const score=[Number(c.gmlteam_score[0]),Number(c.gmlteam_score[1])];
         if(!score.every(n=>Number.isInteger(n)&&n>=0))throw Error('Invalid final score');
         run.periods=periods(c,score);
+        root.RL27TwoWay?.finish(c); // a two-way player goes back to his own position first
         run.lines=playerLines(c.gmlteam_roster);
         run.score=score;
       }catch(e){run.error=e.message;}

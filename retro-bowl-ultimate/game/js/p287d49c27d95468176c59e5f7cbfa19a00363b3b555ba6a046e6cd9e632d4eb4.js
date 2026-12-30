@@ -147,6 +147,7 @@
     return line;
   }
   function performance(line){
+    if(line.two){var W=typeof window!=='undefined'?window.RL27TwoWay:null,own=Object.assign({},line);delete own.two;return W?W.blend(performance(own),performance(line.two)):performance(own);}
     var p=position(line.position),v=function(k){return Math.max(0,num(line[k],0));};
     var grade;
     // Center a solid game near 9, no team-win bonus in individual ability.
@@ -211,6 +212,7 @@
   }
   function lineText(g){
     if(!g)return '';
+    if(g.two){var own=Object.assign({},g);delete own.two;var W=typeof window!=='undefined'?window.RL27TwoWay:null,also=W?W.text(lineText(g.two)):'';return lineText(own)+(also?', '+also:'');}
     var p=position(g.position);
     if(p==='QB')return (g.comp||0)+'/'+(g.att||0)+' '+(g.yds||0)+' YDS '+(g.td||0)+' TD'+(g.int?' '+g.int+' INT':'');
     if(p==='K')return (g.fg||0)+'/'+(g.fga||0)+' FG '+(g.xp||0)+'/'+(g.xpa||0)+' XP';
@@ -233,7 +235,8 @@
   // A simulated high school game around your season grade.
   function simGame(st, rnd) {
     if(st.position){
-      var line=simulateLine(st.position,st.ability,rnd);
+      var line=simulateLine(st.position,st.ability,rnd),W=typeof window!=='undefined'?window.RL27TwoWay:null,H=typeof window!=='undefined'&&window.global&&window.global.rbCareerHS;
+      if(W&&W.simmed&&H&&rnd===Math.random){var also=W.simmed(H);if(also){line.two=also;line.g=performance(line);}}
       var win=rnd()<clamp(.35+line.g*.035-num(st.foeGap,0),.12,.88); // foeGap: rl27-season.js
       var us=win?21+Math.floor(rnd()*28):7+Math.floor(rnd()*17);
       var them=win?Math.floor(rnd()*Math.max(7,us-3)):us+3+Math.floor(rnd()*17);

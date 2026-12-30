@@ -241,7 +241,7 @@
       H.button('LOCKER',14,199,129,28,go('equipment'),'j-tab');
     out+=ui.text('FIRST NAME',154,31,155,15,8,ui.muted)+ui.text('LAST NAME',315,31,155,15,8,ui.muted)+
       H.button(nameOf(x,'fname'),154,46,155,27,edit('fname'))+H.button(nameOf(x,'lname'),315,46,155,27,edit('lname'))+
-      H.button('POSITION   '+tag(x),154,77,155,27,editable(x)||x.pos==='DL'?go('positions'):null,'j-tab')+
+      H.button('POSITION   '+tag(x)+(root.RL27TwoWay?.second(x.s)?' + '+root.RL27TwoWay.second(x.s):''),154,77,155,27,go('positions'),'j-tab')+
       H.button(role(x.s)[0],315,77,155,27,go('archetypes'),'j-tab')+
       table(x,'number','NUMBER',154,108,b,1,0,99,'#'+b.number);
     if(creating)out+=table(x,'stars','RECRUIT RATING',315,108,x.s,1,1,5,(x.s.stars||3)+' STAR');
@@ -307,7 +307,8 @@
       }:null,pos===tag(x)?'j-selected':'j-tab')+ui.text(grade(trial)+' OVR',left,y+33,74,22,8,ui.muted,'center');
     });
     out+=ui.text(open?'Choose a position. DL plays tackle, EDGE plays end.':line?'Linemen can move inside (DL) or outside (EDGE) any time.':'Position locked after player creation.',10,209,460,22,8,ui.muted);
-    return {title:'POSITION',extra:out};
+    var two=root.RL27TwoWay?.second(x.s);
+    return {title:'POSITION',extra:out,footer:root.RL27TwoWay&&x.pos!=='K'?H.button('TWO-WAY: '+(two||'OFF'),270,236,200,29,go('twoWay'),two?'j-selected':'j-primary'):''};
   }
   H.page('positions',positionPicker);
   H.page('switch',positionPicker);

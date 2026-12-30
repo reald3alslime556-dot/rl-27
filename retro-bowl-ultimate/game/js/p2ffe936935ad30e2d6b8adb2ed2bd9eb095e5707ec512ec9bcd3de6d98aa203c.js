@@ -356,6 +356,7 @@
   function readLine(p,s,win){
     var S=root.RBC27CareerSenior;
     var line=S.statLine(s&&s.position||'QB',function(key){return C.get(p,key);});
+    var c=RBC27.controller(),also=c&&c.rl27Two?.line;if(also)line.two=also;
     line.rating=S.performance(line);line.win=!!win;line.rush=line.rushYds||0;
     return line;
   }
@@ -436,6 +437,8 @@
         // If the stats were cleared, don't fabricate another game line.
         var fields=Object.keys(line).filter(function(k){return !['rating','position','win','rush'].includes(k)&&!(root.RL27RushCore&&root.RL27RushCore.KEYS.includes(k));});
         if(!fields.some(function(k){return Number(line[k])!==0;}))line=null;
+        var also=line&&!line.two&&root.RL27TwoWay?.simmed(s);
+        if(also){line.two=also;line.rating=root.RBC27CareerSenior.performance(line);}
         try{
           var fix=root.gml_Script_s_get_human_fixture_by_week(m,m,Number(ctx.week));
           if(line&&C.exists(fix)){

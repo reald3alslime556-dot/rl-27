@@ -49,11 +49,12 @@
       toggle('CAM ZOOM','op_zoom',z),['DIRECTION','op_drivedir',['LEFT','BOTH','RIGHT'][dir+1],dir===1?-1:dir+1],
       ['REPLAYS','op_replays',['OFF','DYNAMIC','ALWAYS'][replay],(replay+1)%3],toggle('TOUCH STICK','touchStick'),
       toggle('WEATHER','weather'),toggle('LIGHTING','lighting'),
-      ['MENU COLORS','menus',H.ui.menus?.team()?'TEAM':'PURPLE',!H.ui.menus?.team()]
+      ['MENU COLORS','menus',H.ui.menus?.team()?'TEAM':'PURPLE',!H.ui.menus?.team()],
+      ...(root.RL27TwoWay&&x.pos!=='K'?[['TWO-WAY','twoWay',root.RL27TwoWay.second(x.s)||'OFF']]:[])
     ];
     rows.forEach(([label,key,value,next],i)=>{
       const l=10+i%2*233,y=101+26*Math.floor(i/2);
-      out+=t(label,l+5,y,112,24,8)+H.button(value,l+118,y,109,24,()=>write(key,next),'j-tab');
+      out+=t(label,l+5,y,112,24,8)+H.button(value,l+118,y,109,24,()=>key==='twoWay'?H.open(key):write(key,next),'j-tab');
     });
     const more=()=>{H.close();root.gml_Script_btn_click_Options(m,m);};
     return {title:'CAREER SETTINGS',extra:out,footer:!x.setup&&!demo?
