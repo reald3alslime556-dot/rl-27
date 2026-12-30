@@ -148,9 +148,9 @@
     out += war || B(163, 99, 309, 45) + T('LAST GAME', 171, 101, 200, 12, 7, gold);
     if (war) ; else if (d.news.length) d.news.slice(0, 2).forEach(function (n, i) { out += T(n[0], 171, 114 + i * 14, 292, 13, 8, n[1] > 0 ? green : n[1] < 0 ? red : '#fff'); });
     else out += T('Nobody has watched you yet.', 171, 116, 292, 13, 8, muted);
-    var n = unread(x), got = chosen ? K.joined(d, chosen.uid).length : 0;
+    var n = unread(x), got = chosen ? coming(h, st, d, chosen) : 0;
     [['RANKINGS', 'WHERE EVERYBODY STANDS', 'hsRanks', 0], ['COACH TEXTS', n ? n + ' WAITING ON YOU' : 'TALK TO SCHOOLS', 'hsMail', n], ['CAMPS', d.camps.left + ' LEFT', 'hsCamps', 0],
-      ['RECRUIT PLAYERS', chosen ? got + '/' + K.K.maxJoin + ' COMING WITH YOU' : 'COMMIT FIRST', 'hsPeers', 0]].forEach(function (b, i) {
+      ['RECRUIT PLAYERS', chosen ? got + ' COMING WITH YOU' : 'COMMIT FIRST', 'hsPeers', 0]].forEach(function (b, i) {
       var l = 163 + (i % 2) * 156, y = 148 + Math.floor(i / 2) * 42;
       out += H.button(ui.cell(T(b[0], 8, 4, 136, 16, 9, '#fff') + T(b[1], 8, 21, 136, 13, 7, b[3] ? '#fff' : muted) + (b[3] ? B(132, 5, 15, 12, '#e0485e') + T(b[3], 132, 5, 15, 12, 7, '#fff', 'center') : '')),
         l, y, 153, 39, nav(b[2]), b[3] ? 'rbc-ui-pick' : 'j-tab', true, {'aria-label': b[0]});
@@ -236,33 +236,35 @@
   });
 
   // ---- RECRUIT PLAYERS ----------------------------------------------------------------------------------------
-  function mineTo(d, r, chosen) { var q = d.peers[r.id]; return q && q.uid === chosen.uid; }
+  function mineTo(d, r, chosen) { return K.going(r, d, chosen.uid); }
+  function coming(h, st, d, chosen) { return ranks(h, st).rows.filter(function (r) { return r.id !== 'me' && K.going(r, d, chosen.uid); }).length; }
   page('hsPeers', 'RECRUIT PLAYERS', function (x, h, st, d) {
     var chosen = team(st), f = H.frame(), out = '';
-    if (!chosen) return {extra: B(8, 34, 464, 110) + T('BUILD YOUR CLASS', 20, 44, 440, 18, 10, gold) + ui.para('Commit to a school first. Then you can talk ranked players and your own teammates into coming with you. They will be on your college team.', 20, 70, 440, 4, 8), footer: hub()};
-    f.tab = f.tab || 'top';
+    if (!chosen) return {extra: B(8, 34, 464, 110) + T('BUILD YOUR CLASS', 20, 44, 440, 18, 10, gold) + ui.para('Commit to a school first. Then you can talk ranked players and your own teammates into coming with you. The real class of 2027 can be flipped too. They will be on your college team.', 20, 70, 440, 4, 8), footer: hub()};
+    var real = ensure(h, st).real === 2027; f.tab = f.tab || (real ? 'real' : 'top');
     var all = ranks(h, st).rows.filter(function (r) { return r.id !== 'me'; });
-    var sets = {top: all.filter(function (r) { return K.pledge(r, d, st.week) == null; }), near: all.filter(function (r) { return r.state === chosen.state && K.pledge(r, d, st.week) == null; }),
-      mate: all.filter(function (r) { return r.tag === 'mate'; }), mine: all.filter(function (r) { return d.peers[r.id]; }).sort(function (a, b) { return (mineTo(d, b, chosen) ? 1000 : 0) + d.peers[b.id].i - (mineTo(d, a, chosen) ? 1000 : 0) - d.peers[a.id].i; })};
-    [['TOP UNDECIDED', 'top'], ['NEAR CAMPUS', 'near'], ['TEAMMATES', 'mate'], ['MY LIST', 'mine']].forEach(function (t, i) {
-      out += H.button(t[0], 8 + i * 116, 33, 114, 22, function () { f.tab = t[1]; f.at = 0; H.refresh(); }, f.tab === t[1] ? 'j-selected' : 'j-tab');
+    var sets = {real: all.filter(function (r) { return r.p.real != null; }).sort(function (a, b) { return a.p.rank - b.p.rank; }), top: all.filter(function (r) { return K.pledge(r, d, st.week) == null; }), near: all.filter(function (r) { return r.state === chosen.state && K.pledge(r, d, st.week) == null; }),
+      mate: all.filter(function (r) { return r.tag === 'mate'; }), mine: all.filter(function (r) { return d.peers[r.id] || K.going(r, d, chosen.uid); }).sort(function (a, b) { return (mineTo(d, b, chosen) ? 1000 : 0) + (d.peers[b.id] ? d.peers[b.id].i : 0) - (mineTo(d, a, chosen) ? 1000 : 0) - (d.peers[a.id] ? d.peers[a.id].i : 0); })};
+    var tabs = (real ? [['CLASS OF 27', 'real'], ['UNDECIDED', 'top']] : [['TOP UNDECIDED', 'top']]).concat([['NEAR CAMPUS', 'near'], ['TEAMMATES', 'mate'], ['MY LIST', 'mine']]), tw = 464 / tabs.length;
+    tabs.forEach(function (t, i) {
+      out += H.button(t[0], 8 + i * tw, 33, tw - 2, 22, function () { f.tab = t[1]; f.at = 0; H.refresh(); }, f.tab === t[1] ? 'j-selected' : 'j-tab');
     });
     var list = sets[f.tab], per = 5, foot = pager(f, 'at', Math.max(1, Math.ceil(list.length / per)));
     if (!list.length) out += T(f.tab === 'mine' ? 'You have not talked to anybody yet.' : 'Nobody left here.', 20, 110, 440, 18, 8, muted, 'center');
     list.slice(f.at * per, f.at * per + per).forEach(function (r, i) {
-      var q = d.peers[r.id], y = 58 + i * 35, yes = mineTo(d, r, chosen), other = !yes && K.pledge(r, d, st.week) != null, level = q ? q.i : null;
+      var q = d.peers[r.id], y = 58 + i * 35, yes = mineTo(d, r, chosen), flip = !yes && K.flips(r, d, chosen.uid), other = !yes && !flip && K.pledge(r, d, st.week) != null, level = q ? q.i : null;
       out += H.button(ui.cell(B(0, 34, 464, 1, 'var(--j-rule,#796093)') + face(x, r, 4, 3, 28) + T('#' + r.nat + ' ' + r.name, 38, 3, 180, 14, 8, yes ? green : '#fff') + T(r.pos + '  ' + r.school + ', ' + r.state, 38, 18, 180, 12, 7, muted) +
         T('★★★★★'.slice(0, r.stars), 224, 3, 60, 28, 9, gold) + (yes ? ui.logo(chosen.uid, 296, 5, 23) + T('COMING WITH YOU', 324, 3, 116, 28, 8, green) :
           other ? ui.logo(K.pledge(r, d, st.week), 296, 5, 23) + T('PICKED ANOTHER SCHOOL', 324, 3, 116, 28, 7, muted) :
-            T(level == null ? 'NOT TALKED YET' : 'INTEREST ' + level, 296, 3, 130, 13, 7, level == null ? muted : '#fff') + (level == null ? '' : ui.bar(296, 19, 130, 5, level, 100, level >= K.K.joinAt ? green : gold))) + T('›', 442, 4, 14, 24, 11, gold, 'right')),
+            (flip && r.p.week <= st.week ? ui.logo(r.p.uid, 270, 5, 23) : '') + T(level == null ? (flip && r.p.week <= st.week ? 'FLIP HIM' : 'NOT TALKED YET') : 'INTEREST ' + level, 296, 3, 130, level == null && flip ? 28 : 13, 7, level == null ? flip ? gold : muted : '#fff') + (level == null ? '' : ui.bar(296, 19, 130, 5, level, 100, level >= K.K.joinAt ? green : gold))) + T('›', 442, 4, 14, 24, 11, gold, 'right')),
         8, y, 464, 35, other ? null : function () { open = r.id; asking = false; receipt = null; H.open('hsPeer'); }, 'j-quiet', true, {'aria-label': r.name});
     });
-    return {extra: out, footer: foot + T(K.joined(d, chosen.uid).length + '/' + K.K.maxJoin + ' IN', 284, 237, 78, 28, 8, green, 'center') + hub()};
+    return {extra: out, footer: foot + T(coming(h, st, d, chosen) + ' COMING', 284, 237, 78, 28, 8, green, 'center') + hub()};
   });
   page('hsPeer', 'RECRUIT PLAYERS', function (x, h, st, d) {
     var chosen = team(st), r = ranks(h, st).rows.filter(function (q) { return q.id === open; })[0], back = H.button('ALL PLAYERS', 284, 237, 78, 28, nav('hsPeers'), 'j-tab') + hub(), out = '';
     if (!chosen || !r) return {extra: '', footer: back};
-    var q = K.peer(d, r, chosen, st.week), yes = q.uid === chosen.uid, wants = K.ANGLES.filter(function (a) { return a.id === r.p.wants; })[0], ok = K.wanted(d, r, chosen), me = who(h, st);
+    var q = K.peer(d, r, chosen, st.week), yes = K.going(r, d, chosen.uid), wants = K.ANGLES.filter(function (a) { return a.id === r.p.wants; })[0], ok = K.wanted(d, r, chosen), me = who(h, st);
     out += B(8, 34, 140, 197) + face(x, r, 14, 40, 42) + T(r.pos, 62, 42, 80, 13, 8, gold) + T('★★★★★'.slice(0, r.stars), 62, 56, 80, 13, 9, gold) + T('#' + r.nat + ' NATION', 62, 71, 82, 12, 7) +
       T(r.school + ', ' + r.state, 14, 89, 130, 12, 7, muted) + T('INTEREST IN', 16, 108, 70, 12, 7, muted) + ui.logo(chosen.uid, 122, 103, 20) + ui.bar(16, 125, 126, 6, q.i, 100, q.i >= K.K.joinAt ? green : gold) + T(q.i + '/100', 16, 134, 126, 13, 8, '#fff', 'center') +
       T('CARES ABOUT', 16, 153, 126, 11, 7, muted) + T(q.i >= 40 || q.log.length > 3 ? wants.label : 'TALK TO FIND OUT', 16, 164, 126, 13, 8) +
@@ -375,8 +377,10 @@
     if (!d || !chosen || d.join) return;
     var rows = ranks(h, st).rows;
     K.decide(d, rows, chosen, true, rnd);
-    d.join = K.joined(d, chosen.uid).map(function (id) { var r = rows.filter(function (q) { return q.id === id; })[0]; return r && {name: r.name, pos: r.pos, stars: r.stars, school: r.school, nat: r.nat}; }).filter(Boolean);
+    if (d.real === 2027 && root.RL27Class27) d.class27 = K.send(rows, d, chosen.uid); // the real ones sign too
+    d.join = K.joined(d, chosen.uid).filter(function (id) { return !d.class27 || !rows.some(function (q) { return q.id === id && q.p && q.p.real != null; }); }).map(function (id) { var r = rows.filter(function (q) { return q.id === id; })[0]; return r && {name: r.name, pos: r.pos, stars: r.stars, school: r.school, nat: r.nat}; }).filter(Boolean);
     d.done = {nat: ranks(h, st).me.nat, stars: ranks(h, st).me.stars};
+    d.peers27 = {}; rows.forEach(function (r) { if (r.p && d.peers && d.peers[r.id] && d.peers[r.id].uid === chosen.uid) d.peers27[r.name] = 1; });
     d.mail = {}; d.peers = {}; // the college save does not need the texts
   }
   // They report with you: each takes the place of the weakest backup at his position.
@@ -404,17 +408,45 @@
     });
     return landed;
   }
+  // The real class of 2027 at your school: added to the roster, nobody loses his spot.
+  function signees(m, d) {
+    var landed = [], C27 = root.RL27Class27;
+    (d.class27 || []).filter(function (r) { return r.mine; }).forEach(function (r) {
+      if (root.ds_list_size(m.gmlroster) >= 40) return;
+      var row = C27.row(r), pos = row[4], native = {QB: 1, RB: 2, TE: 3, WR: 4}, like = null, i, p;
+      for (i = 0; i < root.ds_list_size(m.gmlroster); i++) { p = root.ds_list_find_value(m.gmlroster, i); if (C.exists(p) && String(C.get(p, 'rb_depth_pos') || '') === pos) { like = Number(C.get(p, 'position')); break; } }
+      if (!(like > 0)) like = native[pos]; if (!(like > 0)) return;
+      p = root.gml_Script_s_create_player(m, m, like, 18, 1, 8); if (!C.exists(p)) return;
+      C.set(p, 'fname', row[1]); C.set(p, 'lname', row[2]); C.set(p, 'position', like); C.set(p, 'rb_depth_pos', pos); C.set(p, 'age', 18); C.set(p, 'teamid', m.gmlmyteam_id); C.set(p, 'signed_year', m.gmlyear);
+      C.set(p, 'contract', C.knob('crEligibility')); C.set(p, 'condition', 100); C.set(p, 'attitude', 85); C.set(p, 'rc_cost', 0); C.set(p, 'rb_reserve', 0); C.set(p, 'rb_facescan_id', ''); C.set(p, 'rb_dynasty_id', 'class27-' + r.rank); C.set(p, 'rl27_class', 2027);
+      try { root.gml_Script_s_college_correct_new_player(m, m, p); } catch (_) {}
+      if (typeof root.rb_nil_set_recruit_ability === 'function') root.rb_nil_set_recruit_ability(p, r.stars);
+      ['skill', 'strength', 'speed', 'stamina'].forEach(function (k, n) { C.set(p, k, Number(row[5 + n])); C.set(p, 'max_' + k, Number(row[9 + n])); });
+      if (row[13] !== '') C.set(p, 'skin', Number(row[13]));
+      root.ds_list_add(m.gmlroster, p); landed.push({name: r.name, pos: r.pos, stars: r.stars, nat: r.nat, school: r.school, own: !(d.peers27 || {})[r.name]});
+    });
+    d.class27 = (d.class27 || []).filter(function (r) { return !r.mine; });
+    return landed;
+  }
+  // The rest report to their own schools, a few a second so the game never stops for it.
+  function away(m, d, s) {
+    var uid = d.class27[0].uid, mine = d.class27.filter(function (r) { return r.uid === uid; }), t = root.gml_Script_s_get_team_by_id && root.gml_Script_s_get_team_by_id(m, m, uid);
+    d.class27 = d.class27.filter(function (r) { return r.uid !== uid; });
+    if (C.exists(t) && root.rl27SignClass && uid !== Number(m.gmlmyteam_id)) root.rl27SignClass(m, t, num(m.gmlyear, 1), mine.map(function (r) { return root.RL27Class27.row(r, String(C.get(t, 'name') || '')); }));
+    if (!d.class27.length) { C.save(s, m); try { root.gml_Script_s_savegame(m, m); } catch (_) {} }
+  }
   function college() {
     var m = C.master();
     if (!m || root.global.rbCareerHS || !C.fullAllowed() || !C.playerSeason(m) || !C.exists(C.player(m))) return;
     var s = C.state(m), d = s && s.journey && s.journey.hs27;
+    if (d && d.join && d.arrived && d.class27 && d.class27.length) { away(m, d, s); return; }
     if (!d || !d.join || d.arrived || !(root.ds_list_size(m.gmlroster) > 20)) return;
     d.arrived = true;
-    var landed = arrive(m, d);
+    var landed = arrive(m, d).concat(signees(m, d));
     try { if (root.gml_Script_s_tag_backups_internal) root.gml_Script_s_tag_backups_internal(m, m, m.gmlroster); } catch (_) {}
     d.landed = landed;
     C.save(s, m);
-    landed.forEach(function (r) { try { root.RBC27CareerWeek.news(m, r.stars + '-star ' + r.pos + ' ' + r.name + ' (#' + r.nat + ' in the nation) is here because of you. "He told me to come. So I came."'); } catch (_) {} });
+    landed.forEach(function (r) { try { root.RBC27CareerWeek.news(m, r.stars + '-star ' + r.pos + ' ' + r.name + ' (#' + r.nat + ' in the nation) ' + (r.own ? 'is on campus. You are in the same class.' : 'is here because of you. "He told me to come. So I came."')); } catch (_) {} });
     try { root.gml_Script_s_savegame(m, m); } catch (_) {}
   }
   root.setInterval(function () {

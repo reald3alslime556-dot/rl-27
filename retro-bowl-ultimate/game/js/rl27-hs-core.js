@@ -18,7 +18,7 @@
  */
 (function (root) {
   'use strict';
-  var K = {size: 400, camps: 4, campCost: 3, textsPerWeek: 3, pitchCost: 1, hangCost: 2, joinAt: 75, maxJoin: 5, nilCap: 1, big: 13, good: 10.5};
+  var K = {size: 400, camps: 4, campCost: 3, textsPerWeek: 3, pitchCost: 1, hangCost: 2, joinAt: 75, maxJoin: 8, nilCap: 1, big: 13, good: 10.5};
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d; }
   function hash(s) { var n = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) n = Math.imul(n ^ s.charCodeAt(i), 16777619); n ^= n >>> 15; n = Math.imul(n, 2246822507); return (n ^ n >>> 13) >>> 0; }
@@ -75,6 +75,7 @@
     (info.real || []).forEach(function (r, i) {
       var p = list[i]; if (!p) return;
       p.name = r.name; p.pos = r.pos; p.state = r.state; p.school = r.school;
+      p.real = r.uid; p.rank = i + 1;
       if (info.schools.some(function (s) { return Number(s.uid) === r.uid; })) { p.uid = r.uid; p.week = 0; } // he has picked
     });
     // Your side: one real star, then a spread. Never your own position.
@@ -242,7 +243,7 @@
   // How he sees your school before you say a word.
   function start(row, school, seed) {
     var gap = row.stars - num(school.stars, 2.5);
-    return Math.round(clamp(46 - Math.max(0, gap) * 13 + (school.state && school.state === row.state ? 14 : 0) + (r01(row.id + school.uid + seed) - 0.5) * 16 + (row.tag === 'mate' ? 20 : 0), 5, 72));
+    return Math.round(clamp(46 - Math.max(0, gap) * 13 + (school.state && school.state === row.state ? 14 : 0) + (r01(row.id + school.uid + seed) - 0.5) * 16 + (row.tag === 'mate' ? 20 : 0) - (row.p && row.p.real != null && row.p.uid !== school.uid ? 8 : 0), 5, 72)); // he has to break his word to come
   }
   function peer(d, row, school, week, warm) {
     d.peers = d.peers || {};
@@ -294,6 +295,14 @@
     return yes;
   }
   function joined(d, uid) { return Object.keys(d.peers || {}).filter(function (id) { return d.peers[id].uid === uid; }); }
+  // A real recruit who has picked can still be talked into your school.
+  function flips(row, d, uid) { return !!(row.p && row.p.real != null) && !(d.peers && d.peers[row.id] && d.peers[row.id].uid != null) && row.p.uid !== uid; }
+  // Coming with you: you talked him into it, or he had already picked your school.
+  function going(row, d, uid) { var q = d.peers && d.peers[row.id]; return !!(q && q.uid === uid) || !!(row.p && row.p.real === uid && row.p.uid === uid && !(q && q.uid != null)); }
+  // Signing Day for the real class: where each one ends up. [{name, pos, rank, stars, uid, mine}]
+  function send(rows, d, uid) {
+    return rows.filter(function (r) { return r.p && r.p.real != null; }).map(function (r) { var mine = going(r, d, uid); return {name: r.name, pos: r.pos, rank: r.p.rank, stars: r.stars, nat: r.nat, school: r.school, uid: mine ? uid : r.p.uid, mine: mine}; });
+  }
   // You changed your mind: they were coming to play with you, not for that school.
   function moved(d) { Object.keys(d.peers || {}).forEach(function (id) { var q = d.peers[id]; q.uid = null; q.i = Math.round(q.i * 0.7); }); }
 
@@ -318,7 +327,7 @@
   function drills(pos) { return DRILLS[pos] || DRILLS.WR; }
 
   root.RL27HsCore = {K: K, hash: hash, base: base, board: board, rate: rate, starsOf: starsOf, pledge: pledge, scouts: scouts, impress: impress, raise: raise, MAIL: MAIL, title: title, thread: thread, say: say,
-    outreach: outreach, ASKS: ASKS, answer: answer, mateChance: mateChance, vouch: vouch, ANGLES: ANGLES, peer: peer, pitch: pitch, chat: chat, hang: hang, wanted: wanted, decide: decide, joined: joined, moved: moved,
+    outreach: outreach, ASKS: ASKS, answer: answer, mateChance: mateChance, vouch: vouch, ANGLES: ANGLES, peer: peer, pitch: pitch, chat: chat, hang: hang, wanted: wanted, decide: decide, joined: joined, flips: flips, going: going, send: send, moved: moved,
     drills: drills, LAP: LAP, marker: marker, drill: drill, camp: camp, campOpen: campOpen};
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RL27HsCore;
 })(typeof window !== 'undefined' ? window : globalThis);

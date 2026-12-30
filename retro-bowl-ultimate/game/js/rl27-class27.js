@@ -144,8 +144,14 @@
     });
     return roster;
   }
+  // The same men as college freshmen: good now, great later. Community roster order (skill, strength, speed, stamina, then ceilings).
+  function freshman(pos, rank) {
+    var b = bars([0, pos], rank).map(function (v, i) { return Math.max(3, v - (i === 2 ? 1 : 2)); });
+    return b.concat(b.map(function (v, i) { return Math.min(10, v + (rank <= 32 ? 3 : 2) - (i === 2 && v >= 8 ? 1 : 0)); }));
+  }
+  function row(r, team) { var n = r.name.split(' '), pos = r.pos === 'LB' ? 'OLB' : r.pos; return [team || '', n[0], n.slice(1).join(' '), '1', pos].concat(freshman(r.pos, r.rank).map(String), [SKIN[r.name] != null ? String(SKIN[r.name]) : '', String(r.uid)]); }
   function board() { return LIST.map(function (r) { return {name: r[0], pos: r[1], school: r[3], state: r[4], uid: r[5]}; }); }
-  var api = {LIST: LIST, school: school, put: put, start: start, board: board};
+  var api = {LIST: LIST, school: school, put: put, start: start, freshman: freshman, row: row, board: board};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.RL27Class27 = api;
 })(typeof window !== 'undefined' ? window : null);

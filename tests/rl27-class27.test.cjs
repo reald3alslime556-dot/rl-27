@@ -17,3 +17,11 @@ test('a top senior starts ahead of a made-up player', () => {
   const r = C.start([{pos: 'WR', stars: 5}, {pos: 'WR', stars: 3}, {pos: 'WR', stars: 4, rl27_class: 2027, rb_reserve: true}]);
   assert.equal(r[2].rb_reserve, false); assert.equal(r[1].rb_reserve, true); assert.ok(!r[0].rb_reserve);
 });
+test('recruits can be flipped, and Signing Day sends everybody to a school', () => {
+  const schools = [{uid: 38, name: 'Miami', stars: 5, state: 'FL'}, {uid: 65, name: 'Texas Tech', stars: 4, state: 'TX'}], info = {seed: 5, school: 'X', state: 'SC', pos: 'QB', rivals: [], schools, real: C.board()};
+  const rows = K.board(info, 0, {name: 'Me', pos: 'QB', score: 90}), who = n => rows.find(r => r.name === n), d = {seed: 5, peers: {}}, jb = who('Jalen Brewster'), dj = who('David Jacobs');
+  assert.ok(K.going(dj, d, 38)); assert.ok(!K.going(jb, d, 38)); assert.ok(K.flips(jb, d, 38));
+  d.peers[jb.id] = {i: 95, uid: 38, log: []}; assert.ok(K.going(jb, d, 38)); assert.ok(!K.flips(jb, d, 38));
+  const out = K.send(rows, d, 38); assert.equal(out.length, 100); assert.equal(out.find(r => r.name === 'Jalen Brewster').uid, 38); assert.ok(out.every(r => r.uid != null));
+  const row = C.row(out[0], 'Miami'); assert.equal(row.length, 15); for (let i = 5; i < 9; i++) assert.ok(+row[i] >= 1 && +row[i] <= +row[i + 4] && +row[i + 4] <= 10);
+});

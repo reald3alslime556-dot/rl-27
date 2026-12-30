@@ -712,6 +712,16 @@
         (grew[a.pos]?b.stars-a.stars:0)||at.get(a)-at.get(b);
     });
   }
+  // RL 27: the class of 2027 reports to an AI school, each man once.
+  root.rl27SignClass=function(master,team,year,rows){
+    var roster=root.rb_dynasty_from_team(team)||root.rb_dynasty_generate_roster(master,team,year);
+    if(!Array.isArray(roster))return 0;
+    var have=Object.create(null);roster.forEach(function(p){have[p.name]=1;});
+    var fresh=rows.filter(function(r){return !have[r[1]+' '+r[2]];}).slice(0,Math.max(0,CAP-roster.length));
+    if(!fresh.length)return 0;
+    root.rb_dynasty_save_roster(team,addExtras(team,year,roster,fresh,[0,0]),year);
+    return fresh.length;
+  };
   function openingRoster(master,team,year,useCommunity){
     if(master.rbHS && ds_map_exists(team,'rb_hs_source')){
       var school=root.RBC27HighSchoolDynastyData.openingRoster().map(function(spec){
