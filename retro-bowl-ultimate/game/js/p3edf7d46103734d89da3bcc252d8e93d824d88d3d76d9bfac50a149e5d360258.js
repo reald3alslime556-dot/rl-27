@@ -171,7 +171,9 @@
 
   // ---- Local finger (offline, or the online host's own carrier).
   var local = makeStick(), localKey = null, swallowUntil = 0;
+  var usedAt = 0; // last moment a finger could steer someone (rl27-joystick.js draws the stick)
   function readLocal(p) {
+    usedAt = Date.now();
     var key = carryKey(p);
     if (key !== localKey) { localKey = key; local.newCarry(); }
     var q = pointer(), t = now();
@@ -238,7 +240,8 @@
   }
   var receiverStick=makeStick(),receiverKey=null;
   function steerRoute(p,c,b){
-    if(!receiver(p,c)||!p.gmloffense||p.gmldead||Number(c.gmlstate)!==2||Number(c.gmlkicking)!==0||c.rbLivePunt||![2,3,5,9,13,19].includes(Number(b.gmlstate)))return false;
+    if(!receiver(p,c)||!p.gmloffense||p.gmldead||Number(c.gmlstate)!==2||Number(c.gmlkicking)!==0||c.rbLivePunt&&!(root.RBC27.on('runControls')&&b.gmlholder==p.id)||![2,3,5,9,13,19].includes(Number(b.gmlstate)))return false;
+    usedAt=Date.now();
     var key=carryKey(p);
     if(receiverKey!==key){receiverKey=key;receiverStick=makeStick();}
     var keys=keyHeading(),held=down();
@@ -340,7 +343,7 @@
   function remoteDive(holder) { remote.holder = holder; remote.dive = true; }
 
   root.RBC27OffenseTouch = {
-    on: enabled, stats: stats, guestPointer: guestPointer, remoteSteer: remoteSteer, remoteDive: remoteDive,
+    on: enabled, steering: function () { return Date.now() - usedAt < 150; }, radius: FLOAT_RADIUS, stats: stats, guestPointer: guestPointer, remoteSteer: remoteSteer, remoteDive: remoteDive,
     state: function () { return {heading: local.heading, pressed: !!local.press, remote: remote.heading}; }
   };
 })(typeof window !== 'undefined' ? window : null);
