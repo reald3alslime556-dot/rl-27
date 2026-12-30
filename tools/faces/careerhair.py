@@ -8,7 +8,7 @@ H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../retro-bowl-u
 C = 16; K = 11 / 14
 ty = lambda y: 1 + (y - 2) * 9 / 11 if y <= 13 else 10 + (y - 13) * 7 / 11
 sy = lambda v: 2 + (v - 1) * 11 / 9 if v <= 10 else 13 + (v - 10) * 11 / 7
-INN = {'R': [(0, 0), (4, 0), (5, 3), (6, 4), (7, 5), (40, 5)], 'P': [(0, 0), (3, 0), (4, 1), (5, 2), (7, 4), (9, 5), (40, 5)], 'E': [(0, 0), (4, 0), (5, 4), (6, 5), (9, 6), (10, 7), (13, 7), (14, 6), (40, 6)], 'L': [(0, 0), (5, 0), (6, 3), (8, 4), (10, 5), (40, 5)]}
+INN = {'R': [(0, 0), (5, 0), (6, 3), (7, 4), (8, 5), (40, 5)], 'P': [(0, 0), (4, 0), (5, 1), (6, 2), (8, 4), (9, 5), (40, 5)], 'E': [(0, 0), (5, 0), (6, 4), (7, 5), (9, 6), (10, 7), (13, 7), (14, 6), (40, 6)], 'L': [(0, 0), (5, 0), (6, 3), (8, 4), (10, 5), (40, 5)]}
 def rgb(h): return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
 def long(k, i):
     I = INN[k['inn']]; g = [['.'] * 32 for _ in range(36)]; style = k.get('style', 'loc'); ends = k.get('ends', (0, 2, 1, 3, 0, 2))
@@ -60,7 +60,7 @@ def short(o, last=13):
         if not 0 <= y < min(len(m), last): continue
         for x in range(5, 28):
             sx = 15.5 + (x - C) / K; a = m[y][int(sx + .5)] if 0 <= int(sx + .5) < 32 else '.'
-            g[v][x] = SH.get(a, '.' if a == '.' else 'o')
+            g[v][x] = 'd' if a in 'fg' and abs(x - C) < 5 and v < 7 else SH.get(a, '.' if a == '.' else 'o') # short on top is still hair; only his sides fade
     out = [r[:] for r in g] # a dark edge where hair meets the background, as on the other cuts
     for y in range(11):
         for x in range(5, 28):

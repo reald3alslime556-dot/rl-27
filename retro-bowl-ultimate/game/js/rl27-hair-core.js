@@ -354,7 +354,12 @@
     ['x', 'y', 'z'].forEach(function (k, i) { c[k] = !s.dye || !tip && sum(c.o.join()) > sum(s.dye[1].join()) ? c['#o+'.charAt(i)] : tip ? shades(tip === 'team' ? o.team || [200, 40, 40] : tip)['#o+'.charAt(i)] : s.dye[i]; });
     // His eyes stay clear whatever hangs over his forehead: some heads have them a row or two higher.
     var eyes = {}; for (y = 9; y < 14; y++) for (x = 12; x < 21; x++) { i = at(x, y); if (i && Math.min(i[0], i[1], i[2]) > 185) [-1, 0, 1].forEach(function (n) { if (x + n > 11 && x + n < 21) eyes[y * W + x + n] = at(x + n, y); }); }
-    s.rows.forEach(function (r, j) { for (var q = 0, l = 16 - (r.length - 1) / 2; q < r.length; q++) if (c[r[q]]) set(l + q, s.top + j, c[r[q]]); });
+    // Some heads have their eyes lower: the hairline comes down with them, by one row at most, so a low-set face has no tall forehead.
+    var art = {}, low = 14, hy; s.rows.forEach(function (r, j) { for (var q = 0, l = 16 - (r.length - 1) / 2; q < r.length; q++) if (c[r[q]]) art[(s.top + j) * W + l + q] = r[q]; });
+    Object.keys(eyes).forEach(function (k) { low = Math.min(low, Math.floor(k / W)); }); if (low === 14) low = 10;
+    for (hy = 8; hy > 0 && [14, 15, 16, 17, 18].filter(function (x) { return art[hy * W + x]; }).length < 3; hy--);
+    if (s.rows.length && hy < low - 5) for (y = Math.min(low - 3, hy + 3); y > hy; y--) for (x = 11; x < 22; x++) if (!art[y * W + x] && art[(y - 1) * W + x]) art[y * W + x] = art[(y - 1) * W + x];
+    Object.keys(art).forEach(function (k) { set(k % W, Math.floor(k / W), c[art[k]]); });
     function under(x, y) { var p = at(x, y); return s.dye && p && [c.x, c.y, c.z].some(function (q) { return q.join() === p.join(); }) ? c.x : c['#']; } // in shadow, dyed if the lock beside it is
     // Long hair is behind his neck too: no daylight between it and his jaw.
     if (s.back > 1) for (y = 9; y < Math.min(21, s.top + s.rows.length); y++) { for (x = 5; x < 16 && !at(x, y); x++); for (; x < 16; x++) if (!at(x, y)) set(x, y, under(x - 1, y)); for (x = 27; x > 16 && !at(x, y); x--); for (; x > 16; x--) if (!at(x, y)) set(x, y, under(x + 1, y)); }

@@ -153,3 +153,5 @@ import hand27p
 hand27p.apply(STARS)
 import hand27q
 hand27q.apply(STARS)
+import hand27r
+hand27r.apply(STARS)
