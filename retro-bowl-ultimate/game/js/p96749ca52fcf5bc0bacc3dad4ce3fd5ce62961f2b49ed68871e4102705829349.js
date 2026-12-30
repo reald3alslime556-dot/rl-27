@@ -507,8 +507,8 @@ root.rb_dynasty_ai_recruit_class=function(m){
     if(savedYear<year&&typeof root.rb_dynasty_advance_roster==="function")
       for(var season=savedYear+1;season<=year;season++)
         roster=root.rb_dynasty_advance_roster(m,t,season,roster);
-    roster=roster.slice(0,30);
-    var target=Math.min(30-roster.length,roll(4,8));
+    roster=roster.slice(0,40);
+    var target=Math.min(40-roster.length,roll(4,8));
     var available=hoursFor(m,t),f=factors(m,t);
     var quality=clamp(.65*f.prestige+.35*f.success,0,1);
     for(var j=0;j<target;j++){

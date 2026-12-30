@@ -14,7 +14,7 @@
   const slots = 'QB RB WR WR WR TE OL OL OL OL OL DL DL DL DL OLB OLB MLB DB DB S S K P'.split(' ');
   // Each club starts with a complete 24-position lineup. The six reserve
   // slots are shared by veterans and rookies; full teams can replace a reserve.
-  const rounds=7, rookieSalary=1, openingBudget=250, cap=300, limit=30;
+  const rounds=7, rookieSalary=1, openingBudget=250, cap=300, limit=40;
   // All 24 starters, including emergency replacements, are paid. There
   // are no invisible salaries. Six depth spots are optional. A full set
   // of veteran deals at 80 OVR costs about the entire Coach cap.
@@ -520,11 +520,11 @@
       const bars=cells.slice(5,13).map(Number),skin=Number(cells[13]),name=first+' '+last;
       check(cells.length===15&&cells.every(Boolean)&&ids.includes(id)&&!line.includes('"')&&
         Number.isInteger(+age)&&+age>=18&&[0,1,2].includes(skin)&&validBars(bars)&&
-        slots[teams[id].length]===pos&&!names.has(id+' '+name),'Invalid NFL player '+team+' '+name);
+        (teams[id].length<slots.length?slots[teams[id].length]===pos:teams[id].length<limit&&slots.includes(pos))&&!names.has(id+' '+name),'Invalid NFL player '+team+' '+name);
       names.add(id+' '+name);
       teams[id].push({name,last,pos,age:+age,skin,bars,ovr:overall(bars)});
     }
-    check(teams.every(r=>r.length===slots.length),'Incomplete NFL rosters');
+    check(teams.every(r=>r.length>=slots.length),'Incomplete NFL rosters');
     opening=teams;
   }
   // Only the two offline pro entry points request this file. A failed load

@@ -34,7 +34,7 @@
   'use strict';
   if (!root || !root.RBC27 || !root.RBC27Career || !root.RBC27CareerLife || !root.RBC27CareerWeek || root.RBC27CareerOffseason) return;
   var RBC27 = root.RBC27, C = root.RBC27Career, L = root.RBC27CareerLife, E = root.RBC27CareerEvents, W = root.RBC27CareerWeek;
-  var OWNER = 'career/career-offseason', ROOM_HOME = 14, ROSTER_CAP = 30;
+  var OWNER = 'career/career-offseason', ROOM_HOME = 14, ROSTER_CAP = 40;
   var chain = null, draftPending = null; // {steps: [fn], at}
 
   function teamStars(m, t) {

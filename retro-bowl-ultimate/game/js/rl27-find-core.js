@@ -5,7 +5,7 @@
  */
 (function (root) {
   'use strict';
-  var K = {deadline: 9, perSeason: 3, credits: 15, creditWorth: 3, cap: 30, margin: 1.1, starter: 1.2, need: 1.1, extra: 0.6, robbery: 1.9};
+  var K = {deadline: 9, perSeason: 3, credits: 15, creditWorth: 3, cap: 40, margin: 1.1, starter: 1.2, need: 1.1, extra: 0.6, robbery: 1.9};
   var SLOTS = {QB: 1, RB: 1, WR: 3, TE: 1, OL: 5, DL: 4, OLB: 2, MLB: 1, DB: 2, S: 2, K: 1, P: 1};
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }

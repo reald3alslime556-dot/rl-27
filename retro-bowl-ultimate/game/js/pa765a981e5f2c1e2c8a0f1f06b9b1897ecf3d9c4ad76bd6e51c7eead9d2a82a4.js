@@ -92,7 +92,7 @@
     bankWeeks: 1,        // unspent weekly hours you can carry
     boardMax: 25,
     autoEffort: .85,     // auto recruiting spends this share of your hours (a bit below a CPU school)
-    cap: 30              // total college roster, including reserves
+    cap: 40              // total college roster, including reserves
   };
   // The recruiting race (recruit-bridge.js recruitingRace): what changes
   // when effort decides the race instead of a capped meter.

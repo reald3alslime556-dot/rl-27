@@ -13,7 +13,7 @@
   'use strict';
   if (!root || root.__rbc27RosterOverhaul) return;
   root.__rbc27RosterOverhaul = true;
-  var ACTIVE = 24, CAP = 30, CLASS_MAX = 8;
+  var ACTIVE = 24, CAP = 40, CLASS_MAX = 8;
   var FIRST_AGE=18, GRAD_AGE=22, PRO_ENTRY_MULTIPLIER=.35;
   function coachStatus(master, player) {
     return master && master.gmlco_mode && player && ds_exists(player,1) && root.RBC27 &&
@@ -529,11 +529,11 @@
       var uid=communityNumber(row[14],32,99999);
       if(uid===null)throw Error('Invalid community team UID');
       var list=map[uid]||(map[uid]=[]);
-      if(list.length>=ACTIVE)throw Error('Too many slots for '+uid);
+      if(list.length>=CAP)throw Error('Too many slots for '+uid); // the first 24 are the lineup, the rest are extra players (rated and with a position)
       list.push(row);
     });
     Object.keys(map).forEach(function(uid){
-      if(map[uid].length!==ACTIVE)throw Error('Incomplete slot skeleton for '+uid);
+      if(map[uid].length<ACTIVE)throw Error('Incomplete slot skeleton for '+uid);
     });
     communityTeams=map;exhibitionRosterCache.clear();exhibitionRevision++;return Object.keys(map).length;
   }
@@ -672,6 +672,40 @@
     p.nil=0;
     return p;
   }
+  // RL 27: players after the 24 lineup rows. They keep their own ratings; the
+  // best 24 dress, in lineup order, and everybody else is a reserve.
+  // moved: how far the lineup's bars moved to reach the school's real rating,
+  // [offense, defense]. Extra players move with their teammates.
+  function unitPoints(roster){
+    return [[0,11],[11,22]].map(function(u){
+      return roster.slice(u[0],u[1]).reduce(function(a,p){return a+Number(p.rbSpeed)+Number(p.rbStrength)+Number(p.rbSkill)+Number(p.rbStamina);},0)/11;
+    });
+  }
+  function addExtras(team,year,roster,rows,moved){
+    var grew=Object.create(null);
+    rows.forEach(function(row){
+      if(baseSlots.indexOf(row[4])<0||!row[1]||!row[2])return;
+      var p=rb_dynasty_make_player(team,row[4],3,0,year);
+      applyCommunityPlayer(p,row);
+      var i=baseSlots.indexOf(p.pos);
+      if(i<22&&moved[i<11?0:1]){
+        var top=['rbMaxSpeed','rbMaxStrength','rbMaxSkill','rbMaxStamina'].map(function(k){return [k,Number(p[k])||0];});
+        shiftBars(p,moved[i<11?0:1]);
+        top.forEach(function(q){p[q[0]]=Math.max(Number(p[q[0]])||0,q[1]);}); // his ceiling is his own
+      }
+      p.stars=starsFromSkills(p);p.potential=potentialFromSkills(p)||p.stars;p.rb_talent_tier=p.stars;
+      p.nil=rb_nil_market_value_for_player(p);
+      rb_dynasty_seed_past(p,year);
+      roster.push(p);grew[p.pos]=1;
+    });
+    reserveDepth(roster);
+    var at=new Map();roster.forEach(function(p,i){at.set(p,i);});
+    return roster.sort(function(a,b){
+      return Number(!!a.rb_reserve)-Number(!!b.rb_reserve)||
+        baseSlots.indexOf(a.pos)-baseSlots.indexOf(b.pos)||
+        (grew[a.pos]?b.stars-a.stars:0)||at.get(a)-at.get(b);
+    });
+  }
   function openingRoster(master,team,year,useCommunity){
     if(master.rbHS && ds_map_exists(team,'rb_hs_source')){
       return reserveDepth(root.RBC27HighSchoolDynastyData.openingRoster().map(function(spec){
@@ -689,9 +723,11 @@
       rb_dynasty_seed_past(p,year);
       roster.push(p);
     }
+    var extras=rows?rows.slice(ACTIVE):[],before=extras.length&&unitPoints(roster);
     if(info.real)calibrateReal(info.real,roster);
     else if(rows)calibrateOpening(info,roster);
     scaleOpeningTeam(team,roster);
+    if(extras.length)roster=addExtras(team,year,roster,extras,unitPoints(roster).map(function(v,i){return Math.round(v-before[i]);}));
     roster.forEach(function(p){delete p.rbAuthoredBars;}); // not saved
     return roster;
   }
@@ -795,7 +831,7 @@
     if(!hs)communityRowsFor(team);
     var cache=hs?highSchoolRosterCache:exhibitionRosterCache;
     if(!cache.has(uid)){
-      var players=hs?highSchoolOpeningRoster(team,1):openingRoster(master,team,1,true);
+      var players=hs?highSchoolOpeningRoster(team,1):openingRoster(master,team,1,true).filter(function(p){return !p.rb_reserve;});
       cache.set(uid,{players:players,
         offense:rb_dynasty_strength(players,'offense'),
         defense:rb_dynasty_strength(players,'defense')});
@@ -2116,9 +2152,9 @@
     master.rbRosterLeagueExpandedUid=uid;
     return list;
   };
-  // Three ten-card pages support 30-person rosters, both league and user.
+  // Four ten-card pages support 40-person rosters, both league and user.
   // Tag opponent league maps on the first render, not only while expanding
-  // pages 21-30. The native room builds its first ten cards immediately.
+  // the later pages. The native room builds its first ten cards immediately.
   function hideOpponentLeagueCosts(master,inst){
     if(!master||!master.gmlco_mode||!inst||!inst.rbLeagueView||
        Number(global.rbLeagueViewedTeam)===Number(master.gmlmyteam_id))
@@ -2267,7 +2303,7 @@
       hideOpponentLeagueCosts(master,inst);
       var page=inst.rbLeagueView?master.rbNativeLeaguePage:master.rbRosterPage;
       if(Number(page)>=3){
-        inst.rbRosterPage=3;
+        inst.rbRosterPage=Number(page);
         rb_dynasty_render_roster_page(inst,other);
       }
       if(inst.rbLeagueView){
@@ -2907,5 +2943,5 @@
       rosterObject.DrawGUI=root.gml_Object_obj_roster_Draw_64;
     }
   }
-  console.info('[RBC27 roster] 24 active / 30 total, 8 NIL recruits, OLB MLB DB S K P');
+  console.info('[RBC27 roster] 24 active / 40 total, 8 NIL recruits, OLB MLB DB S K P');
 })(typeof window!=='undefined'?window:null);
