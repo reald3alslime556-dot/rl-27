@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   var R = root.RBC27, K = root.RL27DuelCore, N = root.RL27Net, O = root.RL27OneOne, L = root.RL27OT7, S = root.RL27Stage, C = root.RBC27Career, U = root.RBC27UI, D = root.RBDefense, doc = root.document; if (!R || !K || !N || !O || !L || !S || !C || !U || !D || root.RL27Duel) return;
-  var V = 2, num = S.num, d = null, api = root.RL27Duel = {open: open, get duel() { return d; }, get room() { return st; }}, STEP = 1000 / 60, touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
+  var V = 3, num = S.num, d = null, api = root.RL27Duel = {open: open, get duel() { return d; }, get room() { return st; }}, STEP = 1000 / 60, touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   function up(s) { return String(s || '').toUpperCase(); }
   function mates(a, b) { return a.replace('#', '').toUpperCase() === b.replace('#', '').toUpperCase(); }
@@ -169,10 +169,10 @@
   function shut() { if (page) { page.style.display = 'none'; page.innerHTML = ''; } }
   function out() { N.close(); var x = st && st.x; st = null; shut(); O.after(x, true); }
   var wire = {room: function (c) { if (st) { st.code = c; st.step = 'room'; paint(); } }, join: function () { if (!st) return; if (st.host) { st.near = true; N.send({k: 'hello', v: V, role: st.role, me: sent(st.me)}); } else { st.step = 'hello'; } paint(); }, data: data, left: left, fail: function (t) { if (!st) return; if (d) return stop('left'); st.step = 'home'; st.note = t; paint(); }};
-  function sent(p) { return {n: p.n, ovr: p.ovr, skin: p.skin, color: p.color, team: p.team}; }
+  function sent(p) { return {n: p.n, ovr: p.ovr, skin: p.skin, color: p.color, team: p.team, fx: p.fx, fy: p.fy, look: p.look}; }
   function pick() { // your career player, or any star receiver or corner
     var go = function (p) { st.me = Object.assign({}, p, K.person(p) || {n: 'Player One', ovr: 80, skin: 1, color: '#1F4FA0', team: ''}); if (st.host) { st.step = 'opening'; paint(); N.host(wire); } else { st.step = 'ready'; paint(); N.send({k: 'me', v: V, me: sent(st.me)}); } };
-    if (st.x) return go(O.career(st.x)); shut(); O.pick({side: st.role === 'wr' ? 'WR' : 'DB', lock: !st.host, title: st.host ? 'PICK YOUR MAN' : 'PICK YOUR ' + (st.role === 'wr' ? 'RECEIVER' : 'CORNER'), back: function () { N.close(); st.step = 'home'; paint(); }, done: function (p, side) { if (st.host) st.role = side === 'WR' ? 'wr' : 'db'; go(p); }});
+    if (st.x) { O.remember(st.x); var his = O.career(st.x, st.role === 'wr' ? 'WR' : 'DB'), card = O.mine().filter(function (q) { return q.n === his.n; })[0]; return go(Object.assign({}, card || {}, his)); } shut(); O.pick({side: st.role === 'wr' ? 'WR' : 'DB', lock: !st.host, title: st.host ? 'PICK YOUR MAN' : 'PICK YOUR ' + (st.role === 'wr' ? 'RECEIVER' : 'CORNER'), back: function () { N.close(); st.step = 'home'; paint(); }, done: function (p, side) { if (st.host) st.role = side === 'WR' ? 'wr' : 'db'; go(p); }});
   }
   function make() { st.host = true; st.note = ''; if (st.x && !st.sided) { st.step = 'side'; return paint(); } pick(); }
   function join() { var i = page.querySelector('input'), c = K.clean(i ? i.value : st.typed); st.typed = i ? i.value : c; if (!c) { st.note = 'A CODE IS FIVE LETTERS AND NUMBERS'; return paint(); } st.host = false; st.note = ''; st.step = 'joining'; paint(); N.join(c, wire); }

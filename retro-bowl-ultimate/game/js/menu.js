@@ -3,17 +3,15 @@
   const UI = window.RBC27UI;
   /* name, game button, caption, full layout [x, y, w, h] */
   const rows = [
-    ["CONTINUE", "#rbh-backups", "YOUR SAVES", [186, 131, 90, 34]],
+    ["CONTINUE", "#rbh-backups", "YOUR SAVES", [186, 131, 90, 54]],
     ["COACH MODE", "#rbh-play-dynasty", "HIGH SCHOOL, COLLEGE OR NFL", [330, 20, 138, 104]],
     ["MY CAREER", "#rbh-play-career", "HIGH SCHOOL TO THE PROS", [186, 20, 138, 104]],
-    ["EXHIBITION", "#rbh-play-exhibition", "ANY TWO TEAMS", [282, 131, 90, 34]],
-    ["HOW TO PLAY", '#rbh-howto', "", [186, 210, 90, 28]],
-    ["SETTINGS", '[data-act="options"]', "", [282, 210, 90, 28]],
-    ["CREDITS", "#rbh-credits-tile", "", [378, 210, 90, 28]],
-    ["OT7", "#rbh-play-ot7", "7 ON 7", [378, 131, 90, 34]],
-    ["1-ON-1", () => window.RL27OneOne?.open(), "CPU OR ONLINE", [186, 170, 90, 34]],
-    ["LEGENDS", () => window.RL27Specials?.open("legends"), "THE GREATS", [282, 170, 90, 34]],
-    ["MASCOTS", () => window.RL27Specials?.open("mascots"), "BIG HEADS", [378, 170, 90, 34]]
+    ["EXHIBITION", "#rbh-play-exhibition", "ANY TWO TEAMS", [282, 131, 90, 54]],
+    ["HOW TO PLAY", '#rbh-howto', "", [186, 193, 90, 30]],
+    ["SETTINGS", '[data-act="options"]', "", [282, 193, 90, 30]],
+    ["CREDITS", "#rbh-credits-tile", "", [378, 193, 90, 30]],
+    /* everything else lives on its own page: rl27-modes.js */
+    ["GAME MODES", () => window.RL27Modes?.open(), "OT7, 1-ON-1 AND MORE", [378, 131, 90, 54]]
   ];
   const place = (box) => UI.at(box[0], box[1], box[2], box[3]);
   function mount() {
@@ -27,7 +25,7 @@
       '<img id="rbm-logo" src="icons/menu-logo.png" alt="" style="' + UI.at(30, 104, 124, 124) + '">' +
       '<p class="rbm-note" style="' + UI.at(0, 249, 480) + '">BUILT ON RETRO BOWL ULTIMATE BY JAXSON BUNCH / ORIGINAL MOD BY TFM</p>' +
       rows.map(([name, , caption, box], i) => UI.button("<b>" + name + "</b>" + (caption ? "<small>" + caption + "</small>" : ""),
-        { cls: box[3] > 60 ? "rbm-big" : box[3] < 32 ? "rbm-small" : "", attrs: { "data-row": String(i), style: place(box) + ";--i:" + i } })).join("");
+        { cls: box[3] > 80 ? "rbm-big" : box[3] < 32 ? "rbm-small" : "", attrs: { "data-row": String(i), style: place(box) + ";--i:" + i } })).join("");
     home.querySelector(".rbc-ui-stage").appendChild(menu);
     if (window.RL27Title) window.RL27Title.mount(home);
     menu.addEventListener("click", (e) => {
@@ -38,7 +36,7 @@
     });
     /* These need the engine. The game's own buttons stay disabled until it is up
        and would swallow the click, so remember it and run it when ready. */
-    const needsEngine = [0, 1, 2, 3, 5, 7, 8, 9, 10];
+    const needsEngine = [0, 1, 2, 3, 5, 7];
     const ready = () => !!window.RBC27Home?.state?.ready;
     let waiting = null;
     function press(row) {
@@ -122,7 +120,9 @@
         btns[0].style.display = saved ? "" : "none";
         /* Exhibition takes the room while there is nothing to continue */
         btns[3].style.left = UI.gp(saved ? 282 : 186);
-        btns[3].style.width = UI.gp(saved ? 90 : 186);
+        btns[3].style.width = UI.gp(saved ? 90 : 138);
+        btns[7].style.left = UI.gp(saved ? 378 : 330);
+        btns[7].style.width = UI.gp(saved ? 90 : 138);
       }
       setTimeout(sync, waiting === null ? 500 : 100);
     })();

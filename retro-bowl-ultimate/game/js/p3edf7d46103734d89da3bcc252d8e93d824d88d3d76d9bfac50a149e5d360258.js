@@ -50,7 +50,7 @@
  *  - IJKL: hold to point the carrier that way (two keys = diagonal), on any
  *    carry including returns. Let go and the native auto-run takes over
  *    again. Works without the DRAG TO RUN setting and alongside the native
- *    arrows/WASD (juke, dive, stutter; punt.js steers punt returns with
+ *    arrows/WASD (RL 27: those steer him now too, and a quick double tap is the juke, dive or stutter; punt.js steers punt returns with
  *    them). J also jumps on defense (defense-touch.js). On offense the
  *    same keys can start and steer a player-controlled route.
  */
@@ -211,9 +211,14 @@
         var r = remoteFor(p);
         if (r && r.dive) { r.dive = false; stats.remoteDives++; try { root.gml_Script_s_do_dive(p, p); } catch (_) {} }
       }
-      return native.apply(this, arguments);
+      if (who !== 'local') return native.apply(this, arguments);
+      // RL 27: holding a key runs that way, so a juke or a dive is a quick double tap.
+      var real = root.keyboard_check_pressed; root.keyboard_check_pressed = function (k) { return MOVE[k] ? twice(k, real) : real(k); };
+      try { return native.apply(this, arguments); } finally { root.keyboard_check_pressed = real; }
     };
   });
+  var MOVE = {37: 1, 38: 1, 39: 1, 40: 1, 65: 1, 68: 1, 83: 1, 87: 1}, lastDown = {};
+  function twice(k, real) { if (!root.RBC27.on('runControls')) return real(k); if (!real(k)) return false; var t = Date.now(), ok = t - (lastDown[k] || 0) < 300; lastDown[k] = ok ? 0 : t; return ok; }
 
   // After the native destination (straight downfield on touch), point him
   // where you steered.
@@ -271,6 +276,8 @@
       if (check(KEY.L)) dx++;
       if (check(KEY.I)) dy--;
       if (check(KEY.K)) dy++;
+      // RL 27: the arrows and WASD run him too. Not for the snap: that stays a tap or the space bar.
+      if (!pressed) { if (check(37) || check(65)) dx--; if (check(39) || check(68)) dx++; if (check(38) || check(87)) dy--; if (check(40) || check(83)) dy++; dx = Math.sign(dx); dy = Math.sign(dy); }
     } catch (_) { return null; }
     if (!dx && !dy) return null;
     if (!pressed) stats.keySteers++;

@@ -96,9 +96,13 @@
   function code(bytes) { return Array.prototype.map.call(bytes, function (b) { return CODE.charAt(b % CODE.length); }).join(''); }
   function clean(s) { s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length === 5 && s.split('').every(function (c) { return CODE.indexOf(c) >= 0; }) ? s : ''; }
   // The other player's man, as sent. Only a name, a few numbers and a color ever get through.
+  // How he looks (hair and so on): short words, numbers and colors, nothing else gets through.
+  function look(v, deep) {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || deep > 1) return null; var o = {}; Object.keys(v).slice(0, 24).forEach(function (k) { if (!/^[A-Za-z0-9_]{1,16}$/.test(k) || k === '__proto__' || k === 'constructor' || k === 'prototype') return; var q = v[k]; if (typeof q === 'number' && Number.isFinite(q)) o[k] = clamp(q, -999, 999); else if (typeof q === 'boolean') o[k] = q; else if (typeof q === 'string' && /^[A-Za-z0-9 #_-]{0,24}$/.test(q)) o[k] = q; else if (Array.isArray(q) && q.length < 9 && q.every(function (n) { return typeof n === 'number' && Number.isFinite(n); })) o[k] = q.map(function (n) { return clamp(n, -999, 999); }); else if (q && typeof q === 'object') { q = look(q, (deep || 0) + 1); if (q) o[k] = q; } }); return Object.keys(o).length ? o : null;
+  }
   function person(p) {
     if (!p || typeof p !== 'object') return null; var n = String(p.n || '').replace(/[^A-Za-z0-9 .'\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); if (!n) return null;
-    var i = function (v, a, b) { v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : a; }, c = String(p.color || '').replace('#', ''); return {n: n, ovr: i(p.ovr, 50, 99), skin: i(p.skin, 0, 2), color: /^[0-9a-fA-F]{6}$/.test(c) ? '#' + c.toUpperCase() : '#1F4FA0', team: String(p.team || '').replace(/[^A-Za-z0-9 .&'\-]/g, '').slice(0, 20)};
+    var i = function (v, a, b) { v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : a; }, c = String(p.color || '').replace('#', ''); return {n: n, ovr: i(p.ovr, 50, 99), skin: i(p.skin, 0, 2), color: /^[0-9a-fA-F]{6}$/.test(c) ? '#' + c.toUpperCase() : '#1F4FA0', team: String(p.team || '').replace(/[^A-Za-z0-9 .&'\-]/g, '').slice(0, 20), fx: p.fx == null ? null : i(p.fx, 0, 40), fy: p.fx == null ? null : i(p.fy, 0, 40), look: look(p.look)};
   }
   var api = {LOCK: LOCK, REPS: REPS, NEED: NEED, TUNE: T, create: create, step: step, ball: ball, pack: pack, unpack: unpack, input: input, ahead: ahead, code: code, clean: clean, person: person, deep: deep, timing: timing};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RL27DuelCore = api;
