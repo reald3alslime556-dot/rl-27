@@ -15,3 +15,12 @@ test('buttons stay under the field, and only climb over a scoreboard that is in 
   assert.equal(C.lift(844, 200, 8, [600, 45], 5), 5);
   assert.equal(C.lift(844, 200, 8, [750, 45], 5), 50);
 });
+
+test('your own move is worth building but never unbeatable', () => {
+  const all = []; for (const a of K.STEP) for (const b of K.STEP) for (const c of K.STEP) all.push(K.mine({n: 'X', steps: [a, b, c]}));
+  assert.equal(all.length, 729); for (const m of all) { for (const k of ['press', 'even', 'off']) assert.ok(m.win[k] >= 0.12 && m.win[k] <= 0.74); assert.ok(m.time <= 40); assert.ok(Math.min(m.win.press, m.win.even, m.win.off) <= 0.56, 'something always beats it'); }
+  assert.ok(K.mine({steps: ['jab', 'jab', 'jab']}).win.press < K.mine({steps: ['jab', 'swim', 'rip']}).win.press - 0.2);
+  assert.equal(K.mine({n: 'X', steps: ['jab', 'swim']}), null); assert.equal(K.mine(null), null); assert.equal(K.title('  the <b>Shake</b> & bake 2000!! '), 'THE BSHAKEB BA');
+  assert.ok(K.chance('sig', {look: 'press', move: K.mine({steps: ['jab', 'swim', 'rip']})}) > K.chance('speed', {look: 'press'}));
+  assert.deepEqual(K.add(K.blank(), {rel: {sig: [2, 1]}, g: {}, bit: 0}).rel.sig, [2, 1]);
+});

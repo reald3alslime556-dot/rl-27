@@ -21,7 +21,7 @@
   var R = root.RBC27, K = root.RL27MovesCore, D = root.RBDefense, DC = root.RBC27DefenseControls, X = root.RL27XFactor, F = root.RL27Celebrations, doc = root.document, ID = 'rl27Moves';
   if (!R || !K || !D || !DC || !DC.lib || !root.JSON_game || root.RL27Moves) return;
   R.feature({id: ID, area: 'gameplay', name: 'RL 27 trench moves and strips', default: true, online: 'off'});
-  var lib = DC.lib, rnd = Math.random, api = root.RL27Moves = {enabled: true, log: [], can: can, go: go, pose: function (p, k) { pose(p, k); }};
+  var lib = DC.lib, rnd = Math.random, api = root.RL27Moves = {enabled: true, log: [], can: can, go: go, pose: function (p, k) { pose(p, k); }, sheet: function (k) { return POSES[k] && F && F.strip ? {img: F.strip(POSES[k]), frames: POSES[k].frames, ms: POSES[k].ms} : null; }};
   function num(v) { v = Number(v); return Number.isFinite(v) ? v : 0; }
   function live() { return api.enabled && R.on(ID) && !R.online(); }
   function now() { return root.performance.now(); }
@@ -128,6 +128,12 @@
     bull: {ms: 820, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 8); return fig({h: [4, -12.6], s: [3, -10.2], p: [0, -6.6], a: [6, -10.4, 10, -10.8], ab: [6, -9.4, 10, -9.6], l: [-1 + k * 2, -4, -3 + k * 3, -1 - Math.max(0, -k)], lb: [-1 - k * 2, -4, -3 - k * 3, -1 - Math.max(0, k)]}); }},
     back: {ms: 820, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 8); return fig({h: [-2.4, -13.4], s: [-1.6, -10.8], p: [0, -7], a: [2, -10, 5, -11 + k], ab: [2, -9, 5, -8.6 - k], l: [-2 + k, -4, -4 + k * 2, -1], lb: [2 - k, -4, 4 - k * 2, -1]}); }},
     stiff: {ms: 430, frames: 7, pose: function (t) { var k = hump(t); return fig({h: [1, -14], s: [1, -11], ab: [mix(4, 7, k), -11, mix(5, 12, k), mix(-9, -11.5, k)], a: [-2, -9, 0, -7], l: [mix(-3, 2, t), -4, mix(-4, 4, t), -1], lb: [mix(3, -1, t), -4, mix(4, -3, t), -1]}); }},
+    jab: {ms: 260, frames: 7, pose: function (t) { var k = hump(t); return fig({h: [mix(1, 4, k), mix(-14, -12.6, k)], s: [mix(0, 2.6, k), mix(-11, -10, k)], p: [k, mix(-7, -6, k)], ab: [5, -9, mix(4, 8, k), -8], a: [-3, -9, mix(-3, -6, k), -7], lb: [mix(2, 6, k), -4, mix(3, 9, k), -1], l: [-2, -4, mix(-3, -4, k), -1]}); }},
+    hesi: {ms: 400, frames: 9, pose: function (t) { var k = hump(t); return fig({h: [mix(1, -0.6, k), mix(-13.6, -15, k)], s: [mix(0.4, -0.4, k), mix(-10.6, -11.8, k)], p: [0, mix(-6.6, -7.6, k)], a: [-3, -9, mix(-4, -2.6, k), -5.4], ab: [3, -9, mix(5, 2.6, k), -5.4], l: [mix(-3, -1, k), -4, mix(-4, -1.4, k), -1], lb: [mix(3, 1, k), -4, mix(4, 1.4, k), -1]}); }},
+    head: {ms: 250, frames: 7, pose: function (t) { var k = Math.sin(t * Math.PI * 2); return fig({h: [1 + k * 3, -13.6 + Math.abs(k) * 0.8], s: [k * 1.4, -10.8], a: [-3, -9, -4 + k, -6.4], ab: [3, -9, 4 + k * 2, -7]}); }},
+    stutter: {ms: 400, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 6); return fig({h: [2, -13], s: [1, -10.2], p: [0, -6.3], a: [-3, -8.4, -3 - k * 1.6, -5.6], ab: [3, -8.4, 4 + k * 1.6, -5.6], l: [-1.6, -4 - Math.max(0, k), -2, -1 - Math.max(0, k) * 2.6], lb: [1.6, -4 - Math.max(0, -k), 2, -1 - Math.max(0, -k) * 2.6]}); }},
+    foot: {ms: 430, frames: 16, pose: function (t) { var k = Math.sin(t * Math.PI * 10); return fig({h: [2.4, -12.4], s: [1.4, -9.8], p: [0, -6], a: [-4, -8.6, -5.6, -6.4 + k], ab: [4, -8.6, 6, -6.4 - k], l: [-3, -4 - Math.max(0, k), -4.6, -1 - Math.max(0, k) * 2.2], lb: [3, -4 - Math.max(0, -k), 4.6, -1 - Math.max(0, -k) * 2.2]}); }},
+    burst: {ms: 300, frames: 8, pose: function (t) { var k = Math.sin(t * Math.PI * 4); return fig({h: [5, -12.6], s: [3.4, -10.2], p: [0, -6.8], a: [1 - k * 3, -8.6, 2 - k * 6, -7], ab: [4 + k * 3, -8.6, 5 + k * 5, -8], l: [k * 3.4, -4, k * 6 - 1, -1 - Math.max(0, -k) * 2], lb: [-k * 3.4, -4, -k * 6 - 1, -1 - Math.max(0, k) * 2]}); }},
     rip: {ms: 340, frames: 6, pose: function (t) { var k = hump(t); return fig({h: [3, -13], s: [2, -10.5], ab: [mix(3, 7, k), -9, mix(4, 10, k), mix(-6, -7, k)], a: [mix(-3, 5, k), -9, mix(-3, 9, k), -5], l: [-3, -4, -5, -1], lb: [2, -4, 4, -1]}); }}
   };
   var acting = [];

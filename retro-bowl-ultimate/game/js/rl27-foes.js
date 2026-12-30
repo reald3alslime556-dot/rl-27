@@ -125,11 +125,13 @@
   }
   function banner(s, man, pos, day) { // first snap: who you have today
     if (!man.hot && !K.duel(pos)) return; var m = K.find(K.book(s.journey), man.n), q = unit(), u = q.u; if (card) card.remove(); card = doc.createElement('div'); card.id = 'rl27-foescard'; card.setAttribute('role', 'status');
-    card.style.cssText = 'position:fixed;z-index:70;pointer-events:none;left:50%;top:' + (q.r.top + 24 * u) + 'px;transform:translate(-50%,-6px);opacity:0;transition:opacity .3s,transform .3s;background:rgba(14,14,24,.9);border:' + 1.4 * u + 'px solid ' + (man.hot ? '#ff6a3d' : '#ffd45a') + ';padding:' + 4 * u + 'px ' + 12 * u + 'px;text-align:center;color:#fff;font:400 ' + 9 * u + 'px RBUBoot,RBCOperator8,monospace;white-space:pre;line-height:1.5';
-    var a = doc.createElement('div'), b = doc.createElement('div'); a.textContent = me(s).toUpperCase() + '  VS  ' + K.last(man.n).toUpperCase(); b.textContent = m ? 'YOU ARE ' + K.line(m) + (man.hot ? '   ' + K.mood(m.heat) : '') : 'FIRST MEETING'; b.style.cssText = 'font-size:' + 5.5 * u + 'px;color:' + (man.hot ? '#ffb08f' : '#ffd45a'); card.appendChild(a); card.appendChild(b); doc.body.appendChild(card); var el = card;
+    card.style.cssText = 'position:fixed;z-index:70;pointer-events:none;left:50%;top:' + (q.r.top + 26 * u) + 'px;transform:translate(-50%,-6px);opacity:0;transition:opacity .3s,transform .3s;background:rgba(14,14,24,.9);border:' + 1.4 * u + 'px solid ' + (man.hot ? '#ff6a3d' : '#ffd45a') + ';padding:' + 1.5 * u + 'px ' + 9 * u + 'px;text-align:center;color:#fff;font:400 ' + 7.5 * u + 'px RBUBoot,RBCOperator8,monospace;white-space:pre;line-height:1.5';
+    var a = doc.createElement('div'), b = doc.createElement('div'); a.textContent = me(s).toUpperCase() + '  VS  ' + K.last(man.n).toUpperCase(); b.textContent = m ? 'YOU ARE ' + K.line(m) + (man.hot ? '   ' + K.mood(m.heat) : '') : 'FIRST MEETING'; b.style.cssText = 'font-size:' + 4.8 * u + 'px;color:' + (man.hot ? '#ffb08f' : '#ffd45a'); card.appendChild(a); card.appendChild(b); doc.body.appendChild(card); var el = card;
     root.setTimeout(function () { el.style.opacity = 1; el.style.transform = 'translate(-50%,0)'; }, 30); root.setTimeout(function () { el.style.opacity = 0; }, 3400); root.setTimeout(function () { el.remove(); if (card === el) card = null; }, 3900);
   }
   root.setInterval(function () { if ((tag || card) && !R.controller()) { hide(); if (card) { card.remove(); card = null; } } }, 700);
+
+  R.modifiers('match.step').add('rl27FoesCard', function (v, c) { try { if (card && c && num(c.gmlstate) === 2) { var b = root.RBDefense.ball(), s = b ? num(b.gmlstate) : 0; if (s >= 2 && s !== 18) { card.remove(); card = null; } } } catch (_) {} return v; }); // the ball is snapped: off the screen
 
   // ---- After it ----------------------------------------------------------------------------------------------------------
   R.matchEnd.listen('rl27/foes', {before: function () {

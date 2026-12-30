@@ -329,6 +329,8 @@
       clamp(progress*legBuff(qb,controller()),0,1);
     return capThrowVelocity(speedForPassPixels(range))/100;
   }
+  // Speed 1-10. 3: 0.044, 5: 0.053, 7: 0.064, 9: 0.079 (a linebacker with 5 has about 0.105).
+  function linemanPace(speed) { var s = clamp(speed, 1, 10); return 0.0356 + 0.0016 * s + 0.000356 * s * s; }
   function apply(p) {
     if (!p) return;
     var pos = Number(p.gmlposition);
@@ -346,12 +348,12 @@
     var pace = movementAdjustment(p, cont);
     var speedBuff = teamBuff(p, cont) * pace *
       (!p.gmloffense && (pos===8 || pos===9) && playerIsCPU(p,cont) ? cpuDBFactor(cont) : 1);
-    // DL are 20% faster than the previous 50%-speed tune while remaining
-    // 40% slower than their original baseline. Never modify saved ratings.
-    // RL 27: ends are quicker than tackles, and your own edge rusher
-    // (rl27-edge.js) runs almost like a linebacker.
+    // RL 27: a lineman's own speed rating decides how fast he is, not where he
+    // lines up (tackles used to run at 60% and ends at 72%, so a slow end beat a
+    // fast tackle). An average one runs like before; a plodder is slower and a
+    // freak nearly keeps up with a linebacker. Your own edge rusher is rl27-edge.js.
     var edge = !p.gmloffense && pos === 6 && !!root.RL27Edge && root.RL27Edge.mine(p);
-    if (!p.gmloffense && pos === 6) speedBuff *= edge ? 0.95 : Number(p.gmlinum) === 3 || Number(p.gmlinum) === 4 ? 0.72 : 0.60;
+    if (!p.gmloffense && pos === 6) speedBuff *= edge ? 0.95 : 1;
     // CPU pass catchers (WR and TE) run 10% slower, including their live
     // velocity cap; the user's receiving corps and roster stats are untouched.
     if (p.gmloffense && (pos === 3 || pos === 4) && playerIsCPU(p,cont))
@@ -370,7 +372,7 @@
     p.rbQbRunRated = false;
     p.rbScrambleBurst = null;
     p.rbScrambleStarted = false;
-    p.gmlmy_accel = (band[0] + band[1] * runSpeed) * speedBuff;
+    p.gmlmy_accel = (!p.gmloffense && pos === 6 && !edge ? linemanPace(speed) : band[0] + band[1] * runSpeed) * speedBuff;
     // Runtime bonuses may exceed ten; the stored roster ratings never change.
     p.gmlskill = handling * buff;
     p.gmlstamina = endurance * buff;

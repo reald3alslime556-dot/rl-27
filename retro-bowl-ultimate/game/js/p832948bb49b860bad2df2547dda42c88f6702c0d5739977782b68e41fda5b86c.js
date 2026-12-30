@@ -990,7 +990,21 @@
   }
   // RL 27: your own player asks out (rl27-trade.js). The deals, the cap and the
   // other club's yes all come from pro-trades-core.js.
-  function careerDeals(m, clubs) {
+  // A club you asked for has nothing your team would normally take: any one or two of its
+  // players that make the money work, plus a pick. Both sides still pass every league rule.
+  function creativeOffer(TR, pid, club) {
+    var me = null, best = null, list; state.teams[state.user].forEach(function (p) { if (p.id === pid) me = p; }); if (!me) return null;
+    list = state.teams[club].filter(function (q) { return !q.retired && q.years > 0 && q.ovr <= me.ovr; }).sort(function (a, b) { return b.ovr - a.ovr; }).slice(0, 16);
+    var tries = []; list.forEach(function (q, i) { tries.push([q.id]); for (var j = i + 1; j < list.length; j++) if (Math.abs(q.salary + list[j].salary - me.salary) <= Math.max(6, me.salary * 0.5)) tries.push([q.id, list[j].id]); });
+    var picks = []; try { picks = TR.picks(state, club).sort(function (a, b) { return TR.pickValue(state, b) - TR.pickValue(state, a); }); } catch (_) {}
+    tries.slice(0, 70).forEach(function (get) {
+      var d = {club: club, give: [pid], get: get, givePicks: [], getPicks: []}, v; try { v = TR.verdict(state, d); } catch (_) { return; } if (!v.accepts) return;
+      for (var i = 0; i < picks.length && i < 6; i++) { var e = Object.assign({}, d, {getPicks: [picks[i]]}), w; try { w = TR.verdict(state, e); } catch (_) { continue; } if (w.accepts) { d = e; v = w; break; } }
+      if (!best || v.gives > best.w) best = {deal: d, w: v.gives};
+    });
+    return best && best.deal;
+  }
+  function careerDeals(m, clubs, wants) {
     var info = careerStatus(m), X = root.RBC27ProTradesCore;
     if (!info || !info.player || info.club < 0 || info.finished || state.phase !== 'season' || !X) return [];
     var TR = X.bind(C), out = [], was = state.user;
@@ -999,9 +1013,10 @@
       clubs.forEach(function (club) {
         if (club === info.club) return;
         var d = null; try { d = TR.offer(state, info.player.id, club, Math.random); } catch (_) {}
+        var extra = false; if (!d && wants && wants.indexOf(club) >= 0) { d = creativeOffer(TR, info.player.id, club); extra = !!d; }
         if (!d) return;
         var peers = C.lineup(state, club).filter(function (q) { return q.pos === info.player.pos; }), me = careerPlayer(info.entry.ref).player;
-        out.push({club: club, gap: peers.length ? me.ovr - Math.min.apply(null, peers.map(function (q) { return q.ovr; })) : 99,
+        out.push({club: club, extra: extra, gap: peers.length ? me.ovr - Math.min.apply(null, peers.map(function (q) { return q.ovr; })) : 99,
           get: d.get.map(function (id) { var q = state.teams[club].find(function (p) { return p.id === id; }); return q ? q.pos + ' ' + q.name + ' ' + q.ovr : ''; }).filter(Boolean),
           picks: d.getPicks.map(function (k) { return (k.year === state.year ? '' : 'NEXT YEAR ') + 'ROUND ' + k.round; })});
       });
@@ -1023,9 +1038,9 @@
       return true;
     } catch (error) { state = prior; throw error; }
   }
-  function careerTrade(m, club) {
+  function careerTrade(m, club, extra) {
     return careerMove(m, function (info) {
-      var TR = root.RBC27ProTradesCore.bind(C), d = TR.offer(state, info.player.id, club, Math.random);
+      var TR = root.RBC27ProTradesCore.bind(C), d = TR.offer(state, info.player.id, club, Math.random) || extra && creativeOffer(TR, info.player.id, club);
       if (!d) throw Error('That deal is gone');
       TR.apply(state, d);
     });

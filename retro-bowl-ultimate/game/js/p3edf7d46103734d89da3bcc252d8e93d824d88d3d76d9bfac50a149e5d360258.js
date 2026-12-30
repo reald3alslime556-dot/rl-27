@@ -251,14 +251,14 @@
       var gp=root.GetWithArray(root.global.gmlgp)[0];
       if(gp){var x=Number(gp.gmlaxisl_h)||0,y=Number(gp.gmlaxisl_v)||0;
         if(Math.hypot(x,y)>.2){p.gmljdir=root.point_direction(0,0,x,y);p.gmljforce=Math.min(1,Math.hypot(x,y));}
-        else if(!root.RL27Routes?.auto(p))p.gmljforce=0;return true;}
+        else p.gmljforce=0;return true;}
     }
     var q=receiverPointer();
     if(q)receiverStick.feed(held,q.x,q.y,now());
     else if(!held)receiverStick.press=null;
     if(held&&receiverStick.press&&receiverStick.press.steered&&Number.isFinite(receiverStick.heading)){
       p.gmljdir=receiverStick.heading;p.gmljforce=1;
-    }else if(!root.RL27Routes?.auto(p))p.gmljforce=0; // RL 27: hands off, he runs his route
+    }else p.gmljforce=0;
     return true;
   }
   // IJKL held: a heading, or null when none (or opposite keys only) is held.

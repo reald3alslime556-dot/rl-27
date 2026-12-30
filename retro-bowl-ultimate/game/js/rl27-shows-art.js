@@ -164,14 +164,14 @@
     }), 0, 0); return f;
   }
   // Home: the couch, the TV, balloons and a banner. tv: a crest or nothing.
-  function livingroom(t, banner) {
+  function livingroom(t, plain) { // plain: an ordinary night, no balloons
     var w = B.w, h = B.h, f = Math.round(h * 0.76); A.put(still('home' + w + h, w, h, function (p) {
       bands(p, 0, 0, w, f, [[182, 134, 96], [206, 160, 116], [176, 128, 92]]); for (var i = 0; i < w; i += 22) { p(i, 0, 1, f, 'rgba(120,70,40,.25)'); p(i + 10, 0, 2, f, 'rgba(255,240,210,.06)'); } p(0, f - 12, w, 12, [240, 230, 212]); p(0, f - 12, w, 1, W3); p(0, f - 2, w, 2, [180, 160, 134]);
       frame(p, Math.round(w * 0.05), 40, 22, 26, [120, 166, 200]); p(Math.round(w * 0.05) + 6, 50, 5, 14, [150, 40, 44]); p(Math.round(w * 0.05) + 13, 54, 4, 10, [240, 214, 120]); frame(p, Math.round(w * 0.05) + 32, 50, 16, 14, [226, 200, 160]); p(Math.round(w * 0.05) + 38, 54, 5, 5, [92, 58, 40]);
       bands(p, 0, f, w, h - f, [[128, 84, 54], [70, 42, 30]]); for (i = 0; i < 8; i++) p(0, f + 4 + i * 7, w, 1, 'rgba(0,0,0,.18)'); p(8, f + 10, Math.round(w * 0.44), 14, [150, 50, 52]); p(8, f + 10, Math.round(w * 0.44), 1, [214, 170, 90]); p(8, f + 23, Math.round(w * 0.44), 1, [214, 170, 90]); // the rug
       var L = 14, W = Math.round(w * 0.42); p(L, f - 46, W, 44, [62, 88, 116]); p(L, f - 46, W, 3, [104, 136, 168]); p(L + (W >> 1), f - 43, 1, 34, [40, 58, 80]); p(L - 8, f - 32, 12, 38, [74, 102, 132]); p(L + W - 4, f - 32, 12, 38, [50, 72, 98]); p(L - 8, f - 32, 12, 2, [120, 152, 184]); p(L + W - 4, f - 32, 12, 2, [104, 136, 168]);
     }), 0, 0);
-    [[0.012, [214, 60, 60]], [0.45, [250, 204, 84]], [0.475, [70, 120, 200]]].forEach(function (b, i) { var x = Math.round(w * b[0]) + 8, y = Math.round(34 + i * 6 + Math.sin(t / 800 + i) * 3); for (var j = 0; j < 40; j++) r(x + Math.round(Math.sin(j / 7 + t / 600) * 1.5), y + 8 + j, 1, 1, 'rgba(255,255,255,.5)'); for (j = -8; j <= 8; j++) { var ww = Math.round(Math.sqrt(64 - j * j) * 0.85); r(x - ww, y + j, ww * 2 + 1, 1, b[1]); } r(x - 3, y - 5, 2, 3, shade(b[1], 0.55)); }); return f;
+    if (plain) return f; [[0.012, [214, 60, 60]], [0.45, [250, 204, 84]], [0.475, [70, 120, 200]]].forEach(function (b, i) { var x = Math.round(w * b[0]) + 8, y = Math.round(34 + i * 6 + Math.sin(t / 800 + i) * 3); for (var j = 0; j < 40; j++) r(x + Math.round(Math.sin(j / 7 + t / 600) * 1.5), y + 8 + j, 1, 1, 'rgba(255,255,255,.5)'); for (j = -8; j <= 8; j++) { var ww = Math.round(Math.sqrt(64 - j * j) * 0.85); r(x - ww, y + j, ww * 2 + 1, 1, b[1]); } r(x - 3, y - 5, 2, 3, shade(b[1], 0.55)); }); return f;
   }
   // Where the picks get made: a board of names, phones, people on their feet when it goes in.
   function warroom(o, t, wild) {
