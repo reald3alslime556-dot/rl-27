@@ -88,6 +88,7 @@ def smooth(m, first=None, hat=False): # a round top and no stray pixels on the o
 HAT = ('Jeremiah Smith', 'Nik Bonitto', 'Demario Davis', 'Jaycee Horn', 'Rashee Rice', 'Mason Lewis', 'Bear Alexander', 'Calvin Russell', 'Princewill Umanmielen')
 def apply(S):
     for i, n in enumerate(LOCS):
+        if n in ('Jeremiah Smith', 'Deuce Geralds'): continue # they keep the hair they had
         o = S[n]; p = o['pal'] = dict(o.get('pal') or {})
         if n == 'Ashton Jeanty': # brown locs with gold ends
             o['map'] = o['map'].translate(str.maketrans('bBy', 'rqt')); p.update(r='4a2716', q='8a4f1e', R='a9682b', b='7d4f1c', t='c88734', T='e6ad58')
