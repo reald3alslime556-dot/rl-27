@@ -80,11 +80,13 @@
     const {text:t,box:b,bar,logo}=root.RBC27Journey.ui;
     const gold='#ffda78',mint='#74e5bd',muted='#c2badb',ink='#211930';
     const ready=T.canCommit(row,k),used=p.visit===p.week;
+    const W=root.RL27TwoWay,two=W&&W.wish(s),both=r=>!!two&&W.portal(s,r,o.mine);
     let h='<div class="rbc-ui-stage">'+UI.header('TRANSFER PORTAL',{right:'WK '+p.week+'/'+k.crPortalWeeks});
     if(confirmation&&row){
       h+=b(12,39,456,178,ink)+logo(row.uid,32,64,94)+t(row.name,142,54,315,22,13,gold)+
         t('PROJECTED '+pos+'   '+row.spot,142,87,311,17,9,mint)+
         t(money(row.nil)+' / WK FOR 12 WEEKS',142,110,311,17)+t('COACH TRUST RESETS TO '+T.trust(row.spot),142,133,311,17)+
+        (two?t(both(row)?'THEY WANT YOU AT '+pos+' AND '+two:'THEY ONLY WANT YOU AT '+pos,142,151,311,16,8,both(row)?mint:'#ffa28f'):'')+
         t('Leave your school and its current NIL deals?',20,169,440,21,9,muted,'center')+
         action('CANCEL','cancel',60,168,'',true)+action('CONFIRM TRANSFER','sign',241,182,'rbc-ui-pick');
     }else{
@@ -96,7 +98,7 @@
         const fit=root.RBC27CareerSenior.projection(school,{position:pos,ability:o.mine,stars:o.worth},k).fit;
         h+='<div class="pt-row" data-act="row" data-i="'+i+'" style="'+at(10,y,459,20)+';background:'+
           (sel?'#225046':i%2?ink:'#372a50')+'"></div>'+
-          logo(r.uid,14,y+1,18)+t(r.name,37,y,126,20,8,sel?gold:'#fff')+
+          logo(r.uid,14,y+1,18)+t(r.name,37,y,both(r)?90:126,20,8,sel?gold:'#fff')+(both(r)?b(129,y+4,35,12,'#1f6b52')+t('2-WAY',129,y+4,35,12,6,'#fff','center'):'')+
           t(r.spot,169,y,76,20,8,r.spot==='STARTER'?mint:r.spot==='BATTLE'?gold:muted)+
           t(fit,250,y,36,20)+t(money(r.nil),291,y,76,20,8,r.visited===p.week?mint:'#fff')+
           bar(372,y+7,53,6,r.interest,100,T.canCommit(r,k)?mint:gold)+t(r.interest,429,y,31,20,8,'#fff','right');

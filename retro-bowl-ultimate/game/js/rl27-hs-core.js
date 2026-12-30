@@ -157,6 +157,8 @@
     bad: ['Tough night, {N}. Everybody has one. Show me how you answer.', 'That was not the player on your tape. Bounce back.', 'Shake it off, {N}. We are still watching.'],
     intro: ['{N}, this is the {P} coach at {S}. You just went up on our board. Got a minute?', 'Coach from {S} here. #{R} in the country and I think that is too low.', 'We only take a few {P}s a year. We want one of them to be you.', 'Got your number from your head coach, {N}. He would not stop talking about you.', 'This is {S} football. We have been following you since last year.'],
     offer: ['It is official: you have a full scholarship offer from {S}. We do not hand those out.', 'The offer is real, {N}. Come be the face of this class.', 'Staff voted this morning. It was not close. You have an offer from {S}.', 'Full ride, {N}. Tell your family. Then come see the place.'],
+    both: ['We watched your {T} film twice. {S} is offering you at {P} AND {T}. Both. We mean it.', 'The whole staff argued about where to play you, {N}. We settled it: {P} and {T}. That is a two-way offer from {S}.', 'Nobody does this anymore, {N}. We want you to. {P} on one side, {T} on the other. The {S} offer covers both.'],
+    one: ['You have an offer from {S}, {N}. It is for {P}. If you want to play {T} here too, show us more of it.', '{S} is offering you a full ride at {P}. We are not there yet on {T}. Keep putting it on film.'],
     pitch: ['Picture it: Saturday night, sold out, your name on the board. That is {S}.', 'Our last three {P}s are all playing on Sundays. You could be next.', 'We win here, we take care of our guys, and you would play early. What is holding you back?', 'Who is in your corner? I would love to talk to your family this week.'],
     flip: ['Heard you committed. Nothing is signed yet. {S} is still on the phone.', 'Commitments change, {N}. Tell me what it would take.'],
     ours: ['So glad you are one of us. Now help me finish this class.', 'Our board has open spots. Who should we be calling? You know these guys.', 'Staff is fired up about you, {N}. Stay healthy and keep winning.'],
@@ -166,7 +168,7 @@
   function line(kind, row, me, rnd, avoid) {
     var fresh = MAIL[kind].filter(function (l) { return !avoid || avoid.indexOf(l) < 0; }), raw = pick(fresh.length ? fresh : MAIL[kind], rnd());
     if (avoid) avoid.push(raw);
-    return raw.replace(/\{S\}/g, title(row.name)).replace(/\{N\}/g, me.first).replace(/\{P\}/g, me.pos).replace(/\{R\}/g, me.nat);
+    return raw.replace(/\{S\}/g, title(row.name)).replace(/\{N\}/g, me.first).replace(/\{P\}/g, me.pos).replace(/\{R\}/g, me.nat).replace(/\{T\}/g, me.two || '');
   }
   function title(s) { s = String(s); return s !== s.toUpperCase() ? s : s.toLowerCase().replace(/(^|[\s\-(&.])([a-z])/g, function (_, a, b) { return a + b.toUpperCase(); }).replace(/\b(Lsu|Usc|Ucla|Byu|Tcu|Smu|Ucf|Uconn|Unlv|Utsa|Utep|Uab)\b/g, function (w) { return w.toUpperCase(); }); }
   function thread(d, uid) { d.mail = d.mail || {}; return d.mail[uid] || (d.mail[uid] = {log: [], unread: false, said: -1}); }
@@ -177,7 +179,7 @@
     d.lines = (d.lines || []).slice(-14);
     function send(row, kind) { if (done[row.uid] || thread(d, row.uid).off) return; done[row.uid] = 1; count++; say(d, row.uid, line(kind, row, me, rnd, d.lines), false, week); }
     watched.forEach(function (w) { var row = st.rows.filter(function (r) { return r.uid === w.uid; })[0]; if (row) send(row, w.kind); });
-    st.rows.forEach(function (r) { if (r.offer === week && week) send(r, 'offer'); });
+    st.rows.forEach(function (r) { if (week && st.two && r.both === week) send(r, 'both'); else if (r.offer === week && week) send(r, st.two && !r.walkOn ? 'one' : 'offer'); });
     if (ctx.committed != null) st.rows.forEach(function (r) { if (r.uid === ctx.committed && rnd() < 0.6) send(r, 'ours'); });
     st.rows.slice().sort(function (a, b) { return b.interest - a.interest; }).forEach(function (r) {
       if (count >= 4 || r.interest < 45) return;

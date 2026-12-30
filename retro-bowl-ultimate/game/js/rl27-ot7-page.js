@@ -87,6 +87,7 @@
       var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s) : []; if (seen.length) out += T('WATCHING:  ' + seen.map(function (p) { return p.name.toUpperCase() + ' (' + String(root.RL27Buzz.club(p.uid).mascot).toUpperCase() + ')'; }).join(',  '), 12, 145, 456, 6.5, '#ffd86b', 'center');
       out += T(line, 12, seen.length ? 132 : 138, 456, 7, lose && g.day <= 2 ? '#ff7a6b' : '#d9dee6', 'center');
       var held = L.mid(key(s, g)); if (held) out += T('SAVED GAME', 340, 170, 132, 7, DIM) + T(held.score[0] + '-' + held.score[1] + '   ' + K.clock(held), 340, 181, 132, 9, '#ffd86b');
+      var way = L.direction(); out += T('SCORE GOING', 12, 163, 128, 6.5, DIM, 'center') + B(way === 1 ? 'RIGHT' : way ? 'LEFT' : 'BOTH WAYS', 22, 173, 108, 22, function () { L.turn(); draw(); }, {size: 9, label: 'Score going ' + (way === 1 ? 'right' : way ? 'left' : 'both ways')});
       out += B(held ? 'RESUME' : 'PLAY', 150, 163, 118, 32, function () { playGame(s, g, them.id); }, {fill: '#6b8a00', size: held ? 11 : 13}) + B('SIM', 274, 163, 56, 32, function () { var seen = hs() && root.RL27Buzz ? root.RL27Buzz.crowd(h, s).slice() : [], q; L.dropMid(key(s, g)); q = K.simNext(s); after(s, q, null, seen); }, {size: 9});
     } else out += over(s);
     if (last) { var mine = last.a === s.me, us = mine ? last.sa : last.sb, th = mine ? last.sb : last.sa, o = K.TEAMS[mine ? last.b : last.a]; out += T((us > th ? 'WIN  ' : 'LOSS  ') + us + '-' + th + '  ' + o.name, 8, 203, 464, 9, us > th ? NEON : '#ff7a6b', 'center'); }

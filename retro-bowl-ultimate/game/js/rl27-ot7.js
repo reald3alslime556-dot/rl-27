@@ -115,10 +115,24 @@
       if (!g.rbCollegeExhibition || !g.gmlexh_fix) throw Error('no scratch match');
       m.gmlplayerteamindex = o.home ? 1 : 0;
       if (!root.RBC27HighSchools.startCareerMatch(pair)) throw Error('teams');
-      if (!o.plain) F.begin({stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0});
+      if (!o.plain) { steer(true); F.begin({stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0}); }
       if (root.RBC27Home) root.RBC27Home.close(); if (run.pro) root.RBC27Journey.close();
       return true;
     } catch (e) { console.warn('[RL27] OT7 start', e); leave(null); return false; }
+  }
+  // Which way the offense drives. OT7 runs on the exhibition engine, which has its own switch,
+  // so your pick is copied over for the game and the exhibition's own is put back after.
+  var wasDir = null;
+  api.direction = function (v) {
+    var m = C.master(), map = m && m.gmlmap_options, d; if (map == null) return 1;
+    if (v !== undefined) { C.set(map, 'op_drivedir', v); if (wasDir === null) root.gml_Script_s_save_options(m, m); else C.set(map, 'exh_op_drivedir', v); }
+    d = Number(C.get(map, 'op_drivedir')); return d === -1 || d === 0 ? d : 1;
+  };
+  api.turn = function () { var d = api.direction(); return api.direction(d === 1 ? -1 : d === -1 ? 0 : 1); };
+  function steer(on) {
+    var m = C.master(), map = m && m.gmlmap_options; if (map == null) return;
+    if (on) { wasDir = C.get(map, 'exh_op_drivedir'); C.set(map, 'exh_op_drivedir', api.direction()); }
+    else if (wasDir !== null) { C.set(map, 'exh_op_drivedir', wasDir); wasDir = null; root.gml_Script_s_save_options(m, m); }
   }
   // Squad and rival names go on once both rosters are built.
   var rosters = root.rb_college_exh_rosters;
@@ -139,7 +153,7 @@
   var board = root.RBC27CareerRecruit;
   if (board) ['played', 'reopen'].forEach(function (k) { var native = board[k]; if (typeof native === 'function') board[k] = function () { if (run && (run.h || run.guest)) return; return native.apply(this, arguments); }; });
   function leave(score) {
-    var x = run, m = C.master(), g = root.global; if (!x) return; run = null; if (!x.plain) F.end();
+    var x = run, m = C.master(), g = root.global; if (!x) return; run = null; if (!x.plain) F.end(); try { steer(false); } catch (e) { console.warn('[RL27] OT7 direction', e); }
     if (x.h) g.rbCareerHS = x.h; else if (x.guest) g.rbCareerHS = x.was == null ? null : x.was;
     try { if (g.rbCollegeExhibition) root.rb_college_exh_exit(m, m); } catch (e) { console.warn('[RL27] OT7 exit', e); }
     if (x.h) { x.h.stage = 'senior'; if (board) board.reopen(); }

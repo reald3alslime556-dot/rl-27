@@ -108,6 +108,7 @@
       var reach = r.stars - st.stars > k.crSrReach;
       if (r.interest >= (reach ? k.crSrReachAt : k.crSrOfferAt)) { r.offer = Math.max(1,st.week); fresh.push(r.name); }
     });
+    var W=typeof window!=='undefined'?window.RL27TwoWay:null;if(W&&W.scout)W.scout(st); // which of them want a two-way player at both
     return fresh;
   }
   // Shared position rules for live stat lines and simulated games. Native
@@ -324,9 +325,9 @@
     // A coach's own promise about your role (rl27-hs.js): 1 the rotation, 2 the job.
     if(!row.walkOn&&row.promise>=2)pledge='GUARANTEED STARTER';
     else if(!row.walkOn&&row.promise&&role!=='STARTER')pledge='IMMEDIATE ROTATION';
-    return {uid:row.uid,position:pos,rank:rank,fit:fit,role:role,eta:eta,pledge:pledge,
+    return Object.assign(st.two?{two:st.two,both:!!row.both}:{},{uid:row.uid,position:pos,rank:rank,fit:fit,role:role,eta:eta,pledge:pledge,
       veteran:depth?.name||'',className:cls,ovr:depth?.stars?Math.min(99,Math.round(depth.stars*20)):0,
-      tenure:row.tenure,nil:row.walkOn?0:nil(row,st,k)};
+      tenure:row.tenure,nil:row.walkOn?0:nil(row,st,k)});
   }
   function pitch(row, st, k) {
     var pos = position(st.position), depth = row.depth;

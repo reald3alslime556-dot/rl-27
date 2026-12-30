@@ -241,7 +241,7 @@
       H.button('LOCKER',14,199,129,28,go('equipment'),'j-tab');
     out+=ui.text('FIRST NAME',154,31,155,15,8,ui.muted)+ui.text('LAST NAME',315,31,155,15,8,ui.muted)+
       H.button(nameOf(x,'fname'),154,46,155,27,edit('fname'))+H.button(nameOf(x,'lname'),315,46,155,27,edit('lname'))+
-      H.button('POSITION   '+tag(x)+(root.RL27TwoWay?.second(x.s)?' + '+root.RL27TwoWay.second(x.s):''),154,77,155,27,go('positions'),'j-tab')+
+      H.button('POSITION   '+tag(x)+(!creating&&root.RL27TwoWay?.second(x.s)?' + '+root.RL27TwoWay.second(x.s):''),154,77,155,27,go('positions'),'j-tab')+
       H.button(role(x.s)[0],315,77,155,27,go('archetypes'),'j-tab')+
       table(x,'number','NUMBER',154,108,b,1,0,99,'#'+b.number);
     if(creating)out+=table(x,'stars','RECRUIT RATING',315,108,x.s,1,1,5,(x.s.stars||3)+' STAR');
@@ -250,7 +250,9 @@
     out+=measurements(x,158);
     var school=x.s.school?.name;
     if(creating){
-      out+=ui.text(school||'Select a high school to start your senior year.',154,206,316,24,8,school?ui.gold:ui.muted);
+      var both=root.RL27TwoWay&&x.pos!=='K',two=both&&root.RL27TwoWay.second(x.s);
+      out+=ui.text(school||(both?'Pick a high school.':'Select a high school to start your senior year.'),154,207,both?155:316,24,8,school?ui.gold:ui.muted)+
+        (both?H.button('TWO-WAY   '+(two?tag(x)+' + '+two:'OFF'),315,207,155,24,go('twoWay'),two?'j-selected':'j-tab'):'');
       return {title:'CREATE PLAYER',extra:out,back:H.cancelSetup,
         footer:H.button('CANCEL',51,237,78,29,H.cancelSetup,'j-flat')+H.button('MORE',133,237,68,29,go('physique'),'j-tab')+
           H.button('HIGH SCHOOL',205,237,129,29,H.chooseSchool,school?'j-selected':'j-primary')+

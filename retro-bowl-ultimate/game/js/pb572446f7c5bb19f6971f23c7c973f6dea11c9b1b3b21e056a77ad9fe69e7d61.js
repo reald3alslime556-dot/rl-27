@@ -175,6 +175,7 @@
       commit: function (row) {
         transfer(m, row.uid);
         var s = C.state(m);
+        if (Number(m.gmlmyteam_id) === Number(row.uid)) root.RL27TwoWay?.signed(s, root.RL27TwoWay.portal(s, row, mine), row.name);
         if (s.journey && Number(m.gmlmyteam_id) === Number(row.uid)) {
           var school = schools.find(function (sc) { return sc.uid === row.uid; });
           var offer = root.RBC27CareerSenior.projection(school, {position:pos, ability:mine, stars:mine}, C.knobs());

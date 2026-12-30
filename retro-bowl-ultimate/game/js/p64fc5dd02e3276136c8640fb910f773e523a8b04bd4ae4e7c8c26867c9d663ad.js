@@ -732,6 +732,7 @@
       life.stars = h.stars; life.ability=Number(h.ability)||h.stars;life.position=h.position||'QB';life.hsGrade = h.grade; life.school = Number(m.gmlmyteam_id);
       if(h.journey){
         life.journey=Object.assign({},life.journey,h.journey);
+        if(h.offer)root.RL27TwoWay?.signed(life,h.offer.two?!!h.offer.both:undefined,C.get(m.gmlmyteam,'name'));
         root.RBC27CareerSocial?.signing?.(life,h);
         ['skin','faceX','faceY','fname','lname'].forEach(function(k){if(h[k]!=null)life[k]=h[k];});
         delete life.journey.key;

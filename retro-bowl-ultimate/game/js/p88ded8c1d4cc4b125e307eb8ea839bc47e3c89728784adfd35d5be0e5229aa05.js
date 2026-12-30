@@ -2174,6 +2174,7 @@
     }
     var pad = defense.gamepad && defense.gamepad();
     var touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
+    if (root.RL27MySnap && root.RL27MySnap.locked(cont)) return; // career: you are already on your man
     hint.textContent = pad ? 'PICK A DEFENDER AND PRESS A TO SNAP'
       : (touch ? 'TAP' : 'CLICK') + ' A CIRCLED DEFENDER TO SNAP';
     hint.style.display = 'block';

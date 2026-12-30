@@ -322,7 +322,7 @@
     st.rows.slice(page*6,page*6+6).forEach((r,i)=>{
       const y=97+i*21,index=page*6+i,sel=index===pick,p=S.projection(r,st,kk);
       const here=root.RL27Hs&&root.RL27Hs.watching(st,r.uid);
-      const tag=r===chosen?'COMMIT':r.walkOn?'WALK-ON':r.offer?'OFFER':r.stars-st.stars>kk.crSrReach?'DREAM':'WATCH';
+      const tag=r===chosen?'COMMIT':r.walkOn?'WALK-ON':r.offer?st.two?r.both?main()+'+'+st.two:main()+' ONLY':'OFFER':r.stars-st.stars>kk.crSrReach?'DREAM':'WATCH';
       h+='<div class="sr-row" data-act="row" data-i="'+index+'" style="'+at(11,y,332,20)+';background:'+
         (sel?'#225046':i%2?ink:'#372a50')+'"></div>'+
         logo(r.uid,14,y+1,18)+t(r.name,36,y,here?78:95,20,8,sel?gold:'#fff')+
@@ -334,10 +334,9 @@
     if(row){
       const p=S.projection(row,st,kk);
       h+=logo(row.uid,355,84,26)+t(row.name,383,85,83,22,8,gold)+
-        t(p.role,355,113,111,14,8,mint,'center')+t('START '+p.eta,355,128,111,14,8,'#fff','center')+
-        t(p.pledge,355,143,111,14,8,gold,'center')+
-        t('INTEREST '+row.interest,355,160,111,13,8,muted,'center')+
-        t(row.visited?'VISITED':'VISITS LEFT '+st.visitsLeft,355,175,111,13,8,muted,'center');
+        [[p.role,mint],['START '+p.eta,'#fff'],[p.pledge,gold],['INTEREST '+row.interest,muted],[row.visited?'VISITED':'VISITS LEFT '+st.visitsLeft,muted],
+          ...(st.two?[[st.two+': '+root.RL27TwoWay.mood(st,row),row.both?mint:gold]]:[])]
+          .map((q,i)=>t(q[0],352,(st.two?110:113)+(st.two?13:15)*i,117,13,i===5?7:8,q[1],'center')).join('');
     }else if(root.RL27Hs){
       h+=root.RL27Hs.panel(o.h,st,report&&st.week?weekLines():null,text,pages>1);
     }else if(report&&st.week){
@@ -472,6 +471,7 @@
     screen.style.setProperty('--rbc-ui-fill', palette.background);
     screen.style.setProperty('--sr-accent', palette.accent === '#b59e65' ? '#e8c86a' : palette.accent);
   }
+  function main(){return root.RL27Edge?.is(o.h)?'EDGE':st.position||'QB';}
   function confirmView(){
     var old=S.committed(st), name=esc(confirmRow.name);
     var h=(confirmReturn==='visit'?visitView():boardView())+'<div class="sr-confirm" role="dialog" aria-modal="true" aria-label="Confirm commitment">';
@@ -481,8 +481,8 @@
       h+=root.RBC27Journey.ui.logo(confirmRow.uid,60,54,49);
       var veteran=p.veteran?'TOP '+p.position+' '+p.veteran+' / '+p.className+' '+p.ovr+' OVR':p.rank?'OPEN DEPTH CHART':'DEPTH UNKNOWN';
       ['COMMIT TO '+confirmRow.name+'?',p.position+(p.rank||'?')+' '+p.role+' / FIRST START EST. '+p.eta,veteran,
-        'FIT '+p.fit+' / COACH YEAR '+p.tenure+' / NIL $'+p.nil+' PER WEEK','PROMISE / '+p.pledge,
-        'A BROKEN PROMISE COSTS TRUST AND MAY LEAD TO A TRANSFER'].forEach(function(line,i){
+        'FIT '+p.fit+' / COACH YEAR '+p.tenure+' / NIL $'+p.nil+' PER WEEK','PROMISE / '+p.pledge+(st.two?p.both?' / '+main()+' AND '+st.two:' / '+main()+' ONLY':''),
+        st.two&&!p.both?'NO '+st.two+' OFFER HERE YET: SIGN AND YOU GIVE UP '+st.two:'A BROKEN PROMISE COSTS TRUST AND MAY LEAD TO A TRANSFER'].forEach(function(line,i){
         h+=root.RBC27Journey.ui.text(line,i<3?113:58,54+19*i,i<3?310:364,18,i===0?10:8,i===4?'#ffda78':'#fff','center');
       });
       h+=UI.button('CANCEL',{attrs:{'data-act':'cancelCommit','data-back':'',style:at(86,176,146,30)}});

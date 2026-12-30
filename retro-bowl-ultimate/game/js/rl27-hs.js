@@ -38,7 +38,7 @@
     cache.me.uid = chosen ? chosen.uid : null;
     return cache;
   }
-  function who(h, st) { var m = ranks(h, st).me; return {first: h.fname || 'kid', pos: m.pos, nat: m.nat, score: m.score, stars: m.stars}; }
+  function who(h, st) { var m = ranks(h, st).me; return {first: h.fname || 'kid', pos: m.pos, nat: m.nat, score: m.score, stars: m.stars, two: st.two}; }
   function team(st) { var c = S.committed(st); return c ? {uid: c.uid, name: c.name, stars: c.stars, state: c.state} : null; }
 
   // ---- The week ----------------------------------------------------------------------------
