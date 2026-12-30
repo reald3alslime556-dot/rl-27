@@ -7,7 +7,7 @@ require(path.join(game, 'js/rl27-voice.js'));
 const V = global.RL27Voice;
 test('every team name has a clip', () => {
   for (const k of Object.keys(V.TEAMS)) assert.ok(fs.existsSync(path.join(game, 'html5game/sound/rl27', V.TEAMS[k] + '.mp3')), k);
-  assert.equal(new Set(Object.values(V.TEAMS)).size, 84);
+  assert.equal(new Set(Object.values(V.TEAMS)).size, 104);
 });
 test('names as the game spells them', () => {
   assert.equal(V.called('49ers'), 't-niners');

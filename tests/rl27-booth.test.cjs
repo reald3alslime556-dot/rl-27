@@ -10,7 +10,7 @@ const V = voice(), has = n => fs.existsSync(path.join(D, n + '.mp3'));
 
 test('every clip in the tables is recorded, and every team has a name and a touchdown call', () => {
   for (const t of [V.CALLS, V.ANALYST, V.STAGES, V.ANSWERS]) for (const k in t) for (const n of t[k]) assert.ok(has(n), n);
-  const names = new Set(Object.values(V.TEAMS)); assert.equal(names.size, 84);
+  const names = new Set(Object.values(V.TEAMS)); assert.equal(names.size, 104);
   for (const n of names) { for (const k of ['t-', 'tt-', 'tp-', 'tw-']) assert.ok(has(n.replace('t-', k)), k + n); }
 });
 test('a game winner beats every other touchdown call', () => {

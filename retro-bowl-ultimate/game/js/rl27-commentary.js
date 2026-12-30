@@ -73,6 +73,7 @@
   // team ids from 900000), the school in college. High schools share names
   // with colleges, so none of theirs are said.
   function spoken(c, side) {
+    var L = root.RL27OT7; if (L && L.run && !L.run.one) return name(c, side); // OT7 and the All-American Game borrow a high school game
     try { var hs = root.RBC27HighSchools; if (hs && hs.active && hs.active()) return ''; } catch (_) {}
     try {
       var id = num(get(R.master().gmlteam[side], 'uid'), -1) - 900000;

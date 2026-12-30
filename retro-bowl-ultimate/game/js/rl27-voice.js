@@ -5,7 +5,7 @@
  * plays. rl27-commentary.js sends every event here; this file picks a clip
  * that fits, using the same most-specific-first rules as the written lines.
  * Recorded calls name no player. The 32 NFL teams and 52 of the biggest
- * schools have their name recorded (TEAMS, t-georgia) and a touchdown call of
+ * schools, the 16 OT7 teams, both All-American teams and the two Pro Bowl sides have their name recorded (TEAMS, t-georgia) and a touchdown call of
  * their own (tt-georgia), a plain one (tp-) and a game winner (tw-); the name also follows other touchdowns, comes
  * before the last call, and opens the broadcast. Everybody else: silence.
  *
@@ -109,7 +109,8 @@
   };
   var TEAMS = {};
   ('cardinals falcons ravens bills panthers bears bengals browns cowboys broncos lions packers texans colts jaguars chiefs raiders chargers rams dolphins vikings patriots saints giants jets eagles steelers niners seahawks buccaneers titans commanders ' +
-    'alabama arizona arizona-state arkansas auburn baylor boise-state byu clemson colorado florida florida-state georgia georgia-tech illinois indiana iowa iowa-state kansas kansas-state kentucky lsu louisville miami michigan michigan-state minnesota mississippi-state missouri nebraska north-carolina notre-dame ohio-state oklahoma oklahoma-state ole-miss oregon penn-state pitt purdue south-carolina tennessee texas texas-am texas-tech ucla usc utah virginia-tech washington west-virginia wisconsin').split(' ').forEach(function (n) { TEAMS[n] = 't-' + n; });
+    'alabama arizona arizona-state arkansas auburn baylor boise-state byu clemson colorado florida florida-state georgia georgia-tech illinois indiana iowa iowa-state kansas kansas-state kentucky lsu louisville miami michigan michigan-state minnesota mississippi-state missouri nebraska north-carolina notre-dame ohio-state oklahoma oklahoma-state ole-miss oregon penn-state pitt purdue south-carolina tennessee texas texas-am texas-tech ucla usc utah virginia-tech washington west-virginia wisconsin ' +
+    'ad-2tenths cali-power five-stars level82 lo-pro midwest-boom pink-outlaws trillion-boys c1n cold-hearts hellstar rg3 raw-miami sfe team-uno wunna-warriors team-roses team-pearls afc nfc').split(' ').forEach(function (n) { TEAMS[n] = 't-' + n; });
   TEAMS['49ers'] = 't-niners'; TEAMS['texas-a-m'] = 't-texas-am'; TEAMS.pittsburgh = 't-pitt'; TEAMS.bucs = 't-buccaneers';
   // The recorded name for a team, or ''. pro: an NFL nickname.
   function called(name) { return TEAMS[String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-st$/, '-state')] || ''; }
@@ -299,7 +300,8 @@
     if (line && (count && line.weight >= 1 && line.weight < 2 || move && line.move)) both = true;
     if (line && line.weight >= weight && !both && !/^(record|final|xp|xpmiss|two|twogood|twono)$/.test(e.type)) return;
     if (/^(ot7|probowl)$/.test(stageOf(e)) && /^(two|xp|run|scramble)$/.test(e.type)) return; // calls for things that don't happen without linemen
-    var own = special(e, STAGES), call = count ? mark(e) : own || team(e) || pick(e, CALLS);
+    // OT7, the Pro Bowl and the All-American Game: the team's own call first, the calls for that kind of game in between.
+    var crew = e.type === 'td' && /^(ot7|allstar|probowl)$/.test(stageOf(e)) && !!called(e.spoken), own = crew && team(e) || special(e, STAGES), call = count ? mark(e) : own || !crew && team(e) || pick(e, CALLS);
     if (!call) return;
     var big = e.late || e.walkoff || e.type === 'final' || e.mine;
     var reply = own && special(e, ANSWERS) || (!count && (move ? Math.random() < (e.how === 'multi' || e.how === 'truck' || e.how === 'first' ? 0.4 : 0.15) : big || Math.random() < (/^xp/.test(e.type) ? 0.35 : 0.6)) ? pick(e, ANALYST) : '');
