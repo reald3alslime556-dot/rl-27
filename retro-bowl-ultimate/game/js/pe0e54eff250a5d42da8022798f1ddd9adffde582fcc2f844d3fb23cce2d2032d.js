@@ -616,9 +616,15 @@
     return {offense:clamp(quality+(random()-.5)*1.5,1.25,4.5),
       defense:clamp(quality+(random()-.5)*1.5,1.25,4.5)};
   }
+  // RL 27: the real class of 2027 plays for its real high schools.
+  function realSeniors(roster,uid){
+    return root.RL27Class27?root.RL27Class27.put(roster,uid,function(p){
+      p.stars=starsFromSkills(p);p.potential=Math.max(p.stars,potentialFromSkills(p)||0);p.rb_talent_tier=p.stars;
+    }):roster;
+  }
   function highSchoolOpeningRoster(team,year){
     var uid=Number(ds_map_find_value(team,'uid')),profile=highSchoolProfile(uid,ds_map_find_value(team,'rb_hs_class'));
-    return baseSlots.map(function(pos,index){
+    return realSeniors(baseSlots.map(function(pos,index){
       var random=schoolRandom(uid,Math.imul(index+1,0x85ebca6b));
       var base=index<11?profile.offense:index<22?profile.defense:(profile.offense+profile.defense)/2;
       var spread=(random()+random()-1)*1.45;
@@ -642,7 +648,7 @@
       p.potential=potentialFromSkills(p)||p.stars;
       p.rb_talent_tier=p.stars;
       return p;
-    });
+    }),uid);
   }
   // North Dakota State (college UID 217) has an empty community roster.
   // Scale the finished opening roster once, after any authored overrides and
@@ -708,9 +714,15 @@
   }
   function openingRoster(master,team,year,useCommunity){
     if(master.rbHS && ds_map_exists(team,'rb_hs_source')){
-      return reserveDepth(root.RBC27HighSchoolDynastyData.openingRoster().map(function(spec){
+      var school=root.RBC27HighSchoolDynastyData.openingRoster().map(function(spec){
         return schoolPlayer(team,year,spec);
-      }));
+      });
+      if(Number(year)===1){
+        realSeniors(school,ds_map_find_value(team,'rb_hs_source'));
+        school.forEach(function(p){if(p.rl27_class)p.age=FIRST_AGE+3;}); // seniors
+      }
+      reserveDepth(school);
+      return root.RL27Class27?root.RL27Class27.start(school):school;
     }
     var info=prestigeTier(master,team),roster=[],rows=useCommunity?communityRowsFor(team):null;
     for(var i=0;i<baseSlots.length;i++){

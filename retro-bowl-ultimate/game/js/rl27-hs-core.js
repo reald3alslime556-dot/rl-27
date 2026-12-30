@@ -60,7 +60,7 @@
   var memo = {key: '', list: null};
   // info = {seed, school, state, pos, rivals: [school names], schools}
   function base(info) {
-    var key = [info.seed, info.school, info.pos, info.rivals.length, info.schools.length].join('|');
+    var key = [info.seed, info.school, info.pos, info.rivals.length, info.schools.length, info.real ? 'real' : ''].join('|');
     if (memo.key === key) return memo.list;
     var rnd = stream(hash('class' + info.seed)), list = [], used = {};
     function name() { var n; do n = pick(FIRST, rnd()) + ' ' + pick(LAST, rnd()); while (used[n]); used[n] = 1; return n; }
@@ -71,6 +71,12 @@
       list.push(p);
     }
     for (var i = 1; i <= K.size; i++) add('n' + i, i, weighted(POS, rnd()), weighted(STATE, rnd()), pick(TOWN, rnd()) + ' ' + pick(KIND, rnd()));
+    // The real class of 2027 holds the top places; the rest of the country fills in behind.
+    (info.real || []).forEach(function (r, i) {
+      var p = list[i]; if (!p) return;
+      p.name = r.name; p.pos = r.pos; p.state = r.state; p.school = r.school;
+      if (info.schools.some(function (s) { return Number(s.uid) === r.uid; })) { p.uid = r.uid; p.week = 0; } // he has picked
+    });
     // Your side: one real star, then a spread. Never your own position.
     var spots = ['QB', 'WR', 'RB', 'DL', 'LB', 'DB', 'OL', 'TE'].filter(function (p) { return p !== info.pos; });
     [40 + rnd() * 200, 190 + rnd() * 200, 420 + rnd() * 400, 700 + rnd() * 700, 900 + rnd() * 600].forEach(function (place, n) {

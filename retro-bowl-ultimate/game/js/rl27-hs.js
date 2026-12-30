@@ -20,12 +20,12 @@
   // ---- The saved part ------------------------------------------------------------------
   function book(h) {
     var j = h.journey || (h.journey = {}), d = j.hs27;
-    if (!d) d = j.hs27 = {seed: K.hash((h.fname || '') + (h.lname || '') + (h.school && h.school.uid) + Math.random()) % 1e6, mail: {}, peers: {}, mates: {}, camps: {left: K.K.camps, week: -1, list: []}, news: []};
+    if (!d) d = j.hs27 = {real: 2027, seed: K.hash((h.fname || '') + (h.lname || '') + (h.school && h.school.uid) + Math.random()) % 1e6, mail: {}, peers: {}, mates: {}, camps: {left: K.K.camps, week: -1, list: []}, news: []};
     return d;
   }
   function info(h, st) {
     return {seed: book(h).seed, school: h.school ? h.school.name : 'HIGH SCHOOL', state: h.school && h.school.stateCode || st.homeState || '', pos: st.position || h.position || 'QB',
-      rivals: (h.schedule || []).map(function (g) { return g.name; }), schools: st.pool || []};
+      rivals: (h.schedule || []).map(function (g) { return g.name; }), schools: st.pool || [], real: book(h).real === 2027 && root.RL27Class27 ? root.RL27Class27.board() : null};
   }
   var cache = {};
   function ranks(h, st) {
