@@ -491,6 +491,14 @@
     person: personOf,
     people: peopleOf,
     staff: staffOf,
+    // RL 27 (rl27-feud.js): put this person in charge of school t now. who = {n, age, w, l, q}
+    hire: function (m, t, who) {
+      if (!namedOn() || !m || !m.gmlteamlist || m.rbHS || !exists(t) || yours(m, t) || division(m, t) < 1) return null;
+      var year = Number(m.gmlyear) || 1, P = loadPeople(m), old = personAt(P, m, t, year); quality(t); old.uid = 0; old.why = 'left'; old.out = year;
+      var c = newPerson(P, m, Number(get(t, 'uid')), year, who.age); c.n = who.n; c.w = who.w || 0; c.l = who.l || 0;
+      set(t, 'rb_coach_id', c.id); set(t, 'rb_coach_q', clamp(who.q == null ? 1 : who.q, -2.5, 2.5)); set(t, 'rb_coach_rep', .1); set(t, 'rb_coach_since', year); savePeople(m, P);
+      return copy(c);
+    },
     realOn: realOn,
     namedOn: namedOn,
     // Hidden quality, -2.5..2.5 (0 until set). cpu-brain.js reads it.
