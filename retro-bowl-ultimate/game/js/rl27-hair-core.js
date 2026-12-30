@@ -104,10 +104,10 @@
     '...#+#o#+#o#+#o#+#o#...',
     '..#o#+#o#+.#o.#+#o#+#..',
     '..#+#o#+#o.#+.#o#+#o#..',
-    '..#o#+#.#+.#o.#.#o#+#..',
-    '..#+#o#.#o......#+#o#..',
-    '..#o#+#.#+......#o#+#..',
-    '..#+#o#.#t......#+#o#..',
+    '..#o#+#.#t.#t.#.#o#+#..',
+    '..#+#o#.........#+#o#..',
+    '..#o#+#.........#o#+#..',
+    '..#+#o#.........#+#o#..',
     '..#o#+#.........#o#+#..',
     '..#+#o#.........#+#o#..',
     '..#o#+#.........#o#+#..',
@@ -341,7 +341,7 @@
     var skin = best ? best.split(',').map(Number) : [116, 65, 43], edge = mix(skin, [40, 12, 0], 0.2);
     for (y = 1; y < 8; y++) for (x = 8; x < 25; x++) { i = at(x, y); if (!i || skinny(i) && Math.abs(i[0] - skin[0]) < 60 && Math.abs(i[1] - skin[1]) < 50 || y > 5 && Math.abs(i[0] - edge[0]) < 12) continue; if (/^(255,0,0|128,0,0|158,158,158|255,0,255|0,255,0|0,0,255|128,0,128|255,255,255)$/.test(i.join())) continue; k = i.join(); hair[k] = (hair[k] || 0) + 1; if (!natural || hair[k] > hair[natural]) natural = k; }
     Object.keys(hair).forEach(function (k) { var c = k.split(',').map(Number); if (hair[k] > hair[natural] * 0.3 && sum(k) > sum(natural) && Math.max.apply(null, c) - Math.min.apply(null, c) > 24) natural = k; }); // the hair, not its outline
-    for (y = 9; y < 12; y++) for (x = 11; x < 22; x++) { i = at(x, y); if (i && /^(255,0,0|128,0,0)$/.test(i.join())) set(x, y, skin); } // the last row of a headband
+    for (y = 9; y < 12; y++) for (x = 11; x < 22; x++) { i = at(x, y); if (i && /^(255,0,0|128,0,0|0,255,0|0,128,0)$/.test(i.join())) set(x, y, skin); } // the last row of a headband
     // His own hair comes off: everything over the brow, then what hung beside the face.
     for (y = 0; y < 18; y++) for (x = 0; x < 32; x++) if (y < 9 || x < 10 || x > 22) set(x, y, null);
     if (clean) for (y = 18; y < 36; y++) for (x = 0; x < 32; x++) if (y > 22 || x < 13 || x > 19) { i = (y * W + x) * 4; set(x, y, clean[i + 3] ? [clean[i], clean[i + 1], clean[i + 2]] : null); }
@@ -351,9 +351,18 @@
     for (y = 9; y < 18; y++) [10, 22].forEach(function (x) { set(x, y, y > 9 && y < 13 ? edge : null); });
     var c = shades(COLORS[o.color || 0] && COLORS[o.color || 0][1] || natural && soft(natural.split(',').map(Number)) || [31, 27, 27]), tip = TIPS[o.tips || 0] && TIPS[o.tips || 0][1];
     o.tone = c.o; c.t = tip === 'team' ? o.team || c['+'] : tip || c['+']; c.d = mix(c.o, c['#'], 0.45); c.f = mix(skin, c.o, 0.45); c.p = mix(skin, c.o, 0.12); c.l = mix(skin, c.o, 0.2);
+    ['x', 'y', 'z'].forEach(function (k, i) { c[k] = !s.dye || !tip && sum(c.o.join()) > sum(s.dye[1].join()) ? c['#o+'.charAt(i)] : tip ? shades(tip === 'team' ? o.team || [200, 40, 40] : tip)['#o+'.charAt(i)] : s.dye[i]; });
+    // His eyes stay clear whatever hangs over his forehead: some heads have them a row or two higher.
+    var eyes = {}; for (y = 9; y < 14; y++) for (x = 12; x < 21; x++) { i = at(x, y); if (i && Math.min(i[0], i[1], i[2]) > 185) [-1, 0, 1].forEach(function (n) { if (x + n > 11 && x + n < 21) eyes[y * W + x + n] = at(x + n, y); }); }
     s.rows.forEach(function (r, j) { for (var q = 0, l = 16 - (r.length - 1) / 2; q < r.length; q++) if (c[r[q]]) set(l + q, s.top + j, c[r[q]]); });
+    function under(x, y) { var p = at(x, y); return s.dye && p && [c.x, c.y, c.z].some(function (q) { return q.join() === p.join(); }) ? c.x : c['#']; } // in shadow, dyed if the lock beside it is
     // Long hair is behind his neck too: no daylight between it and his jaw.
-    if (s.back > 1) for (y = 9; y < Math.min(21, s.top + s.rows.length); y++) { for (x = 5; x < 16 && !at(x, y); x++); for (; x < 16; x++) if (!at(x, y)) set(x, y, c['#']); for (x = 27; x > 16 && !at(x, y); x--); for (; x > 16; x--) if (!at(x, y)) set(x, y, c['#']); }
+    if (s.back > 1) for (y = 9; y < Math.min(21, s.top + s.rows.length); y++) { for (x = 5; x < 16 && !at(x, y); x++); for (; x < 16; x++) if (!at(x, y)) set(x, y, under(x - 1, y)); for (x = 27; x > 16 && !at(x, y); x--); for (; x > 16; x--) if (!at(x, y)) set(x, y, under(x + 1, y)); }
+    Object.keys(eyes).forEach(function (k) { set(k % W, Math.floor(k / W), eyes[k]); });
+    // Background can never show through a hole between hair, head and collar.
+    var out = {}, q = [], p; for (y = 0; y < 30; y++) q.push([0, y], [31, y]); for (x = 0; x < 32; x++) q.push([x, 0]);
+    while ((p = q.pop())) { x = p[0]; y = p[1]; if (x < 0 || y < 0 || x > 31 || y > 29 || out[y * W + x] || at(x, y)) continue; out[y * W + x] = 1; q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+    if (!s.bald) for (y = 0; y < 21; y++) for (x = 1; x < 31; x++) if (!at(x, y) && !out[y * W + x]) set(x, y, under(x - 1, y));
     var band = BANDS[o.band || 0] && BANDS[o.band || 0][1]; if (band) { if (band === 'team') band = o.team || [200, 40, 40]; for (x = 11; x <= 21; x++) { set(x, 7, band); set(x, 8, mix(band, [0, 0, 0], 0.25)); } }
     return true;
   }
@@ -363,6 +372,6 @@
   function tone(o) { o = o || {}; return COLORS[o.color || 0] && COLORS[o.color || 0][1] || o.natural || [31, 27, 27]; }
   function style(cut) { return STYLES[cut - FIRST] || null; }
 
-  var api = {FIRST: FIRST, STYLES: STYLES, COUNT: FIRST + STYLES.length, byName: byName, COLORS: names(COLORS), TIPS: names(TIPS), BANDS: names(BANDS), rgb: COLORS, tips: TIPS, style: style, put: put, tone: tone, shades: shades};
+  var api = {add: add, FIRST: FIRST, STYLES: STYLES, COUNT: FIRST + STYLES.length, byName: byName, COLORS: names(COLORS), TIPS: names(TIPS), BANDS: names(BANDS), rgb: COLORS, tips: TIPS, style: style, put: put, tone: tone, shades: shades};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RL27HairCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

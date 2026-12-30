@@ -5,7 +5,7 @@
   var B=root?.RBC27CareerBuilder, G=root?.RBC27CareerGear, H=root?.RBC27Journey;
   var C=root?.RBC27Career, R=root?.RBC27, UI=root?.RBC27UI;
   // Drawn hairstyles (rl27-hair-core.js): cut 9 and up.
-  var K=root?.RL27HairCore||(typeof require==='function'?require('./rl27-hair-core.js'):null);
+  var K=root?.RL27HairCore||(typeof require==='function'?require('./rl27-hair-stars.js'):null);
   var outfits=['HOME','AWAY','RIVALRY','COLD WEATHER','BOWL','SPECIAL'];
   var appearances=[
     ['skin','SKIN',['DARK','MEDIUM','LIGHT']],
@@ -471,10 +471,10 @@
     var tip=draft.tab===0?'Gloves also appear on the field.':'Card only. Buy field gear in the store.';
     var hair=title==='APPEARANCE'&&draft.tab===1;
     if(title==='APPEARANCE')tip=['Changing heads resets facial features.',a.cut>=K.FIRST?'A helmet covers it in games.':'Tips need a named style.','Eyes and brows move as a pair.','Tints visible eyes and lips only.'][draft.tab];
-    if(!(hair&&draft.all))out+=ui.text(tip,181,204,hair?160:289,26,8,dim)+(hair?H.button('ALL STYLES',345,202,125,30,function(){draft.all=1;}):'');
+    if(!(hair&&draft.all))out+=ui.text(tip,181,204,hair?160:289,26,8,dim)+(hair?H.button('ALL STYLES',345,202,125,30,function(){draft.star=a.cut>=K.STARS;draft.all=1;}):'');
     // Every cut on your own head, fourteen to a page.
     if(hair&&draft.all){
-      var cuts=K.STYLES.map(function(_,i){return K.FIRST+i;}).concat([0,1,2,3,4,5,6,7,8].filter(function(i){return i!==a.face+1;}));
+      var stars=!!draft.star,cuts=K.STYLES.map(function(_,i){return K.FIRST+i;}).filter(function(i){return !!K.style(i).star===stars;}).concat(stars?[]:[0,1,2,3,4,5,6,7,8].filter(function(i){return i!==a.face+1;}));
       var last=Math.ceil(cuts.length/14)-1,at=Math.min(last,draft.all-1),named=function(i){return i>=K.FIRST?K.STYLES[i-K.FIRST].name:i?'CUT '+i:'BASE';};
       out='';
       cuts.slice(at*14,at*14+14).forEach(function(cut,i){
@@ -483,9 +483,9 @@
         out+=ui.box(l,t,64,98,now?'#514370':'#281e3c')+portrait({...x,s:s},l+2,t+2,60,'hair')+
           H.button(named(cut),l+2,t+66,60,30,function(){a.cut=cut;draft.all=0;},now?'j-selected':'j-tab');
       });
-      return {title:'HAIRSTYLES',extra:out,footer:H.button('<',166,237,40,29,function(){draft.all=(at+last)%(last+1)+1;},'j-tab')+
+      return {title:stars?'FACE SCAN HAIR':'HAIRSTYLES',extra:out,footer:H.button('<',166,237,40,29,function(){draft.all=(at+last)%(last+1)+1;},'j-tab')+
         ui.text((at+1)+' / '+(last+1),208,237,54,29,8,gold,'center')+H.button('>',264,237,40,29,function(){draft.all=(at+1)%(last+1)+1;},'j-tab')+
-        H.button('BACK',337,237,133,29,function(){draft.all=0;},'j-primary')};
+        H.button(stars?'REGULAR CUTS':'FACE SCANS',309,237,98,29,function(){draft.star=!stars;draft.all=1;},'j-selected')+H.button('BACK',411,237,59,29,function(){draft.all=0;},'j-primary')};
     }
     function confirm(){
       B.build(x.s).look={...a};

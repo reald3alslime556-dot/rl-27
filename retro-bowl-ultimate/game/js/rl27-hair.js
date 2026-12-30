@@ -28,7 +28,7 @@
     var a = look(); if (!a) return; var s = K.style(a.cut), sp = p.sprite_index, H = root.RBC27Helmet, at = H && H.head && H.head(sp, p.image_index); if (!s || !at) return;
     var sx = num(p.image_xscale, 1) || 1, sy = num(p.image_yscale, 1) || 1, ox = num(root.sprite_get_xoffset(sp)), oy = num(root.sprite_get_yoffset(sp)), X = num(p.x), Y = num(p.y) - num(p.gmlz);
     var flat = FLAT.test(root.sprite_get_name(sp)), ink = K.shades(tone(a, p.gmlpmap)), l = at.minX, r = at.maxX, t = at.minY, b = at.maxY, w = r - l + 1, i;
-    var tip = a.tips ? K.tips[a.tips][1] : null; if (tip === 'team') tip = p.gmlshirt && p.gmlshirt.length >= 3 ? [p.gmlshirt[2], p.gmlshirt[1], p.gmlshirt[0]].map(function (v) { return Math.round(v <= 1 ? v * 255 : v); }) : [241, 185, 50]; tip = tip || ink['+'];
+    var tip = a.tips ? K.tips[a.tips][1] : null; if (tip === 'team') tip = p.gmlshirt && p.gmlshirt.length >= 3 ? [p.gmlshirt[2], p.gmlshirt[1], p.gmlshirt[0]].map(function (v) { return Math.round(v <= 1 ? v * 255 : v); }) : [241, 185, 50]; tip = tip || s.dye && s.dye[1] || ink['+'];
     function px(u, v, w, h, c) { var x1 = X + (u - ox) * sx, x2 = X + (u + w - ox) * sx, y1 = Y + (v - oy) * sy, y2 = Y + (v + h - oy) * sy; root.draw_set_color(bgr(c)); root.draw_rectangle(Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2) - 0.5, Math.max(y1, y2) - 0.5, false); }
     root.draw_set_alpha(1);
     var skin = [p.gmlcol_skin_r, p.gmlcol_skin_g, p.gmlcol_skin_b].map(function (v) { return Math.round(num(v) * (num(v) <= 1 ? 255 : 1)); }), deep = Math.max(2, Math.round((b - t + 1) * 0.45));
@@ -45,7 +45,7 @@
     if (s.side) px(l - 1, t + 1, 1, deep + 1, ink.o);
     if (s.back) { // hanging off the back of the head, trailing a little when he runs
       var n = Math.min(4, s.back), run = Math.abs(num(p.hspeed)) + Math.abs(num(p.speed)) > 0.4 || /run/.test(root.sprite_get_name(sp)), sway = run ? Math.floor(num(p.image_index)) % 2 : 0;
-      for (i = 0; i < n; i++) { var lag = run && i > 1 ? 1 : 0, end = i === n - 1; px(l - lag - (end ? sway : 0), b - 1 + i, end ? 1 : 2, 1, end && a.tips ? tip : i % 2 ? ink['+'] : ink.o); }
+      for (i = 0; i < n; i++) { var lag = run && i > 1 ? 1 : 0, end = i === n - 1; px(l - lag - (end ? sway : 0), b - 1 + i, end ? 1 : 2, 1, end && (a.tips || s.dye) ? tip : i % 2 ? ink['+'] : ink.o); }
     }
     root.draw_set_color(16777215); api.last = {name: s.name};
   }
