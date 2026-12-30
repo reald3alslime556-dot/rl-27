@@ -141,3 +141,5 @@ import hand27j
 hand27j.apply(STARS)
 import hand27k
 hand27k.apply(STARS)
+import hand27l
+hand27l.apply(STARS)
