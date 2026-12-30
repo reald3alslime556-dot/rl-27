@@ -21,8 +21,25 @@ def georges(): # a black skull cap, his curly dreads coming out behind his ears
         for x in (5, 6, 7, 8, 23, 24, 25, 26):
             if g[y][x] == '.' and g[y][x - 1] != '.' and g[y][x + 1] != '.': g[y][x] = 'k'
     return '\n'.join(''.join(r) for r in g)
+NEW['Jalen Brewster'] = dict(A, skin='7b4b32', w=8, mouth='', lips=2, eye='squint', nose='broad', brow='line', bw=2, ears=0, chain='b9bcc4', hr='0f0c0b', hl='4a352a',
+    bm=(17, ['.sss', '...s', '', '', '', '', 'sss', 'bbs']), pal=dict(m='271d19', t='4b3224', T='7a5538'), clean=1)
+def brewster(): # locs parted in the middle, down past his cheeks, lighter toward the ends
+    g = [['.'] * 32 for _ in range(36)]
+    IN = [(2, 0), (4, 0), (5, 2), (6, 3), (8, 4), (11, 5), (14, 6), (30, 6)]
+    L = [[(2, 1), (4, 2), (6, 4), (8, 5), (12, 6), (22, 7)], [(2, 2), (4, 4), (7, 6), (11, 7), (17, 8), (23, 8)], [(2, 3), (4, 6), (7, 8), (13, 9), (21, 9)], [(3, 6), (5, 8), (9, 10), (20, 10)]]
+    def inner(y):
+        a = max(p for p in IN if p[0] <= y); b = min(p for p in IN if p[0] >= y); return a[1] if a == b else round(a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]))
+    for right in (0, 1):
+        P = [line([(y + (right and i % 2 and y > 15), x) for y, x in p]) for i, p in enumerate(L)]
+        for y in range(2, 23):
+            out = max([x for p in P for q, x in p if q == y] + [3])
+            for d in range(inner(y), out + 1): g[y][16 + d if right else 15 - d] = 'k'
+        for n, p in enumerate(P):
+            for y, d in p: g[y][16 + d if right else 15 - d] = ('T' if (y + n) % 3 == 0 else 't') if y > 15 + n % 2 else 'K' if (y + n + right) % 3 == 0 else 'm'
+    for x, c in ((14, 'm'), (15, 'k'), (17, 'm')): g[1][x] = c
+    return '\n'.join(''.join(r) for r in g)
 def apply(S):
     for n, k in NEW.items():
         o = S[n] = dict(k); h = o['skin']; v = int(h[:2], 16) * .3 + int(h[2:4], 16) * .59 + int(h[4:], 16) * .11
         o['tone'] = next((t for lim, t in ((62, 1), (80, 2), (98, 3), (122, 4), (150, 5), (172, 7)) if v < lim), 8)
-        o['map'] = georges() if n.startswith('David') else tidy(o['map'])
+        o['map'] = georges() if n.startswith('David') else brewster() if n == 'Jalen Brewster' else tidy(o['map'])

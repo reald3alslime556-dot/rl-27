@@ -15,7 +15,7 @@
   function hash(s) { var h = 2166136261, i; s = String(s); for (i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return (h ^ h >>> 15) >>> 0; }
   // name, skin 0-2, where his old face sat on the sheet. '' keeps the old face.
   var TWINS = {'byron-murphy': 1, 'ben-roberts': 1}; // the star is a corner and a linebacker; the lineman of the same name is somebody else
-  var SENIORS = {'david-gabriel-georges': 1, 'elijah-haven': 1}; // real class of 2027 players with their own face, high school included
+  var SENIORS = {'david-gabriel-georges': 1, 'elijah-haven': 1, 'jalen-brewster': 1}; // real class of 2027 players with their own face, high school included
   function pick(list, stars, name, skin, x, y, set, lineman) {
     var key = plain(name).replace(/ /g, '-'), h; if (!key) return ''; if (stars[key] && !(lineman && TWINS[key])) return key; if (key.indexOf('-') < 0 || !(skin >= 0 && skin <= 2)) return '';
     h = hash(key + '|' + (x || 0) + '|' + (y || 0) + '|' + (set || 0)); return h % 2 ? 'any-' + skin + '-' + (h >>> 8) % list.bank : ''; // the other half keep the faces that came with the game

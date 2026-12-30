@@ -117,7 +117,7 @@
   ];
   // skill, strength, speed, stamina of a five-star
   var BARS = {QB: [9, 8, 8, 9], RB: [9, 8, 10, 9], WR: [9, 6, 10, 9], TE: [9, 9, 8, 9], OL: [10, 10, 6, 9], DL: [10, 9, 8, 9], LB: [9, 9, 9, 9], DB: [9, 7, 10, 9], S: [9, 8, 9, 9]};
-  var SKIN = {'David Gabriel Georges': 0, 'Elijah Haven': 0}; // the two with drawn faces; both are 18
+  var SKIN = {'David Gabriel Georges': 0, 'Elijah Haven': 0, 'Jalen Brewster': 0}; // the ones with drawn faces; all are 18
   var KEYS = ['Skill', 'Strength', 'Speed', 'Stamina'], SPOTS = {LB: ['OLB', 'MLB']};
   function bars(row, place) { return BARS[row[1]].map(function (v, i) { return v - (place > 32 && i === 0 ? 1 : 0) - (place > 65 && i === 1 ? 1 : 0); }); }
   function school(uid) { var id = Number(uid) % 100000, out = []; if (id > 0) LIST.forEach(function (r, i) { if (r[2] === id) out.push({row: r, place: i + 1}); }); return out; }
