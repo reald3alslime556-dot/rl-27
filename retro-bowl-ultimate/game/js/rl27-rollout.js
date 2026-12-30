@@ -4,8 +4,8 @@
  * The native passer drops back and stands there for as long as you hold the
  * aim. Here a second input walks him out of the pocket and the aim, the arc
  * and the release stay the game's own:
- *  - Touch: a ROLL stick for your other thumb, in the bottom corner away from
- *    where the aim started. It is a page element, so the engine never sees that
+ *  - Touch: a stick for your other thumb, in the bottom corner away from
+ *    where you aim. It comes to your thumb. It is a page element, so the engine never sees that
  *    finger (a second finger on the field changes the pass type).
  *  - Keyboard: WASD, the arrow keys or IJKL while the mouse aims.
  *  - Gamepad: the stick that isn't aiming.
@@ -120,43 +120,56 @@
   });
 
   // ---- The ROLL stick (touch) ----------------------------------------------------------------
-  var box = null, knob = null, aim = null, SIZE = 80; // CSS pixels
-  root.addEventListener('pointerdown', function (e) {
-    if (e.target && e.target.tagName === 'CANVAS' && e.isPrimary !== false) aim = {touch: e.pointerType === 'touch', x: e.clientX};
-  }, true);
+  // It waits in the bottom corner away from your aiming thumb. Land anywhere near it and it comes
+  // to your thumb, then trails it, the same as the DRAG TO RUN stick.
+  var zone = null, box = null, knob = null, touch = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches), S = 48, KN = 22, base = null, at = '', side = 'left';
+  try { side = root.localStorage.getItem('rl27-roll') === 'right' ? 'right' : 'left'; } catch (_) {}
+  // The thumb you aim with sends the stick to the other corner. A quick tap to snap the ball is not an aim: he has to have the ball while it is down.
+  var aim = null;
+  root.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; if (touch && !thumb && !aim && e.target && e.target.tagName === 'CANVAS') aim = {id: e.pointerId, x: e.clientX, t: Date.now()}; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (n) { root.addEventListener(n, function (e) { if (aim && aim.id === e.pointerId) aim = null; }, true); }); root.addEventListener('blur', function () { aim = null; drop(); });
+  function turn(r) { if (!aim || thumb || Date.now() - aim.t < 130) return; var want = aim.x < r.left + r.width / 2 ? 'right' : 'left'; if (want === side) return; side = want; try { root.localStorage.setItem('rl27-roll', side); } catch (_) {} }
+  function art(n, paint) { var c = doc.createElement('canvas'); c.width = c.height = n; paint(c.getContext('2d')); c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none'; return c; }
+  function disc(g, n, rings) { for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { var d = Math.hypot(x - n / 2 + 0.5, y - n / 2 + 0.5), c = null; rings.forEach(function (r) { if (d <= r[0]) c = r[1]; }); if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } } }
   function build() {
-    box = doc.createElement('div'); box.id = 'rl27-roll'; box.setAttribute('aria-label', 'Roll out');
-    box.style.cssText = 'position:fixed;z-index:70;display:none;opacity:.6;width:' + SIZE + 'px;height:' + SIZE + 'px;box-sizing:border-box;border:3px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(10,12,24,.42);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#fff;font-weight:bold;font-size:11px;text-align:center';
-    knob = doc.createElement('div'); knob.textContent = 'ROLL';
-    knob.style.cssText = 'position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;line-height:42px;border-radius:50%;background:rgba(255,255,255,.9);color:#14182a;pointer-events:none';
-    box.appendChild(knob); doc.body.appendChild(box);
-    var ui = doc.querySelector('.rbc-ui-screen'); if (ui) box.style.fontFamily = root.getComputedStyle(ui).fontFamily;
-    box.addEventListener('pointerdown', function (e) {
-      if (thumb) return;
-      try { box.setPointerCapture(e.pointerId); } catch (_) {}
-      thumb = {id: e.pointerId, x: null, y: null}; box.style.opacity = '.9'; drag(e);
+    zone = doc.createElement('div'); zone.id = 'rl27-roll'; zone.setAttribute('aria-label', 'Roll out');
+    zone.style.cssText = 'position:fixed;z-index:70;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+    box = doc.createElement('div'); box.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;will-change:transform'; zone.appendChild(box);
+    box.appendChild(art(S, function (g) {
+      disc(g, S, [[23.5, '#0A1420'], [22.5, '#E8EEF6'], [20.5, '#0A1420'], [19.5, '#22344C']]); g.fillStyle = '#E8EEF6';
+      for (var i = 0; i < 4; i++) { [[23 - i, 7 + i, 2 + i * 2, 1], [23 - i, 40 - i, 2 + i * 2, 1], [7 + i, 23 - i, 1, 2 + i * 2], [40 - i, 23 - i, 1, 2 + i * 2]].forEach(function (r) { g.fillRect(r[0], r[1], r[2], r[3]); }); }
+    }));
+    knob = doc.createElement('div'); knob.style.cssText = 'position:absolute;left:0;top:0;will-change:transform'; box.appendChild(knob);
+    knob.appendChild(art(KN, function (g) { disc(g, KN, [[10.8, '#0A1420'], [9.6, '#1F7A4C'], [8.4, '#74E5BD']]); g.fillStyle = '#E3FFF3'; g.fillRect(7, 5, 5, 1); g.fillRect(6, 6, 3, 1); g.fillRect(5, 7, 2, 2); }));
+    doc.body.appendChild(zone);
+    zone.addEventListener('pointerdown', function (e) {
+      e.stopPropagation(); if (thumb) return;
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+      base = {x: e.clientX, y: e.clientY}; thumb = {id: e.pointerId, x: null, y: null, px: e.clientX, py: e.clientY};
     });
-    box.addEventListener('pointermove', function (e) { if (thumb && thumb.id === e.pointerId) drag(e); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { box.addEventListener(n, function (e) { if (thumb && thumb.id === e.pointerId) drop(); }); });
-    ['touchstart', 'touchmove', 'touchend', 'contextmenu'].forEach(function (n) { box.addEventListener(n, function (e) { if (e.cancelable) e.preventDefault(); }, {passive: false}); });
+    zone.addEventListener('pointermove', function (e) { if (thumb && thumb.id === e.pointerId) drag(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { zone.addEventListener(n, function (e) { if (thumb && thumb.id === e.pointerId) drop(); }); });
+    ['touchstart', 'touchmove', 'touchend', 'contextmenu'].forEach(function (n) { zone.addEventListener(n, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, {passive: false}); });
   }
   function drag(e) {
-    var r = box.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = Math.hypot(x, y), far = SIZE * 0.36, k = d > far ? far / d : 1;
-    knob.style.transform = 'translate(' + x * k + 'px,' + y * k + 'px)';
-    if (d < 9) { thumb.x = thumb.y = null; return; }
-    var f = Math.min(1, d / far) / d; thumb.x = x * f; thumb.y = y * f;
+    var far = size() * 0.36, dx = e.clientX - base.x, dy = e.clientY - base.y, d = Math.hypot(dx, dy);
+    thumb.px = e.clientX; thumb.py = e.clientY;
+    if (d > far) { base.x = e.clientX - dx / d * far; base.y = e.clientY - dy / d * far; } // the base trails the thumb
+    if (d < 5) { thumb.x = thumb.y = null; return; }
+    var f = Math.min(1, 0.35 + 0.65 * d / far) / d; thumb.x = dx * f; thumb.y = dy * f; // a small push already gets him moving
   }
-  function drop() { thumb = null; if (knob) { knob.style.transform = ''; box.style.opacity = '.6'; } }
+  function drop() { thumb = null; base = null; }
+  function hide() { if (zone && zone.style.display !== 'none') { zone.style.display = 'none'; at = ''; } if (thumb) drop(); }
+  function size() { return Math.max(72, Math.min(112, root.innerHeight * 0.23)); }
   function place() {
-    var p = aim && aim.touch && !(root.global && root.global.gmlgamepad) ? passer() : null;
-    if (!p) { if (box && box.style.display !== 'none') { box.style.display = 'none'; drop(); } return; }
-    if (!box) build();
-    if (box.style.display === 'block') return;
-    var r = doc.getElementById('canvas').getBoundingClientRect(), right = aim.x < r.left + r.width / 2;
-    box.style.left = (right ? Math.min(r.right, root.innerWidth) - SIZE - 10 : Math.max(r.left, 0) + 10) + 'px';
-    box.style.top = Math.min(r.bottom, root.innerHeight) - SIZE - 4 + 'px';
-    box.style.display = 'block';
+    if (!touch && !thumb || root.global && root.global.gmlgamepad || !passer()) return hide();
+    if (!zone) build();
+    var r = doc.getElementById('canvas').getBoundingClientRect(); turn(r); var n = size(), L = Math.max(0, r.left), X = Math.min(root.innerWidth, r.right), Y = Math.min(root.innerHeight, r.bottom), w = Math.min(n * 2.1, (X - L) * 0.32), h = n * 1.7, left = side === 'left' ? L : X - w, top = Y - h, k = [side, Math.round(L), Math.round(X), Math.round(Y), Math.round(n)].join();
+    if (k !== at && !thumb) { at = k; zone.style.left = left + 'px'; zone.style.top = top + 'px'; zone.style.width = w + 'px'; zone.style.height = h + 'px'; zone.style.display = 'block'; box.style.width = box.style.height = n + 'px'; knob.style.width = knob.style.height = n * KN / S + 'px'; }
+    var z = zone.getBoundingClientRect(), cx = thumb ? base.x : side === 'left' ? z.left + n * 0.5 + 26 : z.right - n * 0.5 - 26, cy = thumb ? base.y : z.bottom - n * 0.5 - 14, ks = n * KN / S;
+    box.style.opacity = thumb ? 0.8 : 0.5; box.style.transform = 'translate(' + (cx - n / 2 - z.left).toFixed(1) + 'px,' + (cy - n / 2 - z.top).toFixed(1) + 'px)';
+    knob.style.transform = 'translate(' + (n / 2 - ks / 2 + (thumb ? thumb.px - base.x : 0)).toFixed(1) + 'px,' + (n / 2 - ks / 2 + (thumb ? thumb.py - base.y : 0)).toFixed(1) + 'px)';
   }
-  (function frame() { try { place(); } catch (_) { if (box) box.style.display = 'none'; drop(); } root.requestAnimationFrame(frame); })();
+  (function frame() { try { place(); } catch (_) { hide(); } root.requestAnimationFrame(frame); })();
   api.state = function () { return {passer: passer(), moving: moving, thumb: thumb, out: out, spies: spies.length}; };
 })(typeof window !== 'undefined' ? window : globalThis);
