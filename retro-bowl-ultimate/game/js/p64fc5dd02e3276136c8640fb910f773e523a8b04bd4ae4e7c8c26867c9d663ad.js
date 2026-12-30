@@ -867,6 +867,7 @@
   setInterval(function () {
     try {
       if (C.onlineBusy() || scrimmage || returnToPractice) return;
+      if (root.RL27OT7 && root.RL27OT7.run && root.RL27OT7.run.guest) return; // RL 27: a borrowed player's game is not a high school week
       var h = hs();
       if (!h) { resume(); return; }
       if (h.stage === 'game' && !root.global.rbCollegeExhibition) {

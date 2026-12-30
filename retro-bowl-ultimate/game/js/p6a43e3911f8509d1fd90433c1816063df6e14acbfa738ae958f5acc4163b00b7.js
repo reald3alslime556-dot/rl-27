@@ -644,7 +644,7 @@
     root.gml_Script_draw_hd_text(c,other,16,24,label);
     root.draw_set_valign(0);
   }
-  function drawCareerStats(c,other){
+  function drawCareerStats(c,other){if(root.RL27Duel&&root.RL27Duel.duel)return true; /* RL 27: an online 1-on-1 has its own score */
     var pos=position();
     if(!pos)return false;
     var session=practice(),goal=session&&root.RBC27CareerPractice?.liveGoal?.(session);

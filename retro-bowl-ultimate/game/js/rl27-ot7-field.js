@@ -145,6 +145,7 @@
   function holder(c, b) { try { return b.gmlholder && b.gmlholder !== -4 ? root.yyInst(c, c, b.gmlholder) : null; } catch (_) { return null; } }
   R.modifiers('match.step').add(ID, function () {
     var c = R.controller(); if (!on(c)) { chip(null); return; } unsim();
+    if (game.one && game.one.net) { chip(null); return; } // online: nothing here referees
     if (!game.one) fixTry(c);
     var b = D.ball && D.ball(); if (num(c.gmlstate) !== 2 || !b) { chip(null); return; }
     var st = num(b.gmlstate), h = holder(c, b), dir = num(c.gmldrivedir, 1) === -1 ? -1 : 1, line = num(c.gmlx_scrim);

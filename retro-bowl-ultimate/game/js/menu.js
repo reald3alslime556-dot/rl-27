@@ -11,7 +11,7 @@
     ["SETTINGS", '[data-act="options"]', "", [282, 210, 90, 28]],
     ["CREDITS", "#rbh-credits-tile", "", [378, 210, 90, 28]],
     ["OT7", "#rbh-play-ot7", "7 ON 7", [378, 131, 90, 34]],
-    ["1-ON-1", () => window.RL27OneOne?.open(), "WR VS DB", [186, 170, 90, 34]],
+    ["1-ON-1", () => window.RL27OneOne?.open(), "CPU OR ONLINE", [186, 170, 90, 34]],
     ["LEGENDS", () => window.RL27Specials?.open("legends"), "THE GREATS", [282, 170, 90, 34]],
     ["MASCOTS", () => window.RL27Specials?.open("mascots"), "BIG HEADS", [378, 170, 90, 34]]
   ];
