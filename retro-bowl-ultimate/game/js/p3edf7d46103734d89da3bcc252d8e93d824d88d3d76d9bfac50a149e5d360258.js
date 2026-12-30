@@ -240,7 +240,7 @@
   }
   var receiverStick=makeStick(),receiverKey=null;
   function steerRoute(p,c,b){
-    if(!receiver(p,c)||!p.gmloffense||p.gmldead||Number(c.gmlstate)!==2||Number(c.gmlkicking)!==0||c.rbLivePunt&&!(root.RBC27.on('runControls')&&b.gmlholder==p.id)||![2,3,5,9,13,19].includes(Number(b.gmlstate)))return false;
+    if(!receiver(p,c)||!p.gmloffense||p.gmldead||Number(c.gmlstate)!==2||Number(c.gmlkicking)!==0&&!root.RL27Returns?.free(p)||c.rbLivePunt&&!(root.RBC27.on('runControls')&&b.gmlholder==p.id)&&!root.RL27Returns?.free(p)||![2,3,5,9,13,19].includes(Number(b.gmlstate))&&!root.RL27Returns?.free(p))return false;
     usedAt=Date.now();
     var key=carryKey(p);
     if(receiverKey!==key){receiverKey=key;receiverStick=makeStick();}

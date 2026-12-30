@@ -3,14 +3,17 @@
   const UI = window.RBC27UI;
   /* name, game button, caption, full layout [x, y, w, h] */
   const rows = [
-    ["CONTINUE", "#rbh-backups", "YOUR SAVES", [186, 156, 90, 40]],
-    ["COACH MODE", "#rbh-play-dynasty", "HIGH SCHOOL, COLLEGE OR NFL", [330, 24, 138, 124]],
-    ["MY CAREER", "#rbh-play-career", "HIGH SCHOOL TO THE PROS", [186, 24, 138, 124]],
-    ["EXHIBITION", "#rbh-play-exhibition", "ANY TWO TEAMS", [282, 156, 90, 40]],
-    ["HOW TO PLAY", '#rbh-howto', "", [186, 204, 90, 30]],
-    ["SETTINGS", '[data-act="options"]', "", [282, 204, 90, 30]],
-    ["CREDITS", "#rbh-credits-tile", "", [378, 204, 90, 30]],
-    ["OT7", "#rbh-play-ot7", "7 ON 7", [378, 156, 90, 40]]
+    ["CONTINUE", "#rbh-backups", "YOUR SAVES", [186, 131, 90, 34]],
+    ["COACH MODE", "#rbh-play-dynasty", "HIGH SCHOOL, COLLEGE OR NFL", [330, 20, 138, 104]],
+    ["MY CAREER", "#rbh-play-career", "HIGH SCHOOL TO THE PROS", [186, 20, 138, 104]],
+    ["EXHIBITION", "#rbh-play-exhibition", "ANY TWO TEAMS", [282, 131, 90, 34]],
+    ["HOW TO PLAY", '#rbh-howto', "", [186, 210, 90, 28]],
+    ["SETTINGS", '[data-act="options"]', "", [282, 210, 90, 28]],
+    ["CREDITS", "#rbh-credits-tile", "", [378, 210, 90, 28]],
+    ["OT7", "#rbh-play-ot7", "7 ON 7", [378, 131, 90, 34]],
+    ["1-ON-1", () => window.RL27OneOne?.open(), "WR VS DB", [186, 170, 90, 34]],
+    ["LEGENDS", () => window.RL27Specials?.open("legends"), "THE GREATS", [282, 170, 90, 34]],
+    ["MASCOTS", () => window.RL27Specials?.open("mascots"), "BIG HEADS", [378, 170, 90, 34]]
   ];
   const place = (box) => UI.at(box[0], box[1], box[2], box[3]);
   function mount() {
@@ -35,7 +38,7 @@
     });
     /* These need the engine. The game's own buttons stay disabled until it is up
        and would swallow the click, so remember it and run it when ready. */
-    const needsEngine = [0, 1, 2, 3, 5, 7];
+    const needsEngine = [0, 1, 2, 3, 5, 7, 8, 9, 10];
     const ready = () => !!window.RBC27Home?.state?.ready;
     let waiting = null;
     function press(row) {
@@ -44,7 +47,8 @@
         menu.querySelector('[data-row="' + row + '"]').classList.add("rbm-wait");
         return;
       }
-      home.querySelector(rows[row][1])?.click();
+      const go = rows[row][1];
+      typeof go === "function" ? go() : home.querySelector(go)?.click();
     }
     const gold = "var(--rbu-gold,#b59b5f)";
     const css = document.createElement("style");

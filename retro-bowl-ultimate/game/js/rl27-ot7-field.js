@@ -62,7 +62,7 @@
   }
   function name(c, side) { return String(c.gmlteam_name && c.gmlteam_name[side] || 'OFFENSE'); }
   R.modifiers('commentary.before').add(ID, function (handled, ctx) {
-    var c = ctx.cont; if (handled || !on(c) || num(c.gmlstate) !== 1) return handled;
+    var c = ctx.cont; if (handled || !on(c) || num(c.gmlstate) !== 1) return handled; if (game.one) return game.one.talk(c);
     var stage = num(c.gmlcomm_stage), side = num(c.gmlpossession);
     fixTry(c); unsim(); if (stage === 4) sims(c);
     if (stage === 1 || stage >= 25 && stage <= 29) {
@@ -110,7 +110,7 @@
 
   // ---- The lineup --------------------------------------------------------------------
   R.modifiers('gameplay.beforeSnap').add(ID, function (handled, ctx) {
-    var c = ctx.cont; if (handled || !on(c)) return handled;
+    var c = ctx.cont; if (handled || !on(c)) return handled; if (game.one) { game.one.place(c); game.fresh = false; return handled; }
     var down = num(c.gmldown); fixTry(c);
     if (down >= 1 && down <= 4) {
       if (game.fresh) { place(c); game.fresh = false; }
@@ -122,7 +122,7 @@
     return handled;
   });
   wrap('s_set_up_play', function (native) { return function (c, other, force) {
-    if (!on(c)) return native.apply(this, arguments);
+    if (!on(c)) return native.apply(this, arguments); if (game.one) { game.one.place(c); try { return native.call(this, c, other, true); } finally { lineup(c); game.one.lineup(c, each); } }
     var back = !game.begun && root.RL27OT7.resume(c); game.begun = true;
     if (back) { // a game you left: same score, clock, ball and down
       c.gmlpossession = 1 - back.side; root.gml_Script_s_change_possession(c, other); c.gmldown = back.down; c.gmlscrimmage = back.spot; c.gmlyards = back.yards; game.fresh = back.fresh; c.gmlstate = 1; say(c, 'Back to where you left off. ' + name(c, back.side) + ' ball.', 2, 70); return;
@@ -145,7 +145,7 @@
   function holder(c, b) { try { return b.gmlholder && b.gmlholder !== -4 ? root.yyInst(c, c, b.gmlholder) : null; } catch (_) { return null; } }
   R.modifiers('match.step').add(ID, function () {
     var c = R.controller(); if (!on(c)) { chip(null); return; } unsim();
-    fixTry(c);
+    if (!game.one) fixTry(c);
     var b = D.ball && D.ball(); if (num(c.gmlstate) !== 2 || !b) { chip(null); return; }
     var st = num(b.gmlstate), h = holder(c, b), dir = num(c.gmldrivedir, 1) === -1 ? -1 : 1, line = num(c.gmlx_scrim);
     if (st === 3) game.thrown = true; if (st === 2 || st === 3) shadow(c);

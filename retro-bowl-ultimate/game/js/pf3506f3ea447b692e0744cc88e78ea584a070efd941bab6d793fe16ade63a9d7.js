@@ -131,14 +131,9 @@
       // RL 27: friends on other teams (rl27-recruit.js), college only.
       if (x.setup && root.RL27Hs) apps[9]=[{go:nav('hsHub')},'RECRUITING','cup','#a8472f',root.RL27Hs.unread(x)];
       if (!x.setup && !x.pro && root.RL27Recruit) apps.push([{go:nav('recruits')},'RECRUIT','helmet','#a8472f',root.RL27Recruit.unread(x)]);
-      if (!x.setup && root.RL27Rival?.live(x)) apps.push([{go:nav('rival')},'RIVAL','star_b','#a83a3a']);
       if (!root.RL27Story && x.j.titles27?.some(t=>t.ring)) apps.push([{go:nav('rings')},'RINGS','cup','#b3952e']);
-      // MY STORY (rl27-story.js): in high school it takes the place of NEWS, which is on SNAPGRAM too.
-      const story = root.RL27Story && [{go:nav('story27')},'MY STORY','star_b','#8a4fbf',root.RL27Story.unread(x)];
-      if (story) { if (x.setup) apps[8]=story; else apps.push(story); }
-      if (x.pro && root.RL27OT7Page) apps.push([{go:()=>root.RL27OT7Page.open({pro27:x})},'OT7 CLUB','star_b','#6b8a00']);
-      if (root.RL27Transfer?.live(x)) apps.push([{go:nav('transfer')},'PORTAL','details','#2c7f83',root.RL27Transfer.rows(x.s)?'IN':0]);
-      if (x.pro && root.RL27Trade?.live(x)) apps.push([{go:nav('tradeRequest')},'TRADE','details','#2c7f83',root.RL27Trade.unread(x)]);
+      // Everything that is not the phone's business is under MORE (rl27-menu.js). In high school it takes the place of NEWS.
+      if (x.setup && root.RL27Menu) apps[8]=[{go:nav('menu27')},'MORE','star_b','#8a4fbf',root.RL27Menu.count(x)];
       if(!x.setup){
         let out=ui.phone(8,34,306,197,week,d.fans.toLocaleString('en-US')+' FOLLOWERS');
         const visible=apps.filter((_,i)=>![4,5,8,9].includes(i));

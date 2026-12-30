@@ -136,7 +136,7 @@
     if (g && S) {
       var row = function (l, v, y) { return u.text(l, 18, y, 100, 18, 8, u.gold) + u.text(text(S.lineText(Object.assign({}, v, {position: native(g.two)}))) || 'NOTHING YET', 122, y, 340, 18, 9); };
       out += u.text('YOUR ' + g.two + ' STATS', 18, 151, 300, 14, 8, u.muted) + row('LAST GAME', g.last, 167) + row(g.key, g.year, 186) + row('CAREER', g.all, 205);
-    } else out += u.text('Your grade is your better side, plus extra for the other one.', 18, 158, 444, 18, 9) + u.text('To play both in college, a school has to offer you at both positions.', 18, 180, 444, 18, 9) + u.text('Kicks and punts are still handled by special teams.', 18, 202, 444, 18, 8, u.muted);
-    return {title: 'TWO-WAY PLAYER', extra: out};
+    } else out += u.text('Your grade is your better side, plus extra for the other one.', 18, 158, 444, 18, 9) + u.text('To play both in college, a school has to offer you at both positions.', 18, 180, 444, 18, 9) + u.text('Every snap burns gas. Tap REST before a snap to sit out a drive.', 18, 202, 444, 18, 8, u.muted);
+    var P = root.RL27TwoPlan; return {title: 'TWO-WAY PLAYER', extra: out, footer: !open && two && P ? P.footer(x) : ''};
   });
 })(typeof window !== 'undefined' ? window : globalThis);

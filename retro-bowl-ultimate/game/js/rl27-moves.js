@@ -21,7 +21,7 @@
   var R = root.RBC27, K = root.RL27MovesCore, D = root.RBDefense, DC = root.RBC27DefenseControls, X = root.RL27XFactor, F = root.RL27Celebrations, doc = root.document, ID = 'rl27Moves';
   if (!R || !K || !D || !DC || !DC.lib || !root.JSON_game || root.RL27Moves) return;
   R.feature({id: ID, area: 'gameplay', name: 'RL 27 trench moves and strips', default: true, online: 'off'});
-  var lib = DC.lib, rnd = Math.random, api = root.RL27Moves = {enabled: true, log: [], can: can, go: go};
+  var lib = DC.lib, rnd = Math.random, api = root.RL27Moves = {enabled: true, log: [], can: can, go: go, pose: function (p, k) { pose(p, k); }};
   function num(v) { v = Number(v); return Number.isFinite(v) ? v : 0; }
   function live() { return api.enabled && R.on(ID) && !R.online(); }
   function now() { return root.performance.now(); }
@@ -127,6 +127,7 @@
     swim: {ms: 420, frames: 8, pose: function (t) { var k = hump(t); return fig({h: [2, -14], s: [1, -11], ab: [mix(3, 5, k), mix(-9, -15, k), mix(4, 9, t), mix(-6, -16, k)], a: [-3, -9, 1, -8], l: [mix(-3, 2, t), -4, mix(-4, 4, t), -1], lb: [mix(3, -1, t), -4, mix(4, -3, t), -1]}); }},
     bull: {ms: 820, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 8); return fig({h: [4, -12.6], s: [3, -10.2], p: [0, -6.6], a: [6, -10.4, 10, -10.8], ab: [6, -9.4, 10, -9.6], l: [-1 + k * 2, -4, -3 + k * 3, -1 - Math.max(0, -k)], lb: [-1 - k * 2, -4, -3 - k * 3, -1 - Math.max(0, k)]}); }},
     back: {ms: 820, frames: 12, pose: function (t) { var k = Math.sin(t * Math.PI * 8); return fig({h: [-2.4, -13.4], s: [-1.6, -10.8], p: [0, -7], a: [2, -10, 5, -11 + k], ab: [2, -9, 5, -8.6 - k], l: [-2 + k, -4, -4 + k * 2, -1], lb: [2 - k, -4, 4 - k * 2, -1]}); }},
+    stiff: {ms: 430, frames: 7, pose: function (t) { var k = hump(t); return fig({h: [1, -14], s: [1, -11], ab: [mix(4, 7, k), -11, mix(5, 12, k), mix(-9, -11.5, k)], a: [-2, -9, 0, -7], l: [mix(-3, 2, t), -4, mix(-4, 4, t), -1], lb: [mix(3, -1, t), -4, mix(4, -3, t), -1]}); }},
     rip: {ms: 340, frames: 6, pose: function (t) { var k = hump(t); return fig({h: [3, -13], s: [2, -10.5], ab: [mix(3, 7, k), -9, mix(4, 10, k), mix(-6, -7, k)], a: [mix(-3, 5, k), -9, mix(-3, 9, k), -5], l: [-3, -4, -5, -1], lb: [2, -4, 4, -1]}); }}
   };
   var acting = [];

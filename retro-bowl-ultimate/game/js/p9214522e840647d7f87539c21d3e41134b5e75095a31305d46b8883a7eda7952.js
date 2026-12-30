@@ -98,7 +98,8 @@
       var r = R[p.uid] || {w: 0, l: 0}, g = r.w + r.l, rank = ranks[p.uid] || 0;
       var team = (.6 + .6 * (g ? r.w / g : .5)) * (rank && rank <= 10 ? 1.15 : rank && rank <= 25 ? 1.05 : 1);
       var pts = points(p, catches[p.uid], share);
-      return {n: p.n, uid: p.uid, school: T[p.uid].n, pos: p.pos, g: GROUP[p.pos], line: statLine(p), pts: pts, h: pts * team, fr: !!p.fr};
+      if (p.two) pts += .85 * points(p.two); // RL 27: a two-way player's other side counts too
+      return {n: p.n, uid: p.uid, school: T[p.uid].n, pos: p.pos, g: GROUP[p.pos], line: statLine(p) + (p.two && statLine(p.two) ? ' + ' + statLine(p.two) : ''), pts: pts, h: pts * team, fr: !!p.fr};
     }).filter(function (x) { return x.pts > 0; });
   }
   // Where one player stands in the Heisman race: {place, pts, leader, of}.
@@ -206,7 +207,7 @@
           KEYS.forEach(function (k) { st[k] = num(get(pm, 'season_' + k), 0); });
           // A career QB (native QB mode) has no depth tag: fall back to the position number.
           players.push({n: String(get(pm, 'fname') || '') + ' ' + String(get(pm, 'lname') || ''), uid: uid,
-            pos: String(get(pm, 'rb_depth_pos') || POS[num(get(pm, 'position'), 0)] || ''), s: st, fr: num(get(pm, 'age'), 20) <= 18});
+            pos: String(get(pm, 'rb_depth_pos') || POS[num(get(pm, 'position'), 0)] || ''), s: st, two: root.RL27TwoPlan && root.RL27TwoPlan.stats(pm), fr: num(get(pm, 'age'), 20) <= 18});
         }
         continue;
       }

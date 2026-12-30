@@ -99,7 +99,7 @@
   function play(o) { // {us, them, home, stage, h, key, done}
     var m = C.master(), g = root.global;
     if (!api.enabled || run || !m || R.online() || g.rbCollegeExhibition || C.onlineBusy && C.onlineBusy() || !root.RBC27HighSchools.enabled) return false;
-    run = {us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, plain: !!o.plain, guest: o.guest || null, hub: !!o.hub, dress: o.dress || null, art: o.art || null, was: g.rbCareerHS, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
+    run = {one: o.one || null, us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, plain: !!o.plain, guest: o.guest || null, hub: !!o.hub, dress: o.dress || null, art: o.art || null, was: g.rbCareerHS, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
     var side = function (id) { return o.teams ? o.teams[id] : team(id); }, pair = o.home ? [side(o.them), side(o.us)] : [side(o.us), side(o.them)];
     try {
       if (run.h) { // your player, on a copy of the career's record
@@ -115,7 +115,7 @@
       if (!g.rbCollegeExhibition || !g.gmlexh_fix) throw Error('no scratch match');
       m.gmlplayerteamindex = o.home ? 1 : 0;
       if (!root.RBC27HighSchools.startCareerMatch(pair)) throw Error('teams');
-      if (!o.plain) { steer(true); F.begin({stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0}); }
+      if (o.plain) steer(true); if (!o.plain) { steer(true); F.begin({one: o.one || null, stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0}); }
       if (root.RBC27Home) root.RBC27Home.close(); if (run.pro) root.RBC27Journey.close();
       return true;
     } catch (e) { console.warn('[RL27] OT7 start', e); leave(null); return false; }

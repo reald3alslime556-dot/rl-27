@@ -19,7 +19,7 @@
   var H = root.RBC27Journey, C = root.RBC27Career, K = root.RL27RivalCore, A = root.RBC27Awards, S = root.RBC27CareerSenior, R = root.RBC27;
   if (!H || !H.ui || !C || !K || !A || root.RL27Rival) return;
   var ui = H.ui, T = ui.text, B = ui.box, gold = ui.gold, muted = ui.muted, green = ui.green, red = '#ffa28f', rnd = Math.random;
-  var api = root.RL27Rival = {enabled: true, of: function (s) { return s && s.journey && s.journey.rival27 || null; }, draft: draft, live: live, find: find, ensure: ensure};
+  var api = root.RL27Rival = {enabled: true, of: function (s) { return s && s.journey && s.journey.rival27 || null; }, draft: draft, live: live, find: find, ensure: ensure, enroll: enroll, colors: colors};
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function live(x) { return !!(api.enabled && x && !x.preview && x.s && !x.j.retired && (x.setup ? root.RL27Hs : C.playerSeason(x.m) && C.exists(C.player(x.m)))); }
   function name(x) { if (x.setup) return (x.s.fname || 'You') + ' ' + (x.s.lname || ''); var p = C.player(x.m); return (String(C.get(p, 'fname') || '') + ' ' + String(C.get(p, 'lname') || '')).trim(); }
@@ -53,12 +53,12 @@
     for (i = 0; i < list.length; i++) { ros = roster(m, list[i]); p = ros && ros.filter(function (q) { return q && q.name === r.n && (!r.id || String(q.id) === r.id); })[0]; if (p) { r.uid = num(C.get(list[i], 'uid')); r.school = String(C.get(list[i], 'name') || ''); r.id = String(p.id); return p; } }
     return null;
   }
-  function choose(m) { // a named rivalry on the schedule, else your set rival, else the best team you play
+  function choose(m, n) { // a named rivalry on the schedule, else your set rival, else the best team you play
     var me = num(m.gmlmyteam_id), foes = [], w, f, t, i; for (w = 1; w <= 20; w++) { try { f = root.gml_Script_s_get_human_fixture_by_week(m, m, w); if (!C.exists(f)) continue; i = num(C.get(f, 'home_team'), -1); if (i === me) i = num(C.get(f, 'away_team'), -1); t = i >= 0 && root.gml_Script_s_get_team_by_id(m, m, i); if (t && C.exists(t)) foes.push({uid: i, t: t, named: !!(root.RBC27Rivalries && root.RBC27Rivalries.name(me, i)), set: num(C.get(m.gmlmyteam, 'rival'), -3) === i, pr: num(C.get(t, 'rb_nil_prestige'), 50)}); } catch (_) {} }
-    return foes.sort(function (a, b) { return b.set - a.set || b.named - a.named || b.pr - a.pr; })[0] || null;
+    return foes.sort(function (a, b) { return b.set - a.set || b.named - a.named || b.pr - a.pr; })[n || 0] || null;
   }
-  function enroll(x, r) {
-    var m = x.m, foe = choose(m), year = num(m.gmlyear, 1); if (!foe) return false;
+  function enroll(x, r, nth) { // nth: another team on your schedule (rl27-beef.js)
+    var m = x.m, foe = choose(m, nth), year = num(m.gmlyear, 1); if (!foe) return false;
     var ros = roster(m, foe.t); if (!ros && root.rb_dynasty_generate_roster) ros = root.rb_dynasty_generate_roster(m, foe.t, year); if (!Array.isArray(ros)) return false;
     var men = ros.filter(function (p) { return p && same(p.pos, r.pos); }).sort(function (a, b) { return num(a.age) - num(b.age); }), p = men[0]; if (!p) return false;
     var bars = ['Speed', 'Strength', 'Skill', 'Stamina'], top = {}, mine = C.player(m), key = {Speed: 'speed', Strength: 'strength', Skill: 'skill', Stamina: 'stamina'};
@@ -78,13 +78,13 @@
   // ---- The NFL -------------------------------------------------------------------------------------------
   function pro(r) { var s = root.RBC27ProLeague && root.RBC27ProLeague.state(), out = null; r.club = -1; if (!s) return null; s.teams.some(function (t, i) { var p = t.filter(function (q) { return q.id === r.pid; })[0]; if (p) { out = p; r.club = i; } return !!p; }); return out || s.market.filter(function (q) { return q.id === r.pid; })[0] || null; }
   // You both enter the same draft. Called before draft night, so his pick is on the board.
-  function draft(x) {
-    var r = x.j.rival27, s = !x.preview && root.RBC27ProLeague && root.RBC27ProLeague.state(), log = s && (s.rbDrafts || []).slice(-1)[0], q = x.pro; if (!r || !s || !q || r.pid != null) return null;
+  function draft(x, other) { // other: a rival you earned, he comes in with your class too
+    var r = other || x.j.rival27, s = !x.preview && root.RBC27ProLeague && root.RBC27ProLeague.state(), log = s && (s.rbDrafts || []).slice(-1)[0], q = x.pro; if (!r || !s || !q || r.pid != null) return null;
     var me = name(x), all = {}; s.teams.concat([s.market]).forEach(function (t) { t.forEach(function (p) { all[p.name + '|' + p.pos] = p; }); });
-    var picks = (log && log.picks || []).filter(function (k) { return k.name !== me && all[k.name + '|' + k.pos]; }), mine = num(q.entry && q.entry.pick) || 224, k = picks.filter(function (p) { return p.name === r.n; })[0];
+    var picks = (log && log.picks || []).filter(function (k) { return k.name !== me && !(x.j.rival27 && other && k.name === x.j.rival27.n) && all[k.name + '|' + k.pos]; }), mine = num(q.entry && q.entry.pick) || 224, k = picks.filter(function (p) { return p.name === r.n; })[0];
     if (!k) { k = picks.filter(function (p) { return same(p.pos, r.pos); }).sort(function (a, b) { return Math.abs(a.n - mine) - Math.abs(b.n - mine); })[0] || picks.sort(function (a, b) { return Math.abs(a.n - mine) - Math.abs(b.n - mine); })[0]; if (!k) return null; }
     var p = all[k.name + '|' + k.pos]; p.name = r.n; p.last = r.n.split(' ').slice(1).join(' ') || r.n; k.name = r.n; r.pos = p.pos; if (r.school) { k.school = r.school; k.uid = r.uid; if (p.college) { p.college.school = r.school; p.college.uid = r.uid; } }
-    r.pid = p.id; r.pick = k.n; r.club = k.club; r.log.unshift('Drafted #' + k.n + ' by the ' + root.RBC27Franchise.club(k.club).mascot); post(x.s, r, 'drafted', me); return r;
+    p.ovr = Math.max(num(p.ovr), 79); r.pid = p.id; r.pick = k.n; r.club = k.club; r.log.unshift('Drafted #' + k.n + ' by the ' + root.RBC27Franchise.club(k.club).mascot); if (!other) post(x.s, r, 'drafted', me); return r;
   }
 
   // ---- The week turns -----------------------------------------------------------------------------------------

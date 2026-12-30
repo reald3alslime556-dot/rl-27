@@ -5,7 +5,7 @@
   const C=root.RBC27Career, UI=root.RBC27UI, R=root.RBC27;
   if(!C||!UI||!R||root.RBC27Journey)return;
   const pages=new Map(), listeners=new Map(), held={}, stack=[];
-  const destinations=[['hub','WEEK'],['football','FOOTBALL'],['player','PLAYER'],['social','PHONE']];
+  const destinations=[['hub','WEEK'],['football','FOOTBALL'],['player','PLAYER'],['social','PHONE'],['menu27','MORE']];
   let overlay, callbacks=[], view, preview, setup, notice='', timer, raf, last=0, busy=false, checkpoint;
   const top=()=>stack[stack.length-1];
   function context(){
@@ -135,9 +135,9 @@
     if(showDestinations){
       destinations.forEach(([id,title],index)=>{
         const selected=current.id===id;
-        const unread=id==='social'?view.unread??H.inbox(x).unread:0;
+        const unread=id==='social'?view.unread??H.inbox(x).unread:id==='menu27'&&!selected?root.RL27Menu?.count(x)||0:0;
         const caption=unread?title+' '+unread:title;
-        out+=button(caption,50+index*106,235,102,32,()=>{if(!selected)home(id);},
+        out+=button(caption,48+index*86,235,84,32,()=>{if(!selected)home(id);},
           'j-quiet j-destination',false,selected?{'aria-current':'page'}:undefined);
       });
     }else{

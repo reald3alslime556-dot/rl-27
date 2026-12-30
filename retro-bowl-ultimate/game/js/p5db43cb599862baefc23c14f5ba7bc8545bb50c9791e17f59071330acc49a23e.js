@@ -762,6 +762,7 @@
   }
   function movement(p,tx) {
     if(!p || p.gmldead)return;
+    if(root.RL27Returns&&root.RL27Returns.free(p))return; // RL 27: you are rushing the punt yourself
     var role=p.rbPuntRole,b=tx.ball;
     var carrier=tx.ballCarrier||tx.returner;
     var snapped=['snap','hold','flight','return'].indexOf(tx.phase)>=0;
@@ -844,6 +845,10 @@
       {punter:punter, line:line, range:range, simulated:simulated}) : null;
   }
   function kick(cont,other,tx) {
+    // RL 27: somebody got a hand on it. The ball is loose behind the line.
+    if(root.RL27Returns&&root.RL27Returns.block(cont,tx)){
+      tx.phase='flight';tx.flightAt=now();tx.landingX=tx.ball.x;tx.landingY=tx.ball.y;cont.gmltap_msg='';return;
+    }
     var b=tx.ball,p=tx.punter,d=tx.kickerDir;
     if(!b || !p)return;
     var maxYards=35+(clamp(tx.power,1,10)-1)*20/9;

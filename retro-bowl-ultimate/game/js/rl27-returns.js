@@ -19,12 +19,16 @@
     return Math.max(0.004, Math.min(0.22, p * (1.65 - 0.11 * Math.max(1, Math.min(10, o.hands || 5)))));
   }
   // Where the drive starts: yards from your own goal line. Colleges bring a fair-caught kickoff out to the 25.
+  // The return moves. mine/his: 1-10 bars, used: moves already spent on this return.
+  function beat(kind, mine, his, used) { return Math.max(0.12, Math.min(0.9, (kind === 'spin' ? 0.66 + 0.04 * (mine.skill - his.skill) : 0.58 + 0.05 * (mine.strength - his.strength)) - 0.13 * used)); }
+  // Does the punt get blocked? near: how far you are from the punter when he swings, null if you did not rush.
+  function blockOdds(o) { return o.near != null ? o.near < 62 ? 0.78 : o.near < 100 ? 0.36 : 0.05 : o.rush ? 0.13 : 0.022; }
   function fairSpot(own, kickoff, level) { return kickoff && level === 'college' && own < 25 ? 25 : Math.max(1, Math.round(own)); }
   function add(line, yds, td) { line.ret = (line.ret || 0) + 1; line.retYds = (line.retYds || 0) + yds; line.retTd = (line.retTd || 0) + (td ? 1 : 0); line.retLong = Math.max(line.retLong || 0, yds); return line; }
-  if (typeof module !== 'undefined' && module.exports) { module.exports = {WHO: WHO, muff: muff, fairSpot: fairSpot, add: add}; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = {WHO: WHO, muff: muff, fairSpot: fairSpot, add: add, beat: beat, blockOdds: blockOdds}; return; }
   var R = root.RBC27, D = root.RBDefense, C = root.RBC27Career, M = root.RBC27CareerMatchday, doc = root.document; if (!R || !D || !C || !M || root.RL27Returns) return;
   R.feature({id: ID, area: 'gameplay', name: 'RL 27 kick and punt returns', default: true, online: 'off'});
-  var api = root.RL27Returns = {enabled: true, info: info, press: press, log: [], get live() { return kick; }, get lead() { return lead && lead.p; }}, kick = null, lead = null, asking = 0, spot = null;
+  var api = root.RL27Returns = {enabled: true, info: info, press: press, free: free, block: block, move: move, choose: choose, log: [], get live() { return kick; }, get lead() { return lead && lead.p; }}, kick = null, lead = null, asking = 0, spot = null;
   function num(v) { v = Number(v); return Number.isFinite(v) ? v : 0; }
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   function word(p, t, c) { root.gml_Script_s_fieldtxt(p, p, t); list(0x72).forEach(function (q) { if (q.gmltxt === t) q.gmlcolour = c; }); }
@@ -73,7 +77,7 @@
   }; if (R.layer) R.layer('RBDefense.decideFourth', ID, fourth); }
   // Once he has it he runs like any other carry of yours.
   function holding(p, c) { return !!(kick && kick.c === c && kick.man && kick.man === p && !p.gmldead && !kick.done); }
-  ['control.localPlayer', 'control.manualMovement', 'control.receiver'].forEach(function (k) { R.modifiers(k).add(ID, function (v, ctx) { return kick && kick.career && ctx && holding(ctx.player, ctx.cont) ? kick.man.gmlpmap === kick.map : v; }); });
+  ['control.localPlayer', 'control.manualMovement', 'control.receiver'].forEach(function (k) { R.modifiers(k).add(ID, function (v, ctx) { if (ctx && free(ctx.player)) return true; return kick && kick.career && ctx && holding(ctx.player, ctx.cont) ? kick.man.gmlpmap === kick.map : v; }); });
 
   // ---- The kick, from the boot to the whistle -----------------------------------------------------
 
@@ -92,6 +96,7 @@
     h = b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0];
     if (kick.air && !kick.got && s === 5 && h && h.gmloffense) caught(c, b, h);
     else if (kick.loose && s === 5 && h && h.gmloffense) { kick.loose = false; if (c.rbLivePunt) c.rbLivePunt.ballCarrier = h; kick.man = h; }
+    else if (kick.loose && kick.blocked && (s === 10 || h && !h.gmloffense)) { kick.loose = false; kick.over = true; api.log.push('turnover'); root.gml_Script_s_set_ball_down(b, b); if (c.alarm && !(num(c.alarm[0]) > 0)) c.alarm[0] = 40; } // he fell on his own blocked punt: your ball right there
     else if (kick.loose && (s === 10 || h && !h.gmloffense)) { kick.loose = false; kick.lost = kick.over = true; api.log.push('lost'); if (c.alarm) c.alarm[0] = 36; if (!kick.punt) spot = {c: c, side: 1 - human(c), at: Math.max(-49, Math.min(49, 50 - Math.round(own(c, num(b.x)))))}; } // they fell on it
     if (kick.lost) { b.gmlstate = 10; b.gmlis_dead = true; b.gmlvelocity = 0; }
     if (kick.man && !kick.muffed && kick.from != null && own(c, kick.from) <= 0) { // the kick took him in there: down before he gets out is a touchback, not a safety
@@ -107,7 +112,7 @@
       word(p, 'MUFFED!', 0x3a50ff); api.log.push('muff'); return;
     }
     if (kick.fair) { api.log.push('fair'); kick.over = true; down(c, b, fairSpot(o, !kick.punt, level()), o); return; }
-    lead = pickLead(p); api.log.push('return');
+    lead = pickLead(p); kick.used = 0; api.log.push('return');
   }
   function down(c, b, at, was) { root.gml_Script_s_set_ball_down(b, b); if (at !== Math.round(was)) b.gmlxdead = dir(c) > 0 ? 300 + at * 20 : 2300 - at * 20; if (c.alarm && !(num(c.alarm[0]) > 0)) c.alarm[0] = 40; }
   function finish(c) {
@@ -128,6 +133,47 @@
   var art = null, object = root.JSON_game.GMObjects.find(function (o) { return o && o.pName === 'obj_player'; }), inner = object && object.DrawEvent;
   function arrow() { if (art != null) return art; var k = doc.createElement('canvas'), g; k.width = 18; k.height = 12; g = k.getContext('2d'); [[0, '#0a1420', 0], [2, '#5fd0ff', 2]].forEach(function (l) { g.fillStyle = l[1]; for (var i = 0; i < 5 - l[2] / 2; i++) g.fillRect(l[0] + i * 2, l[0] + i * 2, 18 - 2 * (l[0] + i * 2), 2); }); art = root.sprite_add(k.toDataURL('image/png'), 1, false, false, 9, 12); return art; }
   if (typeof inner === 'function') object.DrawEvent = root.gml_Object_obj_player_Draw_0 = function (p) { var out = inner.apply(this, arguments); try { if (lead && lead.p === p && kick && !kick.over && num(kick.c.gmlstate) === 2 && !p.gmldead) root.draw_sprite_ext(p, arrow(), 0, Math.round(p.x), Math.round(p.y - 46 - Math.round(Math.sin(root.performance.now() / 160)) * 2), 1, 1, 0, 16777215, 1); } catch (e) { console.warn('[RL27] lead blocker', e); lead = null; } return out; };
+
+  // ---- SPIN and STIFF ARM, with the ball in your hands on a return -----------------------------------------
+  var act = null, lastMove = 0, pads = null, padKey = '', INK = {spin: '#6a2f86', stiff: '#97301f'};
+  function clock() { return root.performance.now(); }
+  function bars(p) { function a(k) { try { return num(root.gml_Script_s_get_attribute(p, p, p.gmlpmap, k)) || 5; } catch (_) { return 5; } } return {skill: a('skill'), strength: a('strength')}; }
+  function carry() { // you have it on a live return
+    var c = kick && kick.c, b = kick && kick.b, p; if (!on() || !kick || !kick.us || kick.over || !kick.man || num(c.gmlstate) !== 2 || num(b && b.gmlstate) !== 5 || b.gmlis_dead) return null; p = b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0]; if (p !== kick.man || p.gmldead || num(p.gmlanim) === 4) return null; return kick.career && p.gmlpmap !== kick.map ? null : p;
+  }
+  function move(kind) { var p = carry(); if (!p || clock() - lastMove < 1250) return false; lastMove = clock(); act = {kind: kind, p: p, until: clock() + (kind === 'spin' ? 430 : 470), met: [], hit: 0}; if (root.RL27Moves && root.RL27Moves.pose) root.RL27Moves.pose(p, kind); api.log.push(kind); return true; }
+  // He reaches you in the middle of a move: beat him or go down.
+  function meet(p) {
+    var me = act && act.p, q = p && p !== me ? p : null; if (!me || clock() > act.until || me.gmldead) return false; if (!q && p === me) { q = me.gmltackling && me.gmltackling !== -4 ? root.GetWithArray(me.gmltackling.id || me.gmltackling)[0] : null; } if (!q || q.gmloffense || q.gmldead) return false;
+    if (q !== p && p !== me || Math.hypot(num(q.x) - num(me.x), num(q.y) - num(me.y)) > 30) return false; var old = act.met.filter(function (m) { return m.q === q; })[0]; if (old) return old.won;
+    var won = Math.random() < beat(act.kind, bars(me), bars(q), num(kick.used)); act.met.push({q: q, won: won}); kick.used = num(kick.used) + 1; if (!won) { act.until = 0; return false; }
+    me.gmltackling = q.gmltackling = -4; me.gmltacklecount = q.gmltacklecount = 0; if (act.kind === 'stiff') { root.gml_Script_s_set_anim(q, me, 4); word(me, 'STIFF ARM!', 0x30b8ff); } else { q.rl27Lost = clock() + 620; q.rl27At = [num(q.x), num(q.y)]; word(me, 'SPUN HIM!', 0x30b8ff); } api.log.push(act.kind + '-win'); return true;
+  }
+  wrap('gml_Script_s_check_tackling', function (prev) { return function (p) { try { if (p && p.rl27Lost && clock() < p.rl27Lost) { p.x = p.rl27At[0]; p.y = p.rl27At[1]; p.hspeed = p.vspeed = 0; p.gmltackling = -4; return; } if (act && meet(p)) return; } catch (e) { console.warn('[RL27] return move', e); act = null; } return prev.apply(this, arguments); }; });
+
+  // ---- Punts: set up the return or go after it ---------------------------------------------------------------------
+  function tx() { var c = kick && kick.c || R.controller(); return c && c.rbLivePunt || null; }
+  function setting() { var t = tx(); return on() && t && t.phase === 'presnap' && t.receivingTeam === human(R.controller()) && !drill() ? t : null; }
+  function choose(kind) { // before the snap, as often as you like
+    var t = setting(), c = R.controller(), me, q, x, y; if (!t || (t.rl27Rush ? 'rush' : 'return') === kind) return false; t.rl27Rush = kind === 'rush'; if (!(kick && kick.career)) { draw2(true); return true; }
+    me = t.rl27Me || t.returner; q = t.rl27Swap || t.returnPlayers.slice(0, 6).sort(function (a, b) { return Math.abs(num(b.y) - t.hashY) - Math.abs(num(a.y) - t.hashY); })[0]; if (!me || !q) return false; t.rl27Me = me; t.rl27Swap = q; x = num(me.x); y = num(me.y); me.x = num(q.x); me.y = num(q.y); q.x = x; q.y = y; var role = me.rbPuntRole; me.rbPuntRole = q.rbPuntRole; q.rbPuntRole = role; t.returner = kind === 'rush' ? q : me; draw2(true); return true;
+  }
+  // Yours to run at the punter, and after a loose ball.
+  function free(p) { var t = p && kick && kick.career && kick.c && kick.c.rbLivePunt; if (!t || !t.rl27Rush || t.rl27Me !== p || p.gmldead) return false; if (['snap', 'hold'].indexOf(t.phase) >= 0) return true; return !!(kick.blocked && kick.loose); }
+  function block(c, t) { // the punter is swinging. Returns true when it is blocked.
+    if (!on() || !kick || t.receivingTeam !== human(c) || t.humanKick || api.noblock) return false; var me = t.rl27Rush && kick.career ? t.rl27Me : null, p = t.punter, b = t.ball, d = me ? Math.hypot(num(me.x) - num(p.x), num(me.y) - num(p.y)) : null; if (!(Math.random() < (api.forceBlock ? 1 : blockOdds({near: d, rush: t.rl27Rush})))) return false;
+    var g = root.g_pBuiltIn.get_current_time(); b.gmlholder = -4; b.gmlstate = 13; b.gmlfumble_time = g; b.gmldropped_time = g; b.x = num(p.x) + t.kickerDir * 14; b.y = num(p.y); b.gmlheight = 12; b.gmlzvel = 1.5; b.gmlvelocity = 1.25; b.gmldirec = t.kickerDir > 0 ? 180 + (Math.random() * 60 - 30) : Math.random() * 60 - 30; b.gmlbouncecount = 0; b.gmlis_dead = false; kick.loose = kick.blocked = kick.air = kick.got = true; kick.from = num(b.x); kick.x = kick.from; kick.way = t.receiverDir; kick.used = 0; if (me) kick.map = me.gmlpmap; word(me && d < 100 ? me : p, 'BLOCKED!', 0x30b8ff); api.log.push('block'); return true;
+  }
+  function pill2(id, text, ink) { var b = doc.createElement('button'); b.type = 'button'; b.setAttribute('data-ret', id); b.textContent = text; b.rl27Ink = ink; ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (k === 'pointerdown') try { if (id === 'spin' || id === 'stiff') move(id); else choose(id); } catch (x) { console.warn('[RL27] return button', x); } }, {passive: false}); }); return b; }
+  function draw2(force) {
+    var t = setting(), p = !t && carry(), hot = clock() - lastMove >= 1250, key = t ? 'set' + !!t.rl27Rush : p && touch ? 'go' + hot : ''; if (key === padKey && !force) return; padKey = key; if (!pads) { pads = doc.createElement('div'); pads.id = 'rl27-retpad'; pads.setAttribute('role', 'group'); doc.body.appendChild(pads); } pads.innerHTML = ''; if (!key) { pads.style.display = 'none'; return; }
+    var r = doc.getElementById('canvas').getBoundingClientRect(), u = Math.min(r.width / 480, r.height / 222); function dress(b, w, bg, ink) { b.style.cssText = 'width:' + w * u + 'px;height:' + 20 * u + 'px;padding:0;border:' + Math.max(1, 1.2 * u) + 'px solid ' + (ink || '#fff') + ';background:' + bg + ';color:#fff;font:400 ' + 6.2 * u + 'px RBUBoot,RBCOperator8,monospace;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none'; pads.appendChild(b); }
+    if (t) { pads.setAttribute('aria-label', 'Punt plan'); pads.style.cssText = 'position:fixed;z-index:70;display:flex;gap:' + 5 * u + 'px;left:50%;transform:translateX(-50%);top:' + (r.top + 26 * u) + 'px'; dress(pill2('return', 'SET UP A RETURN'), 104, t.rl27Rush ? 'rgba(20,22,44,.85)' : '#1d5a46', t.rl27Rush ? '#8a86a8' : '#fff'); dress(pill2('rush', 'GO FOR THE BLOCK'), 104, t.rl27Rush ? '#97301f' : 'rgba(20,22,44,.85)', t.rl27Rush ? '#fff' : '#8a86a8'); return; }
+    pads.setAttribute('aria-label', 'Return moves'); pads.style.cssText = 'position:fixed;z-index:70;display:flex;flex-direction:column;gap:' + 5 * u + 'px;opacity:' + (hot ? 1 : 0.45) + ';right:' + (Math.max(0, root.innerWidth - r.right) + 6 * u) + 'px;bottom:' + (Math.max(0, root.innerHeight - r.bottom) + 58 * u) + 'px'; dress(pill2('spin', 'SPIN'), 46, INK.spin); dress(pill2('stiff', 'STIFF ARM'), 46, INK.stiff); [].forEach.call(pads.children, function (b) { b.style.fontSize = 5.2 * u + 'px'; });
+  }
+  R.modifiers('match.step').add(ID + 'Moves', function (v, c) { try { if (c) { draw2(); if (act && clock() > act.until + 50) act = null; var gp = kick && D.gamepad && D.gamepad(); if (gp && carry()) { if (root.gamepad_button_check_pressed(gp.gmlslot, 32771)) move('spin'); if (root.gamepad_button_check_pressed(gp.gmlslot, 32770)) move('stiff'); } } } catch (e) { console.warn('[RL27] return moves', e); act = null; } return v; });
+  root.addEventListener('keydown', function (e) { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(String(e.target && e.target.tagName))) return; var k = {KeyR: 'spin', KeyF: 'stiff'}[e.code]; if (k && carry() && move(k)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  root.setInterval(function () { if (padKey && !R.controller()) { padKey = ''; if (pads) pads.style.display = 'none'; } }, 500);
 
   // ---- FAIR CATCH and KNEEL -----------------------------------------------------------------------------
   function info() {

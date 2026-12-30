@@ -17,7 +17,7 @@
   'use strict';
   var R = root.RBC27, D = root.RBDefense, K = root.RL27MatchupCore, C = root.RBC27Career, M = root.RBC27CareerMatchday, H = root.RBC27Journey, doc = root.document, ID = 'rl27Matchup'; if (!R || !D || !K || !C || !M || root.RL27Matchup) return;
   R.feature({id: ID, area: 'gameplay', name: 'RL 27 scouting and shadowing', default: true, online: 'off'});
-  var api = root.RL27Matchup = {enabled: true, log: [], edge: edge, tried: tried, tip: tip, game: game}, num = K.num, me = null, man = null, kind = '', seenPlay = 0, live = null;
+  var api = root.RL27Matchup = {enabled: true, log: [], get man() { return man; }, get kind() { return kind; }, get me() { return me; }, edge: edge, tried: tried, tip: tip, game: game}, num = K.num, me = null, man = null, kind = '', seenPlay = 0, live = null;
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   function one(id) { if (!id || id === -4) return null; if (typeof id === 'object') return id; try { return (root.GetWithArray(id) || [])[0] || null; } catch (_) { return null; } }
   function has(m) { return m != null && m !== -4 && C.exists(m); }
@@ -40,7 +40,7 @@
 
   // ---- Shadowing -------------------------------------------------------------------------------------
   function skill(q) { return has(q.gmlpmap) ? num(C.get(q.gmlpmap, 'skill')) + num(C.get(q.gmlpmap, 'speed')) : 0; }
-  function star() { return list(0x6c).filter(function (q) { return q.gmloffense && num(q.gmlposition) === 4 && !q.gmldead && has(q.gmlpmap); }).sort(function (a, b) { return skill(b) - skill(a) || num(a.gmlinum) - num(b.gmlinum); })[0] || null; }
+  function star() { return list(0x6c).filter(function (q) { return q.gmloffense && num(q.gmlposition) === 4 && !q.gmldead && has(q.gmlpmap); }).sort(function (a, b) { var W = root.RL27Foes, w = W ? W.wants(b) - W.wants(a) : 0; return w || skill(b) - skill(a) || num(a.gmlinum) - num(b.gmlinum); })[0] || null; }
   function find(map) { return list(0x6c).filter(function (q) { return q.gmlpmap === map && !q.gmldead; })[0] || null; }
   function follow(c, sh, pre) { // your assignment and his trade places, and so do your spots before the snap
     var plan = c.rbDefenseAssignments, q = find(sh.map), mineAt = String(num(me.gmlinum)); if (!plan || !plan.bySlot || !q) return null; if (plan.bySlot[mineAt] !== q) { var other = Object.keys(plan.bySlot).filter(function (k) { return plan.bySlot[k] === q; })[0]; if (other) plan.bySlot[other] = plan.bySlot[mineAt] || null; plan.bySlot[mineAt] = q; }
