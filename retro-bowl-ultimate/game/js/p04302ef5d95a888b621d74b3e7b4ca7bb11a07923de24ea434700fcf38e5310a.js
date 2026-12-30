@@ -3636,6 +3636,10 @@
     } else if (touchMobile) {
       scale = Math.min(scale, panelScale * Math.min(usableWidth * 0.38 / fitWidth,
         usableHeight * 0.13 / RENDER_H));
+    } else {
+      // Same idea in a window: the field comes first.
+      scale = Math.min(scale, panelScale * Math.min(usableWidth * 0.46 / fitWidth,
+        usableHeight * 0.12 / RENDER_H));
     }
     // Never wider than what is on screen, so LARGE cannot run off the edges.
     scale = Math.min(scale * sizeFactor(), usableWidth / nativeWidth);
@@ -3700,7 +3704,8 @@
     // handshake, rather than painting over the full-screen loading overlay.
     startAssetsFor(selectedStyle);
     trackScoreChanges(state.current, performance.now());
-    if(window.RBC27H2HGameplay?.suppressScorebug){
+    // 1-on-1s have no downs and no clock, and they keep score up top.
+    if(window.RBC27H2HGameplay?.suppressScorebug || window.RL27Clear?.one()){
       state.element.style.display = 'none';
       return;
     }

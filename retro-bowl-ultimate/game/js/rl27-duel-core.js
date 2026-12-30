@@ -15,10 +15,10 @@
   var T = {wr: 2.72, db: 2.76, close: 3.21, push: 0.15, set: 170, next: 95, done: 125, late: 190, first: 26, arm: 4.3, jukeWait: 78, jamWait: 62, jam: 28, reachW: 22, reachD: 26, jump: 15};
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function rnd(w) { var t = w.seed = w.seed + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-  function man() { return {x: 0, y: MID, vx: 0, vy: 0, stun: 0, wait: 0, cut: 0, jump: 0, a: 0, b: 0}; }
+  function man() { return {x: 0, y: MID, vx: 0, vy: 0, stun: 0, wait: 0, cut: 0, jump: 0, a: 0, b: 0, r: 0}; }
   function create(seed) { var w = {t: 0, seed: seed | 0, n: 0, pts: [0, 0], log: [], ph: 'set', pt: 0, wr: man(), db: man(), ball: null, res: '', won: 0, spot: 0, side: 1}; line(w); return w; }
   function line(w) { // both men back on their marks
-    w.ph = 'set'; w.pt = 0; w.res = ''; w.ball = null; w.spot = SPOTS[Math.min(w.n, SPOTS.length - 1)]; w.side = rnd(w) < 0.5 ? -1 : 1;
+    w.ph = 'set'; w.pt = 0; w.res = ''; w.tag = 0; w.ball = null; w.spot = SPOTS[Math.min(w.n, SPOTS.length - 1)]; w.side = rnd(w) < 0.5 ? -1 : 1;
     [w.wr, w.db].forEach(function (m, i) { m.vx = m.vy = m.stun = m.wait = m.cut = m.jump = 0; m.x = i ? 74 : -6; m.y = MID + w.side * 86 - (i ? w.side * 4 : 0); });
   }
   function stick(i) { var x = Number(i && i.x) || 0, y = Number(i && i.y) || 0, h = Math.hypot(x, y); return h > 1 ? {x: x / h, y: y / h, h: 1} : {x: x, y: y, h: h}; }
@@ -35,7 +35,7 @@
   function step(w, iw, id) {
     var W = w.wr, D = w.db, wa = hit(W, iw, 'a'), wb = hit(W, iw, 'b'), da = hit(D, id, 'a'); hit(D, id, 'b'); w.t++; w.pt++;
     if (w.ph === 'over') return w;
-    if (w.ph === 'set') { if (w.pt >= (w.n ? T.next : T.set)) { w.ph = 'live'; w.pt = 0; } return w; }
+    if (w.ph === 'set') { var left = (w.n ? T.next : T.set) - w.pt; if (left > LOCK) { W.r = pickOf(iw, 3); D.r = pickOf(id, 2); } else if (D.r) D.x += (D.r === 1 ? 44 : 118) > D.x ? Math.min(2.2, Math.abs((D.r === 1 ? 44 : 118) - D.x)) : -Math.min(2.2, Math.abs((D.r === 1 ? 44 : 118) - D.x)); if (left <= 0) { w.ph = 'live'; w.pt = 0; release(w); } return w; }
     if (w.ph === 'done') {
       W.vx *= 0.93; W.vy *= 0.93; D.vx *= 0.9; D.vy *= 0.9; W.x = clamp(W.x + W.vx, -60, deep(w)); D.x = clamp(D.x + D.vx, -60, deep(w)); W.y = clamp(W.y + W.vy, TOP, BOTTOM); D.y = clamp(D.y + D.vy, TOP, BOTTOM); if (W.jump) W.jump--; if (D.jump) D.jump--;
       if (w.pt >= T.done) { if (w.pts[0] >= NEED || w.pts[1] >= NEED || w.n >= REPS) { w.ph = 'over'; w.pt = 0; } else line(w); } return w;
@@ -50,6 +50,14 @@
     var dx = W.x - D.x, dy = W.y - D.y, g = Math.hypot(dx, dy); if (g < 13 && w.ph === 'live') { if (!g) { dx = 1; g = 1; } var f = (13 - g) / 2 / g; W.x += dx * f; W.y += dy * f; D.x -= dx * f; D.y -= dy * f; }
     if (w.ph === 'air') { var b = w.ball; b.k++; if (b.k >= b.T) land(w); }
     return w;
+  }
+  // Both of you pick in the dark. LOCK steps before the snap it is locked, and the corner walks up or backs off.
+  // Receiver: 1 speed, 2 swim, 3 stutter. Corner: 1 press, 2 off. 0 is nobody picked.
+  var LOCK = 26;
+  function pickOf(i, n) { var v = Number(i && i.r) || 0; return v >= 1 && v <= n ? v | 0 : 0; }
+  function release(w) {
+    var W = w.wr, D = w.db, a = W.r, b = D.r; if (!a || !b) return;
+    if (b === 1) { if (a === 2) { D.stun = 24; w.tag = 1; } else { W.stun = 20; w.tag = 2; } } else if (a === 1) { W.cut = 26; w.tag = 1; } else if (a === 3) { D.stun = 20; w.tag = 1; } else { W.stun = 12; w.tag = 2; }
   }
   function launch(w) {
     var W = w.wr, qx = -96, t = 40, x, y; for (var i = 0; i < 5; i++) { x = W.x + W.vx * t * 0.94; y = W.y + W.vy * t * 0.94; x = clamp(x, 6, deep(w) - 24); y = clamp(y, TOP + 14, BOTTOM - 14); t = clamp(Math.hypot(x - qx, y - MID) / T.arm, 28, 84); }
@@ -69,16 +77,16 @@
     var b = w.ball; if (!b) return null; var k = clamp(b.k / b.T, 0, 1), up = 22 + b.T * 0.75; return {x: b.sx + (b.x - b.sx) * k, y: b.sy + (b.y - b.sy) * k, z: 22 + (14 - 22) * k + 4 * up * k * (1 - k), k: k};
   }
   // ---- On the wire: short, rounded, whole. Any one of these is enough to draw from. ----------------
-  var PH = ['set', 'live', 'air', 'done', 'over'], RES = ['', 'PICKED OFF', 'BROKEN UP', 'TOUCHDOWN', 'BIG GAIN', 'MOSSED HIM', 'CAUGHT IT', 'INCOMPLETE', 'STOPPED SHORT'], KEYS = ['x', 'y', 'vx', 'vy', 'stun', 'wait', 'cut', 'jump', 'a', 'b'];
+  var PH = ['set', 'live', 'air', 'done', 'over'], RES = ['', 'PICKED OFF', 'BROKEN UP', 'TOUCHDOWN', 'BIG GAIN', 'MOSSED HIM', 'CAUGHT IT', 'INCOMPLETE', 'STOPPED SHORT'], KEYS = ['x', 'y', 'vx', 'vy', 'stun', 'wait', 'cut', 'jump', 'a', 'b', 'r'];
   function r2(v) { return Math.round((v || 0) * 100) / 100; }
-  function pack(w) { var m = function (q) { return KEYS.map(function (k) { return r2(q[k]); }); }, b = w.ball; return [w.t, PH.indexOf(w.ph), w.pt, w.n, w.pts[0], w.pts[1], w.log.join(''), RES.indexOf(w.res), w.side, w.spot, w.has || 0, m(w.wr), m(w.db), b ? [r2(b.sx), r2(b.sy), r2(b.x), r2(b.y), b.T, b.k] : 0]; }
+  function pack(w) { var m = function (q) { return KEYS.map(function (k) { return r2(q[k]); }); }, b = w.ball; return [w.t, PH.indexOf(w.ph), w.pt, w.n, w.pts[0], w.pts[1], w.log.join(''), RES.indexOf(w.res), w.side, w.spot, (w.has || 0) + (w.tag || 0) * 10, m(w.wr), m(w.db), b ? [r2(b.sx), r2(b.sy), r2(b.x), r2(b.y), b.T, b.k] : 0]; }
   function good(v) { return typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e9; }
   function unpack(a) { // it came from somebody else's machine, so nothing is trusted
     if (!Array.isArray(a) || a.length !== 14 || !PH[a[1]] || RES[a[7]] == null || typeof a[6] !== 'string' || !/^[01]{0,7}$/.test(a[6])) return null; if ([0, 1, 2, 3, 4, 5, 7, 8, 9, 10].some(function (i) { return !good(a[i]); })) return null;
     var m = function (q) { if (!Array.isArray(q) || q.length !== KEYS.length || !q.every(good)) return null; var o = {}; KEYS.forEach(function (k, i) { o[k] = q[i]; }); return o; }, W = m(a[11]), D = m(a[12]), b = a[13]; if (!W || !D || b && (!Array.isArray(b) || b.length !== 6 || !b.every(good) || b[4] < 1)) return null;
-    return {t: a[0], ph: PH[a[1]], pt: a[2], n: a[3], pts: [a[4], a[5]], log: a[6].split('').map(Number), res: RES[a[7]], side: a[8] < 0 ? -1 : 1, spot: clamp(a[9], 1, 50), has: a[10], wr: W, db: D, ball: b ? {sx: b[0], sy: b[1], x: b[2], y: b[3], T: b[4], k: b[5]} : null};
+    return {t: a[0], ph: PH[a[1]], pt: a[2], n: a[3], pts: [a[4], a[5]], log: a[6].split('').map(Number), res: RES[a[7]], side: a[8] < 0 ? -1 : 1, spot: clamp(a[9], 1, 50), has: a[10] % 10, tag: Math.floor(a[10] / 10), wr: W, db: D, ball: b ? {sx: b[0], sy: b[1], x: b[2], y: b[3], T: b[4], k: b[5]} : null};
   }
-  function input(v) { if (!v || !good(v.x) || !good(v.y)) return null; var s = stick(v); return {x: s.x, y: s.y, a: good(v.a) ? v.a | 0 : 0, b: good(v.b) ? v.b | 0 : 0}; }
+  function input(v) { if (!v || !good(v.x) || !good(v.y)) return null; var s = stick(v); return {x: s.x, y: s.y, a: good(v.a) ? v.a | 0 : 0, b: good(v.b) ? v.b | 0 : 0, r: pickOf(v, 3)}; }
   // Your own man, ahead of the network: the last word from the host, then every step you have taken since.
   function ahead(w, role, steps) {
     var m = Object.assign({}, w[role]), top = role === 'db' && w.ph === 'air' ? T.close : T[role]; if (w.ph !== 'live' && w.ph !== 'air') return m;
@@ -92,6 +100,6 @@
     if (!p || typeof p !== 'object') return null; var n = String(p.n || '').replace(/[^A-Za-z0-9 .'\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); if (!n) return null;
     var i = function (v, a, b) { v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : a; }, c = String(p.color || '').replace('#', ''); return {n: n, ovr: i(p.ovr, 50, 99), skin: i(p.skin, 0, 2), color: /^[0-9a-fA-F]{6}$/.test(c) ? '#' + c.toUpperCase() : '#1F4FA0', team: String(p.team || '').replace(/[^A-Za-z0-9 .&'\-]/g, '').slice(0, 20)};
   }
-  var api = {REPS: REPS, NEED: NEED, TUNE: T, create: create, step: step, ball: ball, pack: pack, unpack: unpack, input: input, ahead: ahead, code: code, clean: clean, person: person, deep: deep, timing: timing};
+  var api = {LOCK: LOCK, REPS: REPS, NEED: NEED, TUNE: T, create: create, step: step, ball: ball, pack: pack, unpack: unpack, input: input, ahead: ahead, code: code, clean: clean, person: person, deep: deep, timing: timing};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RL27DuelCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

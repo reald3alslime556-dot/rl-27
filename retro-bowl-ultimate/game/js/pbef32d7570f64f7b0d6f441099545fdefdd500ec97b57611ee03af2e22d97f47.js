@@ -7,11 +7,8 @@
  *     are in their first season, so they never saw any.
  *  2. After year 1 the odds come from each home team's rainfall/snowfall in
  *     Teams_CO.txt (rain: irandom(200) < rainfall, so rainfall 37 = 18%).
- *     While the native roll runs we scale rainfall and snowfall by 1.1 and
- *     give rainfall a floor of 30, so the league averages about 2.5 rain
- *     games in a 12-game season (plus late-season snow up north), and even
- *     the desert schools (rainfall 4-10) see a wet game or two a year. Wet
- *     schools still get the most; domes get none.
+ *     While the native roll runs we scale both down (see RAIN_SCALE) and give
+ *     rainfall a small floor. Wet schools still get the most; domes get none.
  *  3. Rain was hard to see: one small drop per frame across the whole room.
  *     We keep the original drop art and size (TFM prefers it; drawing them
  *     at 2x made them as big as players) and spawn more of them, at one of
@@ -41,8 +38,13 @@
   if (!root || root.__rbc27Weather) return;
   root.__rbc27Weather = true;
 
-  var WEATHER_SCALE = 1.1;   // league average ~2.5 rain games per season
-  var RAIN_FLOOR = 30;       // ~15% per game even at the driest schools
+  // RL 27: rain is a little less common than it was (1.1 and a floor of 30), and snow is rare (it was 1.1).
+  var RAIN_SCALE = 0.8, SNOW_SCALE = 0.3;
+  var RAIN_FLOOR = 18;       // ~9% per game even at the driest schools
+  // Career games in high school and one-off games run as an exhibition, whose
+  // own dice gave rain, snow and clear one chance in three each.
+  var CHANCE = {rain: 0.13, snow: 0.02};
+  function byChance(roll) { return roll < CHANCE.snow ? 2 : roll < CHANCE.snow + CHANCE.rain ? 1 : 0; }
   // Rain comes in three levels. Each game starts at a random one; at the end
   // of each quarter it may move one step up or down (more likely after
   // halftime). Rate = drops spawned per step (native 1).
@@ -128,8 +130,8 @@
         if (home && root.ds_exists(home, 1)) {
           saved = {rain: root.ds_map_find_value(home, 'rainfall'), snow: root.ds_map_find_value(home, 'snowfall')};
           var r = Number(saved.rain), s = Number(saved.snow);
-          if (Number.isFinite(r)) root.ds_map_set(home, 'rainfall', Math.max(RAIN_FLOOR, r * WEATHER_SCALE));
-          if (Number.isFinite(s)) root.ds_map_set(home, 'snowfall', s * WEATHER_SCALE);
+          if (Number.isFinite(r)) root.ds_map_set(home, 'rainfall', Math.max(RAIN_FLOOR, r * RAIN_SCALE));
+          if (Number.isFinite(s)) root.ds_map_set(home, 'snowfall', s * SNOW_SCALE);
         }
       } catch (_) { saved = null; }
       if (Number(year) === 1) m.gmlyear = 2;
@@ -163,6 +165,11 @@
       var result = roll.apply(this, arguments);
       // The UA Next All-American Game is always a clear night. The turf is drawn off this roll.
       if (root.RL27OT7 && root.RL27OT7.run && (root.RL27OT7.run.plain || root.RL27OT7.run.one)) { inst.gmltype = inst.gmlwind = inst.gmlwind_force = inst.gmlrain_rate = 0; return result; }
+      try {
+        if (root.global.gmlexhibition && !online() && gameMaster && !gameMaster.gmlgamepractice && Number(root.ds_map_find_value(gameMaster.gmlmap_options, 'exh_op_weather')) === 0) {
+          inst.gmltype = byChance(Math.random()); if (inst.gmltype === 2) inst.gmlwind = 0;
+        }
+      } catch (e) { console.warn('[Weather]', e); }
       var f = forced();
       if (f && !online() && !(gameMaster && gameMaster.gmlgamepractice)) {
         inst.gmltype = f - 1;
@@ -381,7 +388,7 @@
     };
   })) root.RBC27?.layer?.('s_obj_controller_draw_begin', 'gameday/weather', fieldDraw);
 
-  root.RBC27Weather = {scale: WEATHER_SCALE, enabled: on, forced: forced,
+  root.RBC27Weather = {rain: RAIN_SCALE, snow: SNOW_SCALE, byChance: byChance, enabled: on, forced: forced,
     // The actual native weather, independent of whether dynamic rain is enabled.
     type: function () { var w = weather(), t = w ? Number(w.gmltype) : 0;
       return t === 2 ? 'snow' : t === 1 ? 'rain' : 'clear'; },

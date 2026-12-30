@@ -61,6 +61,12 @@
     'int.bowl': ['sp-bowl-int1', 'sp-bowl-int2'], 'sack.bowl': ['sp-bowl-sack'], 'win.td.bowl': ['sp-bowl-win'], 'win.fg.bowl': ['sp-bowl-win-fg'],
     'open.rivalry': ['open-rivalry', 'sp-riv-open1', 'sp-riv-open2'], 'td.rivalry': ['sp-riv-td1', 'sp-riv-td2', 'sp-riv-td3'], 'final.rivalry': ['final-rivalry', 'sp-riv-final2'],
     'int.rivalry': ['sp-riv-int1', 'sp-riv-int2'], 'sack.rivalry': ['sp-riv-sack'], 'hit.rivalry': ['sp-riv-hit'], 'win.td.rivalry': ['sp-riv-win'], 'win.fg.rivalry': ['sp-riv-win-fg'],
+    // The Pro Bowl (7-on-7 rules), the All-American Game and OT7.
+    'open.probowl': ['pb-open1', 'pb-open2'], 'td.probowl': ['pb-td1', 'pb-td2', 'pb-td3', 'ot-td1', 'ot-td4'], 'int.probowl': ['pb-int', 'ot-int1', 'ot-int2'], 'hit.probowl': ['pb-hit'], 'sack.probowl': ['ot-clock1', 'ot-clock2'], 'win.td.probowl': ['pb-win'], 'final.probowl': ['pb-final'],
+    'catch.probowl': ['ot-c1', 'ot-c2', 'ot-c3', 'ot-c4'], 'inc.probowl': ['ot-inc1', 'ot-inc2', 'ot-inc3'], 'twogood.probowl': ['ot-one'], 'two.good.probowl': ['ot-two'], 'twono.probowl': ['ot-no'],
+    'open.allstar': ['aa-open1', 'aa-open2'], 'td.allstar': ['aa-td1', 'aa-td2', 'aa-td3'], 'int.allstar': ['aa-int'], 'sack.allstar': ['aa-sack'], 'hit.allstar': ['aa-hit'], 'win.td.allstar': ['aa-win'], 'final.allstar': ['aa-final'],
+    'open.ot7': ['ot-open1', 'ot-open2'], 'title.ot7': ['ot-title'], 'td.ot7': ['ot-td1', 'ot-td2', 'ot-td3', 'ot-td4'], 'int.ot7': ['ot-int1', 'ot-int2'], 'sack.ot7': ['ot-clock1', 'ot-clock2'], 'win.td.ot7': ['ot-win'], 'final.ot7': ['ot-final'], 'champs.ot7': ['ot-champs'],
+    'catch.ot7': ['ot-c1', 'ot-c2', 'ot-c3', 'ot-c4'], 'inc.ot7': ['ot-inc1', 'ot-inc2', 'ot-inc3'], 'twogood.ot7': ['ot-one'], 'two.good.ot7': ['ot-two'], 'twono.ot7': ['ot-no'],
     'open.conf': ['sp-conf-open'], 'final.conf': ['sp-conf-final'], 'open.state': ['sp-state-open'],
     'bowl.rose': ['sp-rose'], 'bowl.sugar': ['sp-sugar'], 'bowl.orange': ['sp-orange'], 'bowl.cotton': ['sp-cotton'], 'bowl.fiesta': ['sp-fiesta'], 'bowl.peach': ['sp-peach']
   };
@@ -75,6 +81,9 @@
   }
   function stageOf(e) { return e.stage || (e.kind === 'rivalry' ? 'rivalry' : ''); }
   var ANSWERS = {
+    'open.probowl': ['c-pb2'], 'td.probowl': ['c-pb1', 'c-pb3', 'c-ot1'], 'int.probowl': ['c-pb3'], 'hit.probowl': ['c-pb3'], 'final.probowl': ['c-pb1'], 'sack.probowl': ['c-ot3'],
+    'open.allstar': ['c-aa1'], 'td.allstar': ['c-aa2', 'c-aa3', 'c-aa1'], 'int.allstar': ['c-aa2'], 'sack.allstar': ['c-aa2'], 'hit.allstar': ['c-aa3'],
+    'open.ot7': ['c-ot2'], 'title.ot7': ['c-ot2'], 'td.ot7': ['c-ot1', 'c-ot4', 'c-ot2'], 'int.ot7': ['c-ot2'], 'sack.ot7': ['c-ot3'],
     'open.rivalry': ['cr-hate', 'c-records'], 'td.rivalry': ['cr-hurt', 'cr-dinner'], 'int.rivalry': ['cr-hurt'], 'final.rivalry': ['cr-dinner'],
     'int.super': ['cs-legend'], 'int.natl': ['cs-banner'], 'win.td.super': ['cs-statue'], 'win.td.natl': ['cs-statue'], 'win.td.rivalry': ['cr-dinner'],
     'open.super': ['cs-kid'], 'open.natl': ['cs-kid'], 'open.playoff': ['cs-nextweek'], 'open.semi': ['cs-nextweek'], 'open.conf': ['cs-workouts'], 'open.state': ['cs-workouts'], 'open.bowl': ['cs-workouts'],
@@ -158,8 +167,11 @@
   // and hit always get one, later ones now and then.
   var had = {};
   function special(e, table) {
-    var k = (e.walkoff ? 'win.' : '') + e.type + '.' + stageOf(e), list = table[k]; if (!list || !e.walkoff && e.type === 'td' && e.late && (e.swing === 'goahead' || e.swing === 'tying')) return '';
-    if (table === STAGES && /^(td|int|sack|hit)\./.test(k)) { if (had[k] && Math.random() > 0.5) return ''; had[k] = true; }
+    var seven = /^(ot7|probowl)$/.test(stageOf(e)), last = seven && e.bowl === 'final', k = (e.walkoff ? 'win.' : last && e.type === 'open' ? 'title.' : last && e.type === 'final' ? 'champs.' : '') + (last && /^(open|final)$/.test(e.type) && !e.walkoff ? '' : e.type + '.') + stageOf(e), list = table[k]; if (!list || !e.walkoff && e.type === 'td' && e.late && (e.swing === 'goahead' || e.swing === 'tying')) return '';
+    if (seven && table === STAGES && e.type === 'twogood') { var f7 = root.RL27OT7Field && root.RL27OT7Field.game; if (f7 && f7.tried === 2) list = table['two.good.' + stageOf(e)]; }
+    if (seven && table === ANSWERS && /^(sack|int)\./.test(k) && Math.random() < 0.5) return '';
+    if (seven && table === STAGES) { var free = list.filter(function (n) { return used.slice(-list.length + 1).indexOf(n) < 0; }); return note((free.length ? free : list)[Math.floor(Math.random() * (free.length || list.length))]); } // 7-on-7 always sounds like 7-on-7
+    if (table === STAGES && /^(td|int|sack|hit)\./.test(k)) { if (had[k] && Math.random() > (stageOf(e) === 'allstar' ? 0.75 : 0.5)) return ''; had[k] = true; }
     var fresh = list.filter(function (n) { return used.indexOf(n) < 0; }); return fresh.length ? note(fresh[Math.floor(Math.random() * fresh.length)]) : '';
   }
   // A team's touchdown calls: its own line (tt-cowboys), then the plain
@@ -286,6 +298,7 @@
     // The countdown and the moves never chop a sentence in half: a yard line that would come late is skipped.
     if (line && (count && line.weight >= 1 && line.weight < 2 || move && line.move)) both = true;
     if (line && line.weight >= weight && !both && !/^(record|final|xp|xpmiss|two|twogood|twono)$/.test(e.type)) return;
+    if (/^(ot7|probowl)$/.test(stageOf(e)) && /^(two|xp|run|scramble)$/.test(e.type)) return; // calls for things that don't happen without linemen
     var own = special(e, STAGES), call = count ? mark(e) : own || team(e) || pick(e, CALLS);
     if (!call) return;
     var big = e.late || e.walkoff || e.type === 'final' || e.mine;

@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   var R = root.RBC27, K = root.RL27DuelCore, N = root.RL27Net, O = root.RL27OneOne, L = root.RL27OT7, S = root.RL27Stage, C = root.RBC27Career, U = root.RBC27UI, D = root.RBDefense, doc = root.document; if (!R || !K || !N || !O || !L || !S || !C || !U || !D || root.RL27Duel) return;
-  var V = 1, num = S.num, d = null, api = root.RL27Duel = {open: open, get duel() { return d; }, get room() { return st; }}, STEP = 1000 / 60, touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
+  var V = 2, num = S.num, d = null, api = root.RL27Duel = {open: open, get duel() { return d; }, get room() { return st; }}, STEP = 1000 / 60, touch = root.matchMedia && root.matchMedia('(pointer: coarse)').matches;
   function list(a) { var l = root.GetWithArray(root.YYASSET_REF(a)) || []; return Object.keys(l).map(function (k) { return l[k]; }).filter(Boolean); }
   function up(s) { return String(s || '').toUpperCase(); }
   function mates(a, b) { return a.replace('#', '').toUpperCase() === b.replace('#', '').toUpperCase(); }
@@ -21,7 +21,7 @@
   // st.me / st.foe: the two men. role: 'wr' or 'db'. The receiver is always the team with the ball.
   function begin() {
     var role = st.role, wr = Object.assign({}, role === 'wr' ? st.me : st.foe, {pos: 'WR'}), db = Object.assign({}, role === 'wr' ? st.foe : st.me, {pos: 'DB'}); if (mates(wr.color, db.color)) db.color = mates(db.color, '#6B7080') ? '#A8323E' : '#6B7080';
-    d = {role: role, host: st.host, wr: wr, db: db, w: K.create(st.seed), last: 0, acc: 0, in: {x: 0, y: 0, a: 0, b: 0}, far: {x: 0, y: 0, a: 0, b: 0}, tick: 0, hist: [], ack: 0, got: -1, here: false, there: false, sent: 0, show: {}, over: 0, state: 'load'};
+    d = {role: role, host: st.host, wr: wr, db: db, w: K.create(st.seed), last: 0, acc: 0, in: {x: 0, y: 0, a: 0, b: 0, r: 1}, far: {x: 0, y: 0, a: 0, b: 0}, tick: 0, hist: [], ack: 0, got: -1, here: false, there: false, sent: 0, show: {}, over: 0, state: 'load'};
     shut(); var ok = O.scene({wr: wr, db: db, rules: rules, x: st.x, done: ended}); if (!ok) { d = null; N.close(); st = null; root.setTimeout(function () { open(); note('COULD NOT START THE GAME'); }, 300); return; }
     root.requestAnimationFrame(loop);
   }
@@ -51,7 +51,7 @@
   function frame(now) {
     if (!d.here) { if (d.state === 'load' && (d.wait = d.wait || now) && now - d.wait > 45000) stop('left'); return; }
     if (d.state === 'over' || d.state === 'left') return; hands(); if (!d.last) d.last = now; d.acc += Math.min(200, now - d.last); d.last = now;
-    if (now - d.sent > 30) { d.sent = now; if (d.host) N.send({k: 's', w: d.there ? K.pack(d.w) : null, ack: d.ack}); else N.send({k: 'i', t: d.tick, i: [Math.round(d.in.x * 100) / 100, Math.round(d.in.y * 100) / 100, d.in.a, d.in.b]}); }
+    if (now - d.sent > 30) { d.sent = now; if (d.host) N.send({k: 's', w: d.there ? K.pack(d.w) : null, ack: d.ack}); else N.send({k: 'i', t: d.tick, i: [Math.round(d.in.x * 100) / 100, Math.round(d.in.y * 100) / 100, d.in.a, d.in.b, d.in.r]}); }
     if (d.there) d.state = 'play'; else { d.acc = 0; hud(); return; }
     while (d.acc >= STEP) { d.acc -= STEP; d.host ? referee() : guess(); }
     if (d.w.ph === 'over' && ++d.over > 40) { if (d.host) for (var i = 0; i < 4; i++) N.send({k: 's', w: K.pack(d.w), ack: d.ack}); return stop('over'); } hud();
@@ -69,7 +69,7 @@
     if (m.k === 'go') { if (st.host || d || !st.me) return; st.seed = 1; return begin(); }
     if (m.k === 'again') { st.want = true; return again(); }
     if (!d) return;
-    if (m.k === 'i' && d.host) { d.there = true; if (!Array.isArray(m.i) || !(num(m.t) > d.ack)) return; i = K.input({x: m.i[0], y: m.i[1], a: m.i[2], b: m.i[3]}); if (i) { d.far = i; d.ack = num(m.t); } return; }
+    if (m.k === 'i' && d.host) { d.there = true; if (!Array.isArray(m.i) || !(num(m.t) > d.ack)) return; i = K.input({x: m.i[0], y: m.i[1], a: m.i[2], b: m.i[3], r: m.i[4]}); if (i) { d.far = i; d.ack = num(m.t); } return; }
     if (m.k === 's' && !d.host) { if (!m.w) return; w = K.unpack(m.w); if (!w || w.t < d.got) return; d.there = true; d.got = w.t; d.ack = num(m.ack); d.w = w; d.fresh = 0; if (w.ph === 'over' && d.here && d.state === 'load') d.state = 'play'; }
   }
   function left() { if (d) { if (d.w && d.w.ph === 'over') return stop('over'); return stop('left'); } if (!st) return; var n = st.foe ? up(st.foe.n) + ' LEFT' : 'YOUR FRIEND LEFT', x = st.x; if (O.picking) O.close(); st = null; if (S.active) S.close(); open(x); note(n); }
@@ -123,11 +123,12 @@
     var h = Math.hypot(x, y); if (h > 1) { x /= h; y /= h; } d.in.x = x * dir(); d.in.y = y; // the field may run the other way on your screen
   }
   function press(k) { if (d && d.state === 'play') d.in[k]++; }
-  root.addEventListener('keydown', function (e) { if (!on() || e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (!keys[e.code]) { if (e.code === 'Space' || e.code === 'KeyJ') press('a'); if (e.code === 'KeyE' || e.code === 'KeyK' || e.code === 'Enter') press('b'); } keys[e.code] = true; }, true);
+  root.addEventListener('keydown', function (e) { if (!on() || e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (!keys[e.code]) { if (/^Digit[1-3]$/.test(e.code) && d.w.ph === 'set') d.in.r = Math.min(picks().length, Number(e.code.charAt(5))); if (e.code === 'Space' || e.code === 'KeyJ') press('a'); if (e.code === 'KeyE' || e.code === 'KeyK' || e.code === 'Enter') press('b'); } keys[e.code] = true; }, true);
   root.addEventListener('keyup', function (e) { delete keys[e.code]; }, true); root.addEventListener('blur', function () { keys = {}; hold = null; });
   root.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; if (!on() || hold || !(e.target && e.target.id === 'canvas')) return; hold = {id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0}; }, true);
   root.addEventListener('pointermove', function (e) { if (!hold || e.pointerId !== hold.id) return; hold.x = e.clientX - hold.ox; hold.y = e.clientY - hold.oy; var r = Math.hypot(hold.x, hold.y); if (r > 46) { hold.ox += hold.x * (1 - 46 / r); hold.oy += hold.y * (1 - 46 / r); hold.x *= 46 / r; hold.y *= 46 / r; } }, true);
   ['pointerup', 'pointercancel'].forEach(function (n) { root.addEventListener(n, function (e) { if (hold && e.pointerId === hold.id) hold = null; }, true); });
+  function picks() { return d.role === 'wr' ? [['SPEED', 'BEATS OFF'], ['SWIM', 'BEATS PRESS'], ['STUTTER', 'FREEZES OFF']] : [['PRESS', 'JAMS SPEED'], ['PLAY OFF', 'EATS THE SWIM']]; }
   // Two buttons, and they change with the play.
   function names() { var w = d.w, a = w.ph === 'air'; return d.role === 'wr' ? [a ? 'JUMP' : 'JUKE', a ? '' : 'THROW'] : [a ? 'JUMP' : 'JAM', '']; }
   function unit() { var r = doc.getElementById('canvas').getBoundingClientRect(); return {r: r, u: Math.min(r.width / 480, r.height / 222)}; }
@@ -137,15 +138,18 @@
     if (off === null || !d) { was = ''; hold = null; keys = {}; Object.keys(el).forEach(function (k) { el[k].remove(); }); el = {}; return; }
     var w = d.w, me = d.role === 'wr' ? 0 : 1, q = unit(), u = q.u, n = names(), foe = d.role === 'wr' ? d.db : d.wr, word = '', ink = '#14161c', left;
     if (!d.there) word = 'WAITING FOR ' + up(last(foe.n)); else if (N.quiet > 2500) word = up(last(foe.n)) + ' IS LAGGING'; else if (w.ph === 'set') { left = (w.n ? 95 : 170) - w.pt; word = left > 105 ? d.role === 'wr' ? 'YOU ARE THE RECEIVER' : 'YOU ARE THE CORNER' : String(Math.max(1, Math.ceil(left / 35))); } else if (w.ph === 'done' || w.ph === 'over') { word = w.res; ink = w.won === me ? '#1f7a4c' : '#97301f'; }
-    var key = [w.log.join(''), n.join(), word, Math.round(q.r.width), Math.round(q.r.height), Math.round(q.r.top), w.ph].join('|'); if (key !== was) {
+    if (!word && w.ph === 'live' && w.tag && w.pt < 45) { word = w.tag === 1 ? me ? 'HE BEAT YOU OFF THE LINE' : 'WON THE RELEASE' : me ? 'JAMMED HIM' : 'JAMMED'; ink = (w.tag === 1) === !me ? '#1f7a4c' : '#97301f'; }
+    var set = w.ph === 'set' && d.there && (w.n ? 95 : 170) - w.pt > K.LOCK;
+    var key = [set ? d.in.r : '', w.log.join(''), n.join(), word, Math.round(q.r.width), Math.round(q.r.height), Math.round(q.r.top), w.ph].join('|'); if (key !== was) {
       was = key; var bar = put('bar'), out = '<b>YOU ' + w.pts[me] + '</b>'; for (var i = 0; i < K.REPS; i++) out += '<i style="width:' + 8 * u + 'px;height:' + 8 * u + 'px;box-sizing:border-box;border:' + Math.max(1, 0.8 * u) + 'px solid ' + (i === w.log.length ? '#ffd45a' : '#0a0c12') + ';background:' + (i < w.log.length ? w.log[i] === me ? '#3fbf7f' : '#e0485e' : '#2b2f3d') + '"></i>'; bar.innerHTML = out + '<b>' + w.pts[1 - me] + ' ' + U.esc(up(last(foe.n)).slice(0, 12)) + '</b>';
       bar.style.cssText = 'position:fixed;z-index:66;pointer-events:none;display:flex;align-items:center;gap:' + 3 * u + 'px;left:50%;transform:translateX(-50%);top:' + (q.r.top + 4 * u) + 'px;padding:' + 3 * u + 'px ' + 6 * u + 'px;background:rgba(12,14,22,.88);color:#fff;white-space:nowrap;font:400 ' + 6 * u + 'px ' + FONT;
-      var sh = put('word'); sh.setAttribute('role', 'status'); sh.textContent = word; sh.style.cssText = 'position:fixed;z-index:67;pointer-events:none;white-space:nowrap;left:50%;transform:translateX(-50%);top:' + (q.r.top + 28 * u) + 'px;padding:' + 5 * u + 'px ' + 12 * u + 'px;background:' + ink + ';border:' + 1.4 * u + 'px solid #fff;color:#fff;font:400 ' + (word.length > 12 ? 8 : 11) * u + 'px ' + FONT + (word ? '' : ';display:none');
+      var sh = put('word'); sh.setAttribute('role', 'status'); sh.textContent = word; sh.style.cssText = 'position:fixed;z-index:67;pointer-events:none;white-space:nowrap;' + (w.ph === 'set' && d.there ? 'left:' + (q.r.left + 6 * u) + 'px' : 'left:50%;transform:translateX(-50%)') + ';top:' + (q.r.top + 28 * u) + 'px;padding:' + 5 * u + 'px ' + 12 * u + 'px;background:' + ink + ';border:' + 1.4 * u + 'px solid #fff;color:#fff;font:400 ' + (word.length > 12 ? 8 : 11) * u + 'px ' + FONT + (word ? '' : ';display:none');
       ['a', 'b'].forEach(function (k, j) {
         var b = el[k]; if (!b) { b = put(k, 'button'); b.type = 'button'; ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (t === 'pointerdown') press(k); }); }); }
-        b.innerHTML = n[j] + (touch || !n[j] ? '' : '<small style="display:block;opacity:.75;font-size:' + 4.5 * u + 'px">' + (j ? 'E' : 'SPACE') + '</small>'); b.style.cssText = 'position:fixed;z-index:68;touch-action:none;-webkit-user-select:none;user-select:none;right:' + (root.innerWidth - q.r.right + (j ? 62 : 8) * u) + 'px;bottom:' + (root.innerHeight - q.r.bottom + (j ? 50 : 58) * u) + 'px;width:' + 50 * u + 'px;height:' + 30 * u + 'px;border:' + 1.4 * u + 'px solid #fff;background:' + (j ? '#b8862b' : '#1c5f8c') + ';color:#fff;font:400 ' + (j ? 5.6 : 7) * u + 'px ' + FONT + (n[j] && (w.ph === 'live' || w.ph === 'air') ? '' : ';display:none');
+        b.innerHTML = n[j] + (touch || !n[j] ? '' : '<small style="display:block;opacity:.75;font-size:' + 4.5 * u + 'px">' + (j ? 'E' : 'SPACE') + '</small>'); b.style.cssText = 'position:fixed;z-index:68;touch-action:none;-webkit-user-select:none;user-select:none;right:' + (root.innerWidth - q.r.right + (j ? 60 : 4) * u) + 'px;bottom:' + (root.innerHeight - q.r.bottom + 3 * u) + 'px;width:' + 50 * u + 'px;height:' + 27 * u + 'px;border:' + 1.4 * u + 'px solid #fff;background:' + (j ? '#b8862b' : '#1c5f8c') + ';color:#fff;font:400 ' + (j ? 5.6 : 7) * u + 'px ' + FONT + (n[j] && (w.ph === 'live' || w.ph === 'air') ? '' : ';display:none');
       });
     }
+    if (key !== d.pillKey) { d.pillKey = key; ['p1', 'p2', 'p3'].forEach(function (id, i) { var o = set && picks()[i], b = el[id]; if (!o) { if (b) b.style.display = 'none'; return; } if (!b) { b = put(id, 'button'); b.type = 'button'; ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (t === 'pointerdown' && d) d.in.r = i + 1; }); }); } var n0 = picks().length, sel = d.in.r === i + 1; b.innerHTML = o[0] + '<small style="display:block;opacity:.8;font-size:' + 4.4 * u + 'px">' + o[1] + '</small>'; b.style.cssText = 'position:fixed;z-index:68;touch-action:none;left:' + (q.r.right - ((n0 - i) * 73 + 3) * u) + 'px;top:' + (q.r.top + 28 * u) + 'px;width:' + 70 * u + 'px;height:' + 26 * u + 'px;padding:0;border:' + 1.6 * u + 'px solid ' + (sel ? '#ffd45a' : '#8a8fa6') + ';background:' + (sel ? '#1f7a4c' : 'rgba(20,22,36,.92)') + ';color:#fff;font:400 ' + 7 * u + 'px ' + FONT; }); }
     var s = put('stick'); if (!hold || !touch) { s.style.display = 'none'; return; } s.style.cssText = 'position:fixed;z-index:65;pointer-events:none;width:92px;height:92px;box-sizing:border-box;border:3px solid rgba(255,255,255,.5);background:rgba(12,14,22,.25);left:' + (hold.ox - 46) + 'px;top:' + (hold.oy - 46) + 'px'; s.innerHTML = '<i style="position:absolute;width:30px;height:30px;background:rgba(255,212,90,.85);left:' + (28 + hold.x * 0.8) + 'px;top:' + (28 + hold.y * 0.8) + 'px"></i>';
   }
   function last(n) { var p = String(n).split(' '); return p.length > 1 ? p.slice(1).join(' ') : n; }

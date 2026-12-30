@@ -1881,6 +1881,7 @@
     constrainRoute:constrainRoute,
     chooseFormation:chooseName,
     makePlan:makePlan,
+    assignRoute:assignRoute, // RL 27: receivers pick their own (rl27-routes.js)
     offenseCall:offenseCall,
     conceptGroup:function(key){return expandedConceptGroup[key]||null;},
     calledRun:calledRun,

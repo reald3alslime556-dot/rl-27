@@ -72,6 +72,8 @@
       say(c, name(c, num(c.gmlpossession)) + ' ball on the 40.', 2, 50); return true;
     }
     if ((stage === 2 || stage === 3) && game.fresh) place(c);
+    else if (stage === 2 && num(c.gmldown) === 1 && !c.gmlcollege_overtime) c.gmlyards = K.toGo(num(c.gmlscrimmage)); // the next mark, not ten yards
+    if (stage === 4) game.fresh = false; // a play is being told in words: from here the ball stays where they caught it
     if (stage >= 5 && stage <= 7) { // a punt or a field goal anywhere else
       if (Math.random() < 0.35 + (side === num(c.gmlhuman_team) ? 0 : 0.12 * lift())) { c.gmlcomm_gain = 50 - num(c.gmlscrimmage); c.gmlcomm_stage = 9; return handled; }
       root.gml_Script_s_change_possession(c, ctx.other);
@@ -165,7 +167,7 @@
   var LIFT = {regular: 1, conf: 1.2, group: 1.3, semi: 1.45, final: 1.6, pro: 1.2};
   function lift() { return game ? api.lift == null ? LIFT[game.stage] || 0.8 : api.lift : 0; }
   function theirs(p, c) { c = c || R.controller(); return !!(p && c && (num(c.gmlpossession) === num(c.gmlhuman_team)) !== !!p.gmloffense); }
-  api.LIFT = LIFT; api.ours = 0; api.theirs = 1.6; // off-field drives, measured: see sims()
+  api.LIFT = LIFT; api.ours = 0; api.theirs = 0.5; // off-field drives, measured: they score on 57 of 100 (it was 0 while every catch went back to the 40)
   var Real = root.RBC27Realism, plain = Real && Real.level, hard = D.difficultyLevel;
   if (plain) Real.level = function (c) { var v = plain.apply(this, arguments); return v == null || !on(c) ? v : Math.min(4, v + lift()); };
   if (typeof hard === 'function') D.difficultyLevel = function (c) { var v = hard.apply(this, arguments); return on(c) && Real && plain && plain(c) == null ? Math.min(4, num(v, 2) + Math.round(lift())) : v; };
@@ -181,7 +183,7 @@
       taken[best.id] = 1; best.hspeed = num(best.hspeed) + (x - best.x) / far * k; best.vspeed = num(best.vspeed) + (y - best.y) / far * k;
     });
   }
-  // Off-field drives. Untouched, the other side scored on 1 in 4; yours, in a defender's career, already does on 2 in 3.
+  // Off-field drives. Untouched, the other side scores on half; yours, in a defender's career, already does on 2 in 3.
   var held = null;
   function sims(c) {
     var side = num(c.gmlpossession), mine = side === num(c.gmlhuman_team), a = c.gmlteam_offense; if (!a || held) return; held = {c: c, side: side, v: a[side]};

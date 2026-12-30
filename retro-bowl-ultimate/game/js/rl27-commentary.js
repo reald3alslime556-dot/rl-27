@@ -134,7 +134,10 @@
         if (po) out = /TITLE/i.test(po) ? {kind: 'title', name: 'State Championship', stage: 'state'} : {kind: 'playoff', name: 'State Playoffs', stage: 'playoff'};
       } else if (out.kind === 'title') out.stage = cat === 'cc' ? 'conf' : 'natl';
       else if (/^(semi|playoff|bowl)$/.test(out.kind)) out.stage = out.kind;
-      if (out.stage && info.name) out.bowl = (/^(rose|sugar|orange|cotton|fiesta|peach) bowl/i.exec(info.name) || ['', ''])[1].toLowerCase();
+      // All-star games and 7-on-7 have their own calls. Any other borrowed match (1-on-1s, legends, mascots) is just a game.
+      var seven = root.RL27OT7 && root.RL27OT7.run;
+      if (seven) out = seven.one ? {kind: '', name: ''} : seven.stage === 'allstar' ? {kind: '', name: 'All-American Game', stage: 'allstar'} : seven.art && seven.art.name && /pro bowl/i.test(seven.art.name) ? {kind: '', name: 'Pro Bowl', stage: 'probowl'} : seven.plain ? {kind: '', name: ''} : {kind: '', name: 'OT7', stage: 'ot7', bowl: seven.stage === 'final' ? 'final' : ''};
+      if (out.stage && info.name && !seven) out.bowl = (/^(rose|sugar|orange|cotton|fiesta|peach) bowl/i.exec(info.name) || ['', ''])[1].toLowerCase();
     } catch (e) { warn('match context', e); }
     return out;
   }

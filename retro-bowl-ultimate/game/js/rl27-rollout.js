@@ -120,7 +120,7 @@
   });
 
   // ---- The ROLL stick (touch) ----------------------------------------------------------------
-  var box = null, knob = null, aim = null, SIZE = 94; // CSS pixels
+  var box = null, knob = null, aim = null, SIZE = 80; // CSS pixels
   root.addEventListener('pointerdown', function (e) {
     if (e.target && e.target.tagName === 'CANVAS' && e.isPrimary !== false) aim = {touch: e.pointerType === 'touch', x: e.clientX};
   }, true);
@@ -153,8 +153,8 @@
     if (!box) build();
     if (box.style.display === 'block') return;
     var r = doc.getElementById('canvas').getBoundingClientRect(), right = aim.x < r.left + r.width / 2;
-    box.style.left = (right ? Math.min(r.right, root.innerWidth) - SIZE - 34 : Math.max(r.left, 0) + 34) + 'px';
-    box.style.top = Math.min(r.bottom, root.innerHeight) - SIZE - 22 + 'px';
+    box.style.left = (right ? Math.min(r.right, root.innerWidth) - SIZE - 10 : Math.max(r.left, 0) + 10) + 'px';
+    box.style.top = Math.min(r.bottom, root.innerHeight) - SIZE - 4 + 'px';
     box.style.display = 'block';
   }
   (function frame() { try { place(); } catch (_) { if (box) box.style.display = 'none'; drop(); } root.requestAnimationFrame(frame); })();
