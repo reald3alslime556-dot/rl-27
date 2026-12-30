@@ -83,7 +83,6 @@ P = {
 'Xavier McKinney': dict(inn='P', out='2:5 3:7 6:9 11:10 16:12 22:11 27:12', end=(29, 30), style='curl', ends=(0, 2, 0, 1), bang=B('5:13 7:12 10:10')),
 'Nik Bonitto': dict(inn='R', out='2:6 4:8 9:9 14:9 19:10 24:11', end=(27, 26)),
 'Demario Davis': dict(inn='C', out='13:7 17:9 21:10 25:12', end=(30, 31)),
-'Jaycee Horn': dict(inn='C', out='14:9 18:10 23:9', end=(26, 25), style='curl'),
 'Rashee Rice': dict(inn='R', out='2:6 4:8 8:9 14:10 19:9', end=(23, 24), style='curl', ends=(0, 1, 0)),
 'Omarion Hampton': dict(inn='L', out='1:5 2:7 4:9 9:10 14:11 20:12', end=(26, 25), style='curl', bang=B('6:15 9:15 12:14', '6:17 10:18', '6:12 11:11', '6:20 11:21')),
 'Quinshon Judkins': dict(inn='P', out='2:5 3:7 6:8 13:9 20:10', right='2:5 3:7 6:9 14:9 20:11', end=(28, 29), tip=(0, 'R'), tc=('8a6630', 'c79f54', 'ecd08c')),
@@ -125,3 +124,14 @@ def apply(S):
                 for x in range(0, 9):
                     if g[y][x] in 'kmK' and (x < 4 or y > 11 and x < 7 and (x + y // 5) % 3): g[y][x] = {'k': 'r', 'm': 'q', 'K': 'R'}[g[y][x]]
         o['pal'] = p; o['map'] = '\n'.join(''.join(r) for r in g)
+    horn(S['Jaycee Horn'])
+def horn(o): # a snug skull cap down to his temples, ears out, locs hanging from behind them, longer on his right
+    r = {3: (12, 'cccccccc'), 4: (10, 'cccccccccccc'), 5: (9, 'ccccccccppcccc'), 6: (9, 'ccccccpppppccc'), 7: (8, 'cccccpppccpccccc'), 8: (8, 'cccccccccccccccc'), 9: (8, 'cCCCCCCCCCCCCCCc'), 10: (8, 'ccCC........CCcc'), 11: (8, 'cc............cc'), 12: (8, 'c..............c'),
+    }
+    g = []
+    for y in range(36):
+        x, t = r.get(y, (0, '')); g.append(('.' * x + t).ljust(32, '.')[:32])
+    # behind the jaw both sides mirror: keep his left side tight to the neck
+    g[18] = '.......kK..............Kk.......'; g[19] = '.......kmk............kmk.......'; g[20] = '......kKkm............mkKk......'; g[21] = '......kmkK............KkmK......'; g[22] = '......KkmkK..........KkmkK......'
+    g[23] = '.......kKkmk........mkKkmk......'; g[24] = '......kmkKkm........kKkmkKk.....'; g[25] = '......kKkmkK........mkmkKkm.....'; g[26] = '......KkmkKk.........k.kmkK.....'
+    o['map'] = '\n'.join(g); o['ears'] = 5; o['hl'] = '352c29'; o['pal'] = dict(o['pal'], m='1f1a18')
