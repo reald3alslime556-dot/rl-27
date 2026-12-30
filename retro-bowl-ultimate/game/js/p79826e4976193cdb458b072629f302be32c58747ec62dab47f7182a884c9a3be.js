@@ -331,6 +331,12 @@
   }
   // Speed 1-10. 3: 0.044, 5: 0.053, 7: 0.064, 9: 0.079 (a linebacker with 5 has about 0.105).
   function linemanPace(speed) { var s = clamp(speed, 1, 10); return 0.0356 + 0.0016 * s + 0.000356 * s * s; }
+  // RL 27: the numbers above are a man fighting through blocks. Turned loose (rl27-pace.js)
+  // a lineman runs at his own speed: 4 like a big man, 8 just behind a linebacker with 8.
+  function chasePace(runSpeed) { return -0.004 + 0.0162 * runSpeed; }
+  // The fastest each position gets, whatever the difficulty adds: a hard opponent plays at the
+  // top of his position, he does not turn a linebacker into a receiver.
+  var TOP = {1: 0.112, 2: 0.157, 3: 0.137, 4: 0.166, 5: 0.076, 6: 0.095, 7: 0.143, 8: 0.166, 9: 0.160, 10: 0.115};
   function apply(p) {
     if (!p) return;
     var pos = Number(p.gmlposition);
@@ -357,7 +363,7 @@
     // CPU pass catchers (WR and TE) run 10% slower, including their live
     // velocity cap; the user's receiving corps and roster stats are untouched.
     if (p.gmloffense && (pos === 3 || pos === 4) && playerIsCPU(p,cont))
-      speedBuff *= 0.90;
+      speedBuff *= 0.95; // RL 27: was 0.90, so a 9 ran like a 7
     speedBuff *= secretMultiplier;
     p.rbGameplayTeamBuff = buff;
     p.rbGameplaySpeedBuff = speedBuff;
@@ -373,6 +379,8 @@
     p.rbScrambleBurst = null;
     p.rbScrambleStarted = false;
     p.gmlmy_accel = (!p.gmloffense && pos === 6 && !edge ? linemanPace(speed) : band[0] + band[1] * runSpeed) * speedBuff;
+    if (secretMultiplier === 1 && speed <= 10 && playerIsCPU(p, cont) && !(root.RBC27 && root.RBC27.online())) p.gmlmy_accel = Math.min(p.gmlmy_accel, TOP[pos]);
+    p.rl27Chase = !p.gmloffense && pos === 6 && !edge ? Math.max(1, Math.min(chasePace(runSpeed) * speedBuff, 0.138) / p.gmlmy_accel) : 1;
     // Runtime bonuses may exceed ten; the stored roster ratings never change.
     p.gmlskill = handling * buff;
     p.gmlstamina = endurance * buff;
@@ -452,7 +460,8 @@
   // Below the crossover (curved rating ~3.5) the QB band is higher, so slow
   // QBs run exactly as they do today; a 10 reaches a 10-speed receiver.
   // Only HIS speed changes: defenders, their reads and pursuit are untouched.
-  var QB_RUN = [0.045, 0.0105];
+  // RL 27: steeper. A 10 runs with the running backs, a 7 like a linebacker with 7, a 4 is caught by everybody.
+  var QB_RUN = [0.030, 0.0137];
   if (root.RBC27) root.RBC27.knobs('Your offense', [
     {key: 'qbRun', label: 'Running QBs: fast QBs run like receivers once they take off (slow QBs unchanged)', toggle: true, on: true, fixed: true},
     {key: 'qbRunScale', label: 'Running QBs: runner band strength', min: 0.8, max: 1.2, step: 0.02, base: 1, fixed: true}
