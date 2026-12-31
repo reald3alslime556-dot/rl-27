@@ -446,7 +446,7 @@
     try { if (root.gml_Script_s_tag_backups_internal) root.gml_Script_s_tag_backups_internal(m, m, m.gmlroster); } catch (_) {}
     d.landed = landed;
     C.save(s, m);
-    landed.forEach(function (r) { try { root.RBC27CareerWeek.news(m, r.stars + '-star ' + r.pos + ' ' + r.name + ' (#' + r.nat + ' in the nation) ' + (r.own ? 'is on campus. You are in the same class.' : 'is here because of you. "He told me to come. So I came."')); } catch (_) {} });
+    landed.forEach(function (r) { try { root.RBC27CareerWeek.news(m, r.stars + '-star ' + r.pos + ' ' + r.name + ' (No. ' + r.nat + ' in the nation) ' + (r.own ? 'is on campus. You are in the same class.' : 'is here because of you. "He told me to come. So I came."')); } catch (_) {} });
     try { root.gml_Script_s_savegame(m, m); } catch (_) {}
   }
   root.setInterval(function () {

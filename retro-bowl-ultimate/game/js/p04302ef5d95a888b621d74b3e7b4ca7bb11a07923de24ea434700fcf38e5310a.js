@@ -3685,7 +3685,8 @@
       return;
     }
     state.current = gameSnapshot(controller, manager);
-    if (!state.current) {
+    // The game is over and the cards after it are up: nothing may cover their buttons.
+    if (!state.current || (Number(controller.gmlstate) === 1 && Number(controller.gmlcomm_stage) === 31)) {
       state.element.style.display = 'none';
       resetScoreAnimations();
       return;

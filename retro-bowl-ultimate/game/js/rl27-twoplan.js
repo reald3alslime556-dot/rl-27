@@ -52,6 +52,10 @@
   R.modifiers('gameplay.simPossession').add('rl27TwoPlan', function (sim, ctx) {
     var c = ctx && ctx.cont, t, d; if (sim || !c) return sim; t = tank(c); if (!t) return sim; d = num(c.gmldown); if (!(d >= 1 && d <= 4) || num(c.gmlkicking) || c.gmlcollege_overtime) return sim; turn(c, t); return t.sit ? true : sim;
   });
+  // Resting on defense: the engine must not wait for you to play their drive live, or it goes round and round.
+  R.modifiers('gameplay.phase').add('rl27TwoPlan', function (yes, ctx) {
+    var c = R.controller(), t, d; if (!yes || !ctx || ctx.key !== 'defense' || !c || !(t = tank(c))) return yes; d = num(c.gmldown); if (d >= 1 && d <= 4 && !num(c.gmlkicking) && !c.gmlcollege_overtime) turn(c, t); return t.sit && t.side === num(c.gmlpossession) && t.side !== num(c.gmlhuman_team) ? false : yes;
+  });
   function pace() { var h = root.global.rbCareerHS, m = R.master(), min = 2 + num(h ? h.matchLength : m && m.gmlop_matchlength); return 2.2 * Math.pow(2 / Math.max(2, min), 0.7); } // short quarters have fewer snaps, so each one costs more
   function mine(c) { return list(0x6b).filter(function (p) { return !p.gmldead && M.mine(p, c); })[0] || null; }
   function step(c) {
@@ -68,7 +72,7 @@
     bar.children[1].style.cssText = 'display:block;width:' + 38 * u + 'px;height:' + 5 * u + 'px;background:#3a3550;box-shadow:0 0 0 ' + Math.max(1, 0.7 * u) + 'px #0a0a12'; bar.children[1].firstChild.style.cssText = 'display:block;height:100%;width:' + g + '%;background:' + ink; bar.lastChild.style.cssText = 'pointer-events:auto;touch-action:none;border:' + Math.max(1, 0.8 * u) + 'px solid #fff;background:#3a3f63;color:#fff;font:inherit;padding:' + 3.4 * u + 'px ' + 5 * u + 'px;cursor:pointer';
   }
   // Coach says why you are standing next to him.
-  root.setInterval(function () { var c = R.controller(), t = c && c.rl27Gas; if (!c) return draw(null); if (t && t.sit && !t.told) { t.told = true; toast(t.who === 'coach' ? 'COACH IS RESTING YOU THIS DRIVE' : 'YOU SIT THIS DRIVE OUT', 'GAS ' + Math.round(t.gas)); } }, 300);
+  root.setInterval(function () { var c = R.controller(), t = c && c.rl27Gas; if (!c) return draw(null); if (t && t.sit && !t.told && [13, 31].indexOf(num(c.gmlcomm_stage)) < 0) { t.told = true; toast(t.who === 'coach' ? 'COACH IS RESTING YOU THIS DRIVE' : 'YOU SIT THIS DRIVE OUT', 'GAS ' + Math.round(t.gas)); } }, 300);
   function toast(a, b) { var r = doc.getElementById('canvas').getBoundingClientRect(), u = Math.min(r.width / 480, r.height / 222), d = doc.createElement('div'); d.id = 'rl27-gasnote'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;z-index:70;pointer-events:none;left:50%;top:' + (r.top + 26 * u) + 'px;transform:translateX(-50%);opacity:0;transition:opacity .3s;background:rgba(14,14,24,.9);border-left:' + 3 * u + 'px solid #77e0b1;padding:' + 4 * u + 'px ' + 9 * u + 'px;color:#fff;font:400 ' + 6.5 * u + 'px RBUBoot,RBCOperator8,monospace;white-space:pre'; d.textContent = a + '   ' + b; doc.body.appendChild(d); root.setTimeout(function () { d.style.opacity = 1; }, 20); root.setTimeout(function () { d.style.opacity = 0; }, 2600); root.setTimeout(function () { d.remove(); }, 3000); }
 
   // ---- Awards ------------------------------------------------------------------------------------------------
