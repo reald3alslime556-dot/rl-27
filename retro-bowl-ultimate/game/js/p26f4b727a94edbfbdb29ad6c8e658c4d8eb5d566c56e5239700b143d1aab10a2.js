@@ -113,7 +113,7 @@
         ["DOUBLE", (i === "touch" ? "DOUBLE, or flick one way and quickly back." : i === "pad" ? "R1, or juke and flick back." : "E, or juke and tap back.") + " Fake one way, go the other."],
         ["SPIN", (i === "touch" ? "SPIN." : i === "pad" ? "X." : "R.") + " Roll off whoever reaches you."],
         ["HURDLE", (i === "touch" ? "HURDLE." : i === "pad" ? "Y." : "SPACE.") + " Over the man in front. Best when he dives."],
-        ...(i === "touch" ? [["", "The buttons show while you have the ball."]] : [["STIFF ARM", i === "pad" ? "B." : "F."]]),
+        ["STIFF ARM", (i === "touch" ? "STIFF ARM." : i === "pad" ? "B." : "F.") + " Time it and he gets slammed into the ground."],
       ],
       note: "Every tackler you try makes the next one harder.",
     },

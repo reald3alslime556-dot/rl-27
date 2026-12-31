@@ -21,7 +21,7 @@
   }
   // How good was it? 1 is perfect. A cut as he closes in, not from ten yards away and not when he already has you;
   // a spin just as he arrives. gap: field pixels to the tackler as he bites, ms: how far into the spin he got there.
-  function good(kind, o) { if (kind === 'spin') return clamp(1 - ((o.ms || 0) - 150) / 220, 0, 1); var far = kind === 'double' ? 46 : 36, end = kind === 'double' ? 84 : 62; return o.gap < 12 ? 0.3 : clamp(1 - (o.gap - far) / (end - far), 0, 1); }
+  function good(kind, o) { if (kind === 'spin' || kind === 'stiff') return clamp(1 - ((o.ms || 0) - (kind === 'spin' ? 150 : 190)) / 220, 0, 1); var far = kind === 'double' ? 46 : 36, end = kind === 'double' ? 84 : 62; return o.gap < 12 ? 0.3 : clamp(1 - (o.gap - far) / (end - far), 0, 1); }
   // Ankle breakers: he bit, and the better the move the more likely his legs go. Never from a poor one.
   function ankles(kind, chance, roll, g) { return (kind === 'juke' || kind === 'double' || kind === 'spin') && g >= 0.35 && roll < chance * g * (kind === 'double' ? 0.62 : kind === 'spin' ? 0.46 : 0.5); }
   // How he goes down. moves: which ones it suits, ms: how long he is out of it.
@@ -30,6 +30,10 @@
     tangle: {ms: 1300, on: 'juke double spin'}, crawl: {ms: 1300, on: 'juke double spin'}, whirl: {ms: 1350, on: 'spin double'}
   };
   function broken(kind, roll, last) { var l = Object.keys(BROKEN).filter(function (k) { return k !== last && BROKEN[k].on.split(' ').indexOf(kind) >= 0; }); return l[Math.min(l.length - 1, Math.floor(roll * l.length))]; }
+  // The stiff arm that puts him in the dirt: timing and strength. gap: runner strength less his.
+  var SLAMS = {planted: {ms: 820, t: 'PLANTED HIM!'}, facedown: {ms: 860, t: 'INTO THE DIRT!'}, folded: {ms: 900, t: 'FOLDED HIM!'}, buried: {ms: 940, t: 'BURIED HIM!'}};
+  function slam(roll, g, gap) { return g >= 0.3 && roll < clamp((0.62 + 0.07 * gap) * g, 0.1, 0.92); }
+  function slammed(roll, last) { var l = Object.keys(SLAMS).filter(function (k) { return k !== last; }); return l[Math.min(l.length - 1, Math.floor(roll * l.length))]; }
   // Caught in the air: the ball can come out.
   function clipped(me, him) { return clamp(0.12 + (pair(him, ['strength', 'skill']) - pair(me, ['strength', 'skill'])) * 0.02, 0.04, 0.26); }
 
@@ -52,5 +56,5 @@
   // Which way to go when you just press the button: the way you are already cutting, else away from him,
   // else to the wide side. Never out of bounds. y runs 118 (top) to 482.
   function way(o) { var w = Math.abs(o.vy) > 0.8 ? Math.sign(o.vy) : o.foe != null && Math.abs(o.y - o.foe) > 0.5 ? Math.sign(o.y - o.foe) : o.y > 300 ? -1 : 1; if (o.y < 150) w = 1; if (o.y > 450) w = -1; return w; }
-  var api = {MOVES: MOVES, HITS: HITS, beat: beat, ankles: ankles, good: good, BROKEN: BROKEN, broken: broken, clipped: clipped, hit: hit, way: way, again: 340}; root.RL27CarryCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  var api = {MOVES: MOVES, HITS: HITS, beat: beat, ankles: ankles, good: good, BROKEN: BROKEN, broken: broken, SLAMS: SLAMS, slam: slam, slammed: slammed, clipped: clipped, hit: hit, way: way, again: 340}; root.RL27CarryCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

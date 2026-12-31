@@ -12,3 +12,6 @@ test('ankle breakers come from good timing', () => {
   assert.ok(K.good('juke', {gap: 28}) > K.good('juke', {gap: 58})); assert.ok(K.good('spin', {ms: 60}) > K.good('spin', {ms: 340})); assert.equal(K.ankles('juke', 0.9, 0, K.good('juke', {gap: 61})), false); assert.equal(K.ankles('spin', 0.8, 0.1, 1), true); assert.equal(K.ankles('hurdle', 0.9, 0, 1), false);
   for (const k of ['juke', 'double', 'spin']) { const seen = {}; let last = ''; for (let i = 0; i < 300; i++) { const b = K.broken(k, (i * 0.618) % 1, last); assert.ok(K.BROKEN[b] && b !== last); seen[b] = 1; last = b; } assert.ok(Object.keys(seen).length >= 4, k); }
 });
+test('a timed stiff arm slams him, a late one only shoves', () => {
+  assert.equal(K.slam(0.3, 1, 0), true); assert.equal(K.slam(0, 0.1, 5), false); assert.ok(K.slam(0.8, 1, 4) && !K.slam(0.8, 1, -2)); const seen = {}; let last = ''; for (let i = 0; i < 200; i++) { const s = K.slammed((i * 0.618) % 1, last); assert.ok(K.SLAMS[s] && s !== last); seen[s] = 1; last = s; } assert.equal(Object.keys(seen).length, 4);
+});
