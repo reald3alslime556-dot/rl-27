@@ -4,6 +4,7 @@
  *
  * JUKE: a hard cut up or down. A tackler closing in can bite and slide right past.
  * DOUBLE MOVE: sell one way, go the other. Fools more people, but he can be hit during the fake.
+ * ANKLE BREAKERS: a well timed juke, double move or spin can put him on the ground, six ways.
  * SPIN: off whoever reaches him. HURDLE: over whoever is in front; best on a man who is diving.
  * STIFF ARM: returns on a phone, any carry with F.
  *
@@ -20,7 +21,7 @@
   'use strict';
   var R = root.RBC27, K = root.RL27CarryCore, D = root.RBDefense, F = root.RL27Celebrations, doc = root.document, ID = 'rl27Carry', rnd = Math.random; if (!R || !K || !D || !F || !F.strip || !root.JSON_game || root.RL27Carry) return;
   R.feature({id: ID, area: 'gameplay', name: 'RL 27 ball carrier moves', default: true, online: 'off'});
-  var api = root.RL27Carry = {enabled: true, log: [], go: go, busy: busy, again: again, juked: juked, trucked: trucked, carrier: carrier, get act() { return act; }, get beaten() { return beaten; }, force: null}, act = null, beaten = [], rest = 0, carry = {key: '', used: 0}, lastHit = '', PI = Math.PI;
+  var api = root.RL27Carry = {enabled: true, log: [], go: go, busy: busy, again: again, juked: juked, trucked: trucked, carrier: carrier, get act() { return act; }, get beaten() { return beaten; }, force: null}, act = null, beaten = [], rest = 0, carry = {key: '', used: 0}, lastHit = '', lastFall = '', PI = Math.PI;
   function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d || 0; }
   function now() { return root.performance.now(); }
   function on() { return api.enabled && R.on(ID) && !R.online(); }
@@ -68,17 +69,17 @@
   }
   function roll(a, q, me, toward) {
     var o = a.met.filter(function (x) { return x.q === q; })[0]; if (o) return o.won; var chance = K.beat(a.kind, me || bars(a.p), bars(q), {used: carry.used, level: level(a.c), diving: num(q.gmlanim) === 5}), won = (api.force != null ? api.force : rnd()) < chance; a.met.push({q: q, won: won}); carry.used++;
-    if (won) beat(a, q, K.ankles(a.kind, chance, rnd()), toward); return won;
+    if (won) { var g = K.good(a.kind, {gap: Math.hypot(num(q.x) - num(a.p.x), num(q.y) - num(a.p.y)), ms: now() - a.at}), down = num(q.gmlanim) !== 5 && (api.fall || K.ankles(a.kind, chance, rnd(), g)); beat(a, q, down ? lastFall = api.fall || K.broken(a.kind, rnd(), lastFall) : '', toward); } return won;
   }
   function beat(a, q, down, toward) {
-    var p = a.p, t = now(), kind = {juke: down ? 'fall' : 'bite', double: down ? 'fall' : 'bite', spin: 'grab', hurdle: 'under', stiff: 'shoved'}[a.kind], side = toward || -a.way, dx = num(p.x) - num(q.x), d = Math.sign(dx) || 1, ms = POSES[kind].ms;
+    var p = a.p, t = now(), kind = down || {juke: 'bite', double: 'bite', spin: 'grab', hurdle: 'under', stiff: 'shoved'}[a.kind], side = toward || -a.way, dx = num(p.x) - num(q.x), d = Math.sign(dx) || 1, ms = POSES[kind].ms;
     p.gmltackling = q.gmltackling = -4; p.gmltacklecount = q.gmltacklecount = 0; if (num(p.gmlanim) === 3) try { root.gml_Script_s_set_anim(p, q, 2); } catch (_) {} var dive = num(q.gmlanim) === 5; if (!dive && num(q.gmlanim) !== 2) try { root.gml_Script_s_set_anim(q, p, 2); } catch (_) {}
     var v = a.kind === 'hurdle' ? [d * 0.5, 0] : a.kind === 'stiff' ? [-d * 1.5, (num(q.y) < num(p.y) ? -1 : 1) * 1.3] : a.kind === 'spin' ? [d * 1.1, (num(q.y) < num(p.y) ? -1 : 1) * 0.5] : [d * 0.9, side * (a.kind === 'double' ? 1.9 : 1.5)];
-    knock(q, {kind: kind, at: t, until: t + ms, vx: v[0], vy: v[1], dive: dive, feet: !dive}); word(p, down ? 'ANKLES!' : {juke: 'JUKED!', double: 'DOUBLE MOVE!', spin: 'SPUN HIM!', hurdle: 'HURDLED HIM!', stiff: 'STIFF ARM!'}[a.kind]); try { root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {} api.log.push(a.kind + '-win' + (down ? '-ankles' : ''));
+    knock(q, {kind: kind, at: t, until: t + ms, vx: v[0], vy: v[1], dive: dive, feet: !dive, skid: down ? 0.34 : 0}); if (down) try { root.gml_Script_s_sound_oof(q, p); root.gml_Script_s_sound_audience_catch(q, q); } catch (_) {} word(p, down ? 'ANKLE BREAKER!' : {juke: 'JUKED!', double: 'DOUBLE MOVE!', spin: 'SPUN HIM!', hurdle: 'HURDLED HIM!', stiff: 'STIFF ARM!'}[a.kind]); try { root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {} api.log.push(a.kind + '-win' + (down ? '-' + down : ''));
   }
   function knock(q, e) { e.q = q; e.x = num(q.x); e.y = num(q.y); e.ms = e.until - e.at; e.play = (R.controller() || {}).gmlplaystart_time; q.rl27Beat = e; beaten = beaten.filter(function (b) { return b.q !== q; }); beaten.push(e); if (!e.dive) pose(q, e.kind, e.ms); } // already in the air: he just sails by
   function hold(e, t) { // he goes where the move sent him, slowing down all the way
-    var k = Math.max(0, 1 - (t - e.at) / (e.ms * 0.8)); if (e.on) { var p = e.on; if (p.gmldead || num(p.gmlanim) === 4) e.on = null; else if (t - e.at < e.ms * 0.55) { e.x = num(p.x) - e.d * 9; e.y = num(p.y) + 3; p.hspeed = num(p.hspeed) * 0.93; } else e.on = null; } else { e.x += e.vx * k; e.y = Math.max(104, Math.min(496, e.y + e.vy * k)); }
+    var k = Math.max(0, 1 - (t - e.at) / (e.ms * (e.skid || 0.8))); if (e.on) { var p = e.on; if (p.gmldead || num(p.gmlanim) === 4) e.on = null; else if (t - e.at < e.ms * 0.55) { e.x = num(p.x) - e.d * 9; e.y = num(p.y) + 3; p.hspeed = num(p.hspeed) * 0.93; } else e.on = null; } else { e.x += e.vx * k; e.y = Math.max(104, Math.min(496, e.y + e.vy * k)); }
     e.q.x = e.x; e.q.y = e.y; e.q.hspeed = e.q.vspeed = 0; e.q.gmljforce = 0; e.q.gmltackling = -4; if (e.feet && num(e.q.gmlanim) === 5) try { root.gml_Script_s_set_anim(e.q, e.q, 2); } catch (_) {} // no diving while he is beaten
   }
   function caught(a, q) { // in the air when he got there
@@ -149,6 +150,16 @@
     bite: {ms: 520, frames: 14, pose: function (t) { var k = hump(t), g = run(t, 1.5); return fig(Object.assign({}, g, {turn: 0.3 * k, h: [mix(1, 5, k), mix(-14, -12, k)], s: [mix(0, 3.4, k), mix(-11, -9.8, k)], a: [mix(-3, 6, k), mix(-9, -9, k), mix(-3, 10, k), mix(-6, -7, k)], ab: [mix(3, 7, k), -10, mix(4, 11, k), mix(-6, -10, k)]})); }},
     fall: {ms: 1150, frames: 34, pose: function (t) { // legs tangle, down on the seat, a look around, back up
       var d = ease(t / 0.3), up = ease((t - 0.74) / 0.26), k = d * (1 - up), g = run(t * 2.4, 1), w = 1 - ease(t / 0.24); return fig({y: 5.4 * k, turn: -0.42 * k, h: [mix(1, 0.4 + (t > 0.4 && t < 0.72 ? Math.sin((t - 0.4) * 19.6) * 1.2 : 0), k), -14], a: [mix(-3, -5, k), -9, mix(-3, -7, k), mix(-6, -4, k)], ab: [3, mix(-9, -10, k), mix(4, 6, k), mix(-6, -12 + 5 * ease((t - 0.3) / 0.15), k)], l: [mix(g.l[0] * w, 4, k), mix(-4, -7.4, k), mix(g.l[2] * w - 2 * (1 - w), 8.6, k), mix(-1, -5.4, k)], lb: [mix(g.lb[0] * w, 5, k), mix(-4, -6.2, k), mix(g.lb[2] * w + 2 * (1 - w), 9, k), mix(-1, -4, k)]}); }},
+    // Feet slide apart, all the way down, then he gathers himself.
+    splits: {ms: 1250, frames: 36, pose: function (t) { var k = ease(t / 0.26) * (1 - ease((t - 0.74) / 0.26)), w = Math.sin(t * 40) * (t > 0.3 && t < 0.7 ? 0.5 : 0); return fig({y: 4.6 * k, h: [mix(1, 0.4, k), mix(-14, -13.4, k) + w], a: [mix(-3, -5, k), mix(-9, -11, k), mix(-3, -8, k), mix(-6, -12 + w * 2, k)], ab: [mix(3, 5, k), mix(-9, -11, k), mix(4, 8, k), mix(-6, -12 - w * 2, k)], l: [mix(-2, -5, k), mix(-4, -5.6, k), mix(-3, -10, k), mix(-1, -4.8, k)], lb: [mix(2, 5, k), mix(-4, -5.6, k), mix(3, 10, k), mix(-1, -4.8, k)]}); }},
+    // Both feet go out from under him: flat on his back, legs in the air.
+    slip: {ms: 1250, frames: 36, pose: function (t) { var k = ease(t / 0.24), up = ease((t - 0.74) / 0.26), d = k * (1 - up), hop = hump(t / 0.24) * 4; return fig({turn: -PI / 2 * d, y: 6.4 * d - hop, a: [mix(-3, -5, d), mix(-9, -11, d), mix(-3, -8, d), mix(-6, -12, d)], ab: [mix(3, 5, d), mix(-9, -12, d), mix(4, 7, d), mix(-6, -14, d)], l: [mix(-2, 3, d), -4, mix(-3, 6 - 4 * ease((t - 0.3) / 0.2), d), mix(-1, -2, d)], lb: [mix(2, 4, d), mix(-4, -5, d), mix(3, 8 - 5 * ease((t - 0.34) / 0.2), d), mix(-1, -4, d)]}); }},
+    // One leg catches the other: two crossed steps and down on his face.
+    tangle: {ms: 1300, frames: 38, pose: function (t) { var c = hump(t / 0.3), k = ease((t - 0.2) / 0.2), up = ease((t - 0.76) / 0.24), d = k * (1 - up); return fig(lie(d, false, {h: [mix(1, 3, c), -13.6], a: [mix(-3, 2, d), mix(-9, -13, d), mix(-3 - c * 4, 3, d), mix(-6 - c * 5, -17, d)], ab: [mix(3, 4, d), mix(-9, -13, d), mix(4 + c * 4, 4, d), mix(-6 - c * 4, -17, d)], l: [mix(-2 + c * 5, -1.6, d), -4, mix(-3 + c * 8, -2, d), -1], lb: [mix(2 - c * 5, 1.6, d), -4, mix(3 - c * 8, 2, d), -1]})); }},
+    // Pitches forward and scrambles after him on his hands.
+    crawl: {ms: 1300, frames: 40, pose: function (t) { var k = ease(t / 0.2) * (1 - ease((t - 0.78) / 0.22)), w = Math.sin(t * PI * 8); return fig({turn: 1.02 * k, y: 4.4 * k, h: [mix(1, 0, k), -14], a: [mix(-3, 3.4, k), mix(-9, -10, k), mix(-3, 7 + w * 1.4, k), mix(-6, -9.6 - w * 1.6, k)], ab: [mix(3, 4, k), mix(-9, -9.4, k), mix(4, 7 - w * 1.4, k), mix(-6, -9 + w * 1.6, k)], l: [mix(-2, 1.4 + w * 1.2, k), -4, mix(-3, 0.4 + w * 2.4, k), mix(-1, -1, k)], lb: [mix(2, 2 - w * 1.2, k), -4, mix(3, 1 - w * 2.4, k), mix(-1, -1, k)]}); }},
+    // Turned all the way round looking for him, dizzy, down on a knee.
+    whirl: {ms: 1350, frames: 40, turns: 0.42, pose: function (t) { var o = hump(t / 0.42), k = ease((t - 0.36) / 0.16) * (1 - ease((t - 0.78) / 0.22)), w = Math.sin((t - 0.4) * 24) * k; return fig({y: 3.4 * k, turn: 0.3 * k + w * 0.12, h: [mix(1, 2, k) + w, mix(-14, -13, k)], a: [mix(-3 - o * 3, 3, k), mix(-9 - o * 2, -7.6, k), mix(-3 - o * 7, 6, k), mix(-6 - o * 5, -3.4, k)], ab: [mix(3 + o * 3, 2, k), mix(-9 - o * 2, -9, k), mix(4 + o * 6, 3, k), mix(-6 - o * 5, -13, k)], l: [mix(-2, -1, k), mix(-4, -4.4, k), mix(-3, -5.4, k), mix(-1, -4.4, k)], lb: [mix(2, 4, k), mix(-4, -7, k), mix(3, 4, k), mix(-1, -4.4, k)]}); }},
     grab: {ms: 560, frames: 16, pose: function (t) { var k = hump(t), g = run(t, 1); return fig(Object.assign({}, g, {h: [mix(1, 3.4, k), -13], s: [mix(0, 2, k), -10.4], a: [mix(-3, 5, k), -10, mix(-3, 5 + Math.cos(t * 9) * 4, k), mix(-6, -8, k)], ab: [mix(3, 5, k), -9, mix(4, 6 + Math.cos(t * 9 + 1) * 4, k), mix(-6, -6, k)]})); }},
     under: {ms: 760, frames: 20, pose: function (t) { var k = ease(t / 0.2) * (1 - ease((t - 0.72) / 0.28)); return fig({y: 4 * k, turn: 0.55 * k, h: [mix(1, 3, k), mix(-14, -12, k)], s: [mix(0, 1.8, k), mix(-11, -10, k)], a: [mix(-3, 2, k), mix(-9, -13, k), mix(-3, 5, k), mix(-6, -16, k)], ab: [mix(3, 5, k), mix(-9, -12, k), mix(4, 7, k), mix(-6, -15, k)], l: [mix(-2, 0, k), mix(-4, -5, k), mix(-3, -4, k), mix(-1, -4, k)], lb: [mix(2, 3, k), mix(-4, -5, k), mix(3, 0, k), mix(-1, -4, k)]}); }},
     shoved: {ms: 640, frames: 18, pose: function (t) { var k = hump(t), g = run(1 - t, 1.5); return fig(Object.assign({}, g, {turn: -0.36 * k, h: [mix(1, -1.6, k), -14], a: [mix(-3, -5, k), mix(-9, -12, k), mix(-3, -8, k), mix(-6, -13, k)], ab: [mix(3, 4, k), mix(-9, -12, k), mix(4, 7, k), mix(-6, -14, k)]})); }},

@@ -19,8 +19,17 @@
   function beat(kind, me, him, o) {
     var m = MOVES[kind]; o = o || {}; return clamp(m.base + (pair(me, m.a) - pair(him, m.b)) * 0.045 + (LEVEL[o.level] || 0) - 0.13 * (o.used || 0) + (o.diving ? kind === 'hurdle' ? 0.32 : 0.12 : 0), 0.08, 0.92);
   }
-  // Beaten that badly, he ends up on the seat of his pants.
-  function ankles(kind, chance, roll) { return (kind === 'juke' || kind === 'double') && roll < chance * (kind === 'double' ? 0.34 : 0.2); }
+  // How good was it? 1 is perfect. A cut as he closes in, not from ten yards away and not when he already has you;
+  // a spin just as he arrives. gap: field pixels to the tackler as he bites, ms: how far into the spin he got there.
+  function good(kind, o) { if (kind === 'spin') return clamp(1 - ((o.ms || 0) - 150) / 220, 0, 1); var far = kind === 'double' ? 46 : 36, end = kind === 'double' ? 84 : 62; return o.gap < 12 ? 0.3 : clamp(1 - (o.gap - far) / (end - far), 0, 1); }
+  // Ankle breakers: he bit, and the better the move the more likely his legs go. Never from a poor one.
+  function ankles(kind, chance, roll, g) { return (kind === 'juke' || kind === 'double' || kind === 'spin') && g >= 0.35 && roll < chance * g * (kind === 'double' ? 0.62 : kind === 'spin' ? 0.46 : 0.5); }
+  // How he goes down. moves: which ones it suits, ms: how long he is out of it.
+  var BROKEN = {
+    fall: {ms: 1150, on: 'juke double'}, splits: {ms: 1250, on: 'juke double'}, slip: {ms: 1250, on: 'juke double spin'},
+    tangle: {ms: 1300, on: 'juke double spin'}, crawl: {ms: 1300, on: 'juke double spin'}, whirl: {ms: 1350, on: 'spin double'}
+  };
+  function broken(kind, roll, last) { var l = Object.keys(BROKEN).filter(function (k) { return k !== last && BROKEN[k].on.split(' ').indexOf(kind) >= 0; }); return l[Math.min(l.length - 1, Math.floor(roll * l.length))]; }
   // Caught in the air: the ball can come out.
   function clipped(me, him) { return clamp(0.12 + (pair(him, ['strength', 'skill']) - pair(me, ['strength', 'skill'])) * 0.02, 0.04, 0.26); }
 
@@ -43,5 +52,5 @@
   // Which way to go when you just press the button: the way you are already cutting, else away from him,
   // else to the wide side. Never out of bounds. y runs 118 (top) to 482.
   function way(o) { var w = Math.abs(o.vy) > 0.8 ? Math.sign(o.vy) : o.foe != null && Math.abs(o.y - o.foe) > 0.5 ? Math.sign(o.y - o.foe) : o.y > 300 ? -1 : 1; if (o.y < 150) w = 1; if (o.y > 450) w = -1; return w; }
-  var api = {MOVES: MOVES, HITS: HITS, beat: beat, ankles: ankles, clipped: clipped, hit: hit, way: way, again: 340}; root.RL27CarryCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  var api = {MOVES: MOVES, HITS: HITS, beat: beat, ankles: ankles, good: good, BROKEN: BROKEN, broken: broken, clipped: clipped, hit: hit, way: way, again: 340}; root.RL27CarryCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
