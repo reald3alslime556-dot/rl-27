@@ -60,6 +60,7 @@
     c.gmlcomm_txt = text; c.gmlcomm_stage = stage; c.gmlcomm_proceed = false; c.gmltap_msg = ''; c.gmllast_stage = stage;
     if (c.alarm) c.alarm[1] = c.gmlskip_half ? 1 : wait || 70;
   }
+  function ball40(c) { return name(c, num(c.gmlpossession)) + (game.street ? game.street.word : ' ball on the 40.'); }
   function name(c, side) { return String(c.gmlteam_name && c.gmlteam_name[side] || 'OFFENSE'); }
   R.modifiers('commentary.before').add(ID, function (handled, ctx) {
     var c = ctx.cont; if (handled || !on(c) || num(c.gmlstate) !== 1) return handled; if (game.one) return game.one.talk(c);
@@ -69,7 +70,7 @@
       if (c.gmlcollege_overtime) return handled;
       if (root.gml_Script_s_is_quarter_over(c, ctx.other)) { root.gml_Script_s_update_commentary(c, ctx.other); return true; }
       root.gml_Script_s_change_possession(c, ctx.other);
-      say(c, name(c, num(c.gmlpossession)) + ' ball on the 40.', 2, 50); return true;
+      say(c, ball40(c), 2, 50); return true;
     }
     if ((stage === 2 || stage === 3) && game.fresh) place(c);
     else if (stage === 2 && num(c.gmldown) === 1 && !c.gmlcollege_overtime) c.gmlyards = K.toGo(num(c.gmlscrimmage)); // the next mark, not ten yards
@@ -130,15 +131,17 @@
       c.gmlpossession = 1 - back.side; root.gml_Script_s_change_possession(c, other); c.gmldown = back.down; c.gmlscrimmage = back.spot; c.gmlyards = back.yards; game.fresh = back.fresh; c.gmlstate = 1; say(c, 'Back to where you left off. ' + name(c, back.side) + ' ball.', 2, 70); return;
     }
     var six = num(c.gmldown) === 6 && !num(c.gmlkicking) && game.tried, out;
-    if (num(c.gmldown) === 99) { root.gml_Script_s_change_possession(c, other); c.gmlstate = 1; say(c, name(c, num(c.gmlpossession)) + ' ball on the 40.', 2, 40); return; }
+    if (num(c.gmldown) === 99) { root.gml_Script_s_change_possession(c, other); c.gmlstate = 1; say(c, ball40(c), 2, 40); return; }
     if (six) { c.gmldown = 2; c.gmlyards = game.tried === 2 ? 10 : 5; c.gmlscrimmage = 50 - c.gmlyards; } // the engine has its own spot for a try
     try { out = native.call(this, c, other, true); } finally { if (six) c.gmldown = 6; }
-    lineup(c); return out;
+    lineup(c); if (game.street) game.street.lineup(c, each); return out;
   }; });
+  // Backyard: one lineman stays to rush, you if it is you.
+  function keepRush(p) { if (num(p.gmlposition) !== 6) return false; var g = root.RL27OT7.run && root.RL27OT7.run.guest, C = root.RBC27Career; if (g && g.position === 'DL') { var own = p.gmlpmap && C.exists(p.gmlpmap) && C.get(p.gmlpmap, 'rb_career_hs') === 1; if (num(R.controller().gmlpossession) !== num(R.controller().gmlhuman_team)) return own; } return num(p.gmlinum) === 1; }
   function lineup(c) {
     if (num(c.gmlstate) !== 2) return;
     each(0x6c, function (p) { if (p.gmloffense && OFF[num(p.gmlinum)]) root.instance_destroy(c, p.id); });
-    each(0x6d, function (p) { if (!p.gmloffense && num(p.gmlinum) >= 1 && num(p.gmlinum) <= 4) root.instance_destroy(c, p.id); });
+    each(0x6d, function (p) { if (!p.gmloffense && num(p.gmlinum) >= 1 && num(p.gmlinum) <= 4 && !(game.street && keepRush(p))) root.instance_destroy(c, p.id); });
     root.instance_destroy(c, root.YYASSET_REF(0x7c)); // the kick button
     game.steps = 0; game.thrown = false; game.down = false;
   }
@@ -154,6 +157,7 @@
     if (st === 3) game.thrown = true; if (st === 2 || st === 3) shadow(c);
     if (st === 0) { chip(LIMIT); return; }
     var qb = h && h.gmloffense && num(h.gmlposition) === 1;
+    if (game.street) { chip(null); game.steps++; return; } // the backyard has its own count (rl27-yard.js)
     if (game.thrown || !qb || game.down) { chip(null); return; }
     // Coverage only: the rush stays on its side, the passer on his.
     each(0x6d, function (p) { if (!p.gmloffense && (p.x - line) * dir < 10) p.x = line + dir * 10; });
@@ -164,7 +168,7 @@
   // ---- How hard it is ------------------------------------------------------------------------
   // Everybody out there is an elite player with no pads and no rush to worry about, so the other
   // side plays above your Difficulty setting, more as the season goes on. Your own team is untouched.
-  var LIFT = {regular: 1, conf: 1.2, group: 1.3, semi: 1.45, final: 1.6, pro: 1.2};
+  var LIFT = {street: 0.35, regular: 1, conf: 1.2, group: 1.3, semi: 1.45, final: 1.6, pro: 1.2};
   function lift() { return game ? api.lift == null ? LIFT[game.stage] || 0.8 : api.lift : 0; }
   function theirs(p, c) { c = c || R.controller(); return !!(p && c && (num(c.gmlpossession) === num(c.gmlhuman_team)) !== !!p.gmloffense); }
   api.LIFT = LIFT; api.ours = 0; api.theirs = 0.5; // off-field drives, measured: they score on 57 of 100 (it was 0 while every catch went back to the 40)
@@ -190,7 +194,7 @@
     a[side] = num(a[side]) + (mine ? api.ours : api.theirs * lift());
   }
   function unsim() { if (held) { held.c.gmlteam_offense[held.side] = held.v; held = null; } }
-  R.modifiers('tackle.strength').add(ID, function (v) { return on() ? Number(v) * 12 : v; });
+  R.modifiers('tackle.strength').add(ID, function (v) { return on() ? Number(v) * (game.street ? 1.7 : 12) : v; });
 
   // Four small lights at the top of the screen: the passer's four seconds.
   var el = null, shown = '';

@@ -1298,7 +1298,7 @@
     if (nflPreview) return nflPreview;
     const pro=proScorebug(controller);
     if (pro) return pro;
-    if (highSchoolMatch(controller)) return window.RL27OT7?.live ? window.RL27OT7.probowl ? 'espn' : window.RL27OT7.finals ? 'nbc' : 'ot7' : 'cbs'; // the OT7 Finals were on NBC
+    if (highSchoolMatch(controller)) return window.RL27OT7?.street ? 'ot7' : window.RL27OT7?.live ? window.RL27OT7.probowl ? 'espn' : window.RL27OT7.finals ? 'nbc' : 'ot7' : 'cbs'; // the OT7 Finals were on NBC
     // Playoff branding takes priority even if a network was already assigned.
     if (!state.cfp.loadError && cfp?.isPlayoff(controller, manager, mapGet)) return 'cfp';
     if (forced && forced !== 'cfp' && !offlineNFL(forced)) return forced;

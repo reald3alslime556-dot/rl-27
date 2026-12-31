@@ -9,7 +9,7 @@
   function dim(hex) { var n = parseInt(String(hex).replace('#', ''), 16) || 0; return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v * 0.72); }).join(',') + ')'; }
   function bright(hex) { var n = parseInt(String(hex).replace('#', ''), 16) || 0; return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 150; }
   function draw(state, now, t) {
-    var c = state.ctx, g = state.current, teams = [g.away, g.home];
+    var street = root.RL27OT7 && root.RL27OT7.street; NEON = street ? '#8fce6a' : '#c6ff00'; var c = state.ctx, g = state.current, teams = [g.away, g.home];
     c.setTransform(S, 0, 0, S, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
     cut(c, 0, 0, W, H, 12); c.fillStyle = NEON; c.fill(); cut(c, 3, 3, W - 6, H - 6, 10); c.fillStyle = '#0b0c10'; c.fill();
     teams.forEach(function (team, i) {
@@ -23,7 +23,7 @@
       t.drawScore([-44, 44], i ? g.homeScore : g.awayScore, state.scoreRolls[i], now, {centerY: 37, color: '#ffffff', fontSize: 84, maxHeight: 40, clipTop: 11, windowHeight: 52, centerInk: true}); c.restore();
     });
     var mid = 350; c.fillStyle = NEON; c.fillRect(281, 9, 138, 24);
-    t.label(g.down || 'OT7', mid, 21, 128, 32, 1, '#0b0c10');
+    t.label(g.down || (street ? 'TO 21' : 'OT7'), mid, 21, 128, 32, 1, '#0b0c10');
     if (g.clock) { t.label(g.quarterText.toUpperCase(), 307, 50, 46, 30, 1, NEON); t.label(g.clock, 378, 50, 76, 46, 1); } else t.label(g.quarterText.toUpperCase(), mid, 50, 120, 44, 1, NEON);
     var side = g.downPossession; c.fillStyle = NEON; if (g.down) t.arrow(c, side ? 423 : 277, 21, side ? 1 : -1, 5);
   }

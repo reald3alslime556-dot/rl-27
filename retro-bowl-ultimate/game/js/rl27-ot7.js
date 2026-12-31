@@ -24,7 +24,7 @@
   var api = root.RL27OT7 = {enabled: true, play: play, load: load, save: save, start: start, allowed: allowed, career: career, team: team, onReturn: null,
     // Both end zones and midfield carry the league's name, whoever plays.
     fieldArt: function () { return run && !run.over && run.art ? run.art : run && !run.over ? {uid: 'ot7', name: 'OT7', mascot: 'OT7', primary: '#0B0C0F', secondary: '#C6FF00', crest: mark} : null; },
-    get live() { return !!run && !run.over && !run.plain; }, get probowl() { return !!run && run.stage === 'pro'; }, get coaching() { return !!run && !run.h && !run.guest; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
+    get live() { return !!run && !run.over && !run.plain && !run.street; }, get street() { return run && !run.over ? run.street : null; }, get probowl() { return !!run && run.stage === 'pro'; }, get coaching() { return !!run && !run.h && !run.guest; }, get finals() { return !!(run && /^(group|semi|final)$/.test(run.stage)); }, get run() { return run; }};
   // The league mark for midfield, twice its size so every pixel stays square.
   var mark = null, art = new root.Image(); art.onload = function () { mark = root.document.createElement('canvas'); mark.width = mark.height = 104; var g = mark.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(art, 0, 0, 104, 104); }; art.src = 'html5game/ot7/logo.png';
   // The clubs' own marks, no backdrop: html5game/ot7/team<id>.png, 54x54 with a thin edge where the mark would vanish on a dark page or its own color.
@@ -94,12 +94,12 @@
   // You can leave whenever you like, career game or not.
   R.modifiers('pause.quitAllowed').add('rl27Ot7', function (ok) { return run && !run.over ? true : ok; });
   var str = root.gml_Script_s_str, WORDS = {msg_QuitExhibition: 'Save and exit? You can finish this game later.', ui_QuitGame: 'Save + Exit', ui_Quit: 'Exit'};
-  if (typeof str === 'function') { root.gml_Script_s_str = function (a, b, key) { return run && !run.plain && WORDS[key] || str.apply(this, arguments); }; if (R.layer) R.layer('s_str', 'rl27/ot7', str); }
+  if (typeof str === 'function') { root.gml_Script_s_str = function (a, b, key) { return run && !run.plain && !run.street && WORDS[key] || str.apply(this, arguments); }; if (R.layer) R.layer('s_str', 'rl27/ot7', str); }
 
   function play(o) { // {us, them, home, stage, h, key, done}
     var m = C.master(), g = root.global;
     if (!api.enabled || run || !m || R.online() || g.rbCollegeExhibition || C.onlineBusy && C.onlineBusy() || !root.RBC27HighSchools.enabled) return false;
-    run = {one: o.one || null, us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, plain: !!o.plain, guest: o.guest || null, hub: !!o.hub, dress: o.dress || null, art: o.art || null, was: g.rbCareerHS, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
+    run = {street: o.street || null, one: o.one || null, us: o.us, them: o.them, home: !!o.home, stage: o.stage, h: o.h && !o.h.pro27 ? o.h : null, pro: !!(o.h && o.h.pro27), done: o.done, plain: !!o.plain, guest: o.guest || null, hub: !!o.hub, dress: o.dress || null, art: o.art || null, was: g.rbCareerHS, key: o.key || null, mid: mid(o.key), kicked: false, seen: false, idle: 0, over: false, at: Date.now(), cpu: api.cpu};
     var side = function (id) { return o.teams ? o.teams[id] : team(id); }, pair = o.home ? [side(o.them), side(o.us)] : [side(o.us), side(o.them)];
     try {
       if (run.h) { // your player, on a copy of the career's record
@@ -115,7 +115,7 @@
       if (!g.rbCollegeExhibition || !g.gmlexh_fix) throw Error('no scratch match');
       m.gmlplayerteamindex = o.home ? 1 : 0;
       if (!root.RBC27HighSchools.startCareerMatch(pair)) throw Error('teams');
-      if (o.plain) steer(true); if (!o.plain) { steer(true); F.begin({one: o.one || null, stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0}); }
+      if (o.plain) steer(true); if (!o.plain) { steer(true); F.begin({street: o.street || null, one: o.one || null, stage: o.stage, us: o.us, them: o.them, side: o.home ? 1 : 0}); }
       if (root.RBC27Home) root.RBC27Home.close(); if (run.pro) root.RBC27Journey.close();
       return true;
     } catch (e) { console.warn('[RL27] OT7 start', e); leave(null); return false; }

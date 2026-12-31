@@ -65,7 +65,7 @@
     });
   }
   function step(c) {
-    tick++; if (game !== c) begin(c); if (!on()) { level = 0; return; } var w = sky(); if (w && root.RL27OT7 && root.RL27OT7.run && (root.RL27OT7.run.plain || root.RL27Clear && root.RL27Clear.one())) { w.gmltype = 0; w.gmlwind = 0; } // the All-American Game: a clear night
+    tick++; if (game !== c) begin(c); if (!on()) { level = 0; return; } var w = sky(); if (w && root.RL27OT7 && root.RL27OT7.run && (root.RL27OT7.run.plain || root.RL27OT7.run.street || root.RL27Clear && root.RL27Clear.one())) { w.gmltype = 0; w.gmlwind = 0; } // the All-American Game: a clear night
     var s = num(c.gmlstate), k = kind(w), snow = k === 'snow' || k === 'blizzard'; if (!w || !k) { level = 0; return; } if (s === 10) return;
     if (snow) { if (!art) make(); var len = Math.max(1, 2 + num(R.master().gmlop_matchlength)) * 60, gone = num(c.gmlquarter, 1) - 1 + 1 - Math.min(1, (num(c.gmlminutes) * 60 + num(c.gmlseconds)) / len), now = Math.floor(gone * 1.05 + (k === 'blizzard' ? 1 : 0.35)); level = Math.max(level, Math.min(4, now)); if (k === 'blizzard' && tick % 2 && !(root.RBC27PerfMode && root.RBC27PerfMode.on())) { var v = root.g_pBuiltIn.view_camera[0]; root.instance_create_layer(root.camera_get_view_x(v) + rnd() * root.camera_get_view_width(v), 0, 'Weather', root.YYASSET_REF(0x79)); } }
     if (s === 1 || s === 2) card(c); if (s !== 2) { air = null; if (slip.length) { slip.forEach(function (q) { q.p.rl27Slip = 0; }); slip = []; } return; }

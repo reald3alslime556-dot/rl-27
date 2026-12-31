@@ -164,7 +164,7 @@
       }
       var result = roll.apply(this, arguments);
       // The UA Next All-American Game is always a clear night. The turf is drawn off this roll.
-      if (root.RL27OT7 && root.RL27OT7.run && (root.RL27OT7.run.plain || root.RL27OT7.run.one)) { inst.gmltype = inst.gmlwind = inst.gmlwind_force = inst.gmlrain_rate = 0; return result; }
+      if (root.RL27OT7 && root.RL27OT7.run && (root.RL27OT7.run.plain || root.RL27OT7.run.one || root.RL27OT7.run.street)) { inst.gmltype = inst.gmlwind = inst.gmlwind_force = inst.gmlrain_rate = 0; return result; }
       try {
         if (root.global.gmlexhibition && !online() && gameMaster && !gameMaster.gmlgamepractice && Number(root.ds_map_find_value(gameMaster.gmlmap_options, 'exh_op_weather')) === 0) {
           inst.gmltype = byChance(Math.random()); if (inst.gmltype === 2) inst.gmlwind = 0;
