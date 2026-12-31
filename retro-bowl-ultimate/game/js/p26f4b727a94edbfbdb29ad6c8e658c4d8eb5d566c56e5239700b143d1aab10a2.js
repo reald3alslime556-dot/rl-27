@@ -75,7 +75,7 @@
       rows: (i) => {
         if (i === "pad") return [
           ["STEER", "Left stick: run any way you push."],
-          ["JUKE", "Flick the right stick up or down, or press BACK."],
+          ["JUKE", "Right stick up or down, BACK or L1."],
           ["DIVE", "Flick the right stick toward the goal, or press A."],
           ["TRUCK", "Dive into a defender right in front of you to run him over."],
           ["STUTTER", "Flick the right stick back."],
@@ -83,12 +83,12 @@
         if (i === "keys") return [
           ["", "Your runner goes forward on his own."],
         ].concat(featureOn("runControls") ? [
-          ["STEER", "Hold I J K L to run that way."],
+          ["STEER", "Hold W A S D or the arrow keys."],
         ] : []).concat([
-          ["JUKE", "W or S (or the up and down arrows)."],
-          ["DIVE", "The key that points at the goal (A/D or left/right)."],
+          ["JUKE", "Q, or tap up or down twice."],
+          ["DIVE", "Tap the key that points at the goal twice."],
           ["TRUCK", "Dive into a defender right in front of you to run him over."],
-          ["STUTTER", "The key that points away from the goal."],
+          ["STUTTER", "Tap the key that points away from the goal twice."],
         ]);
         const drag = setting("touchStick");
         return (drag ? [
@@ -96,7 +96,7 @@
         ] : [
           ["", "Your runner goes forward on his own. Quick flicks make moves:"],
         ]).concat([
-          ["JUKE", "Quick flick up or down."],
+          ["JUKE", "Quick flick up or down, or the JUKE button."],
           ["DIVE", drag ? "Quick flick toward the goal, or double tap." : "Quick flick toward the goal."],
           ["TRUCK", "Dive into a defender right in front of you to run him over."],
           ["STUTTER", "Quick flick back."],
@@ -105,6 +105,17 @@
       note: (i) => i === "touch"
         ? (setting("touchStick") ? (featureOn("runControls") ? "DRAG TO RUN is ON, kick and punt returns too." : "DRAG TO RUN is ON (OPTIONS > GAMEPLAY).") : "Want to steer? Turn on DRAG TO RUN in OPTIONS > GAMEPLAY.")
         : i === "keys" && featureOn("runControls") ? "I J K L steer kick and punt returns too." : "Jukes in a row get weaker. Save them for a close defender.",
+    },
+    {
+      topic: "offense", title: "BALL CARRIER MOVES",
+      rows: (i) => [
+        ["JUKE", (i === "touch" ? "JUKE, or a flick up or down." : i === "pad" ? "L1, or right stick up or down." : "Q, or tap up or down twice.") + " A hard cut."],
+        ["DOUBLE", (i === "touch" ? "DOUBLE, or flick one way and quickly back." : i === "pad" ? "R1, or juke and flick back." : "E, or juke and tap back.") + " Fake one way, go the other."],
+        ["SPIN", (i === "touch" ? "SPIN." : i === "pad" ? "X." : "R.") + " Roll off whoever reaches you."],
+        ["HURDLE", (i === "touch" ? "HURDLE." : i === "pad" ? "Y." : "SPACE.") + " Over the man in front. Best when he dives."],
+        ...(i === "touch" ? [["", "The buttons show while you have the ball."]] : [["STIFF ARM", i === "pad" ? "B." : "F."]]),
+      ],
+      note: "Every tackler you try makes the next one harder.",
     },
     {
       topic: "offense", title: "ASK FOR THE BALL",

@@ -138,8 +138,8 @@
   var act = null, lastMove = 0, pads = null, padKey = '', INK = {spin: '#6a2f86', stiff: '#97301f'};
   function clock() { return root.performance.now(); }
   function bars(p) { function a(k) { try { return num(root.gml_Script_s_get_attribute(p, p, p.gmlpmap, k)) || 5; } catch (_) { return 5; } } return {skill: a('skill'), strength: a('strength')}; }
-  function carry() { // you have it on a live return
-    var c = kick && kick.c, b = kick && kick.b, p; if (!on() || !kick || !kick.us || kick.over || !kick.man || num(c.gmlstate) !== 2 || num(b && b.gmlstate) !== 5 || b.gmlis_dead) return null; p = b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0]; if (p !== kick.man || p.gmldead || num(p.gmlanim) === 4) return null; return kick.career && p.gmlpmap !== kick.map ? null : p;
+  function carry() { // you have it on a live return. RL27Carry has these moves on every carry now
+    if (root.RL27Carry && root.RL27Carry.enabled) return null; var c = kick && kick.c, b = kick && kick.b, p; if (!on() || !kick || !kick.us || kick.over || !kick.man || num(c.gmlstate) !== 2 || num(b && b.gmlstate) !== 5 || b.gmlis_dead) return null; p = b.gmlholder && b.gmlholder !== -4 && root.GetWithArray(b.gmlholder)[0]; if (p !== kick.man || p.gmldead || num(p.gmlanim) === 4) return null; return kick.career && p.gmlpmap !== kick.map ? null : p;
   }
   function move(kind) { var p = carry(); if (!p || clock() - lastMove < 1250) return false; lastMove = clock(); act = {kind: kind, p: p, until: clock() + (kind === 'spin' ? 430 : 470), met: [], hit: 0}; if (root.RL27Moves && root.RL27Moves.pose) root.RL27Moves.pose(p, kind); api.log.push(kind); return true; }
   // He reaches you in the middle of a move: beat him or go down.

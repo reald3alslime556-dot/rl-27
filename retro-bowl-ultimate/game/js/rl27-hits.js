@@ -64,6 +64,7 @@
     helmets.push({p: t, sprite: shell(t), x: num(t.x), y: num(t.y), z: 15, vx: vx / dir * (1.3 + rnd() * 0.9), vy: vy / dir * 0.8 + (rnd() - 0.5) * 1.3, vz: 2.3 + rnd() * 1.1, turn: rnd() * 8, spin: (rnd() < 0.5 ? -1 : 1) * (0.35 + rnd() * 0.25), at: now(), play: play()});
     api.log.push('helmet');
   }
+  api.pop = pop;
   function play() { var c = R.controller(); return c ? c.gmlplaystart_time : 0; }
   // Everything around a big hit but the tackle itself.
   function boom(p, t, vx, vy, mine, chances) {

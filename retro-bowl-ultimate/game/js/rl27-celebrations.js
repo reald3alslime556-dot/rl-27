@@ -131,7 +131,7 @@
   // ---- The figure ------------------------------------------------------------------
   // The key colours the game's player shader recolours.
   var INK = {helmet: 0xff0000, crest: 0x800000, skin: 0x0000ff, mask: 0x9e9e9e, shirt: 0x8080ff, sleeve: 0x808080,
-    pants: 0xff00ff, stripe: 0x000080, sock: 0x00ff00, shoe: 0xffff00};
+    pants: 0xff00ff, stripe: 0x000080, sock: 0x00ff00, shoe: 0xffff00, ball: 0x8a4a22, lace: 0xf2ead8};
   var HEAD = ['.###.', '#c###', '##ss.', '##ms.', '.#smm'], HEADS = {'#': 'helmet', c: 'crest', s: 'skin', m: 'mask'};
   // One frame as SIZE x SIZE colours, 0 for empty. Plain numbers, so node can test it.
   function draw(q) {
@@ -151,6 +151,7 @@
     line(p[0], p[1], s[0], s[1] + 0.6, 'shirt', 4); blob(p[0], p[1] + 0.8, 'pants', 4, 1);
     HEAD.forEach(function (row, y) { row.split('').forEach(function (c, x) { if (HEADS[c]) put(q.h[0] + x - 2, q.h[1] + y - 2, HEADS[c]); }); });
     arm(q.a, [s[0] - 1.5, s[1] + 0.6], false);
+    if (q.ball) { blob(q.ball[0], q.ball[1], 'ball', 4, 3); put(q.ball[0], q.ball[1] - 0.5, 'lace'); } // running with it
     if (!q.turn) return px;
     // Turned about his middle by looking each pixel up, so no new colours appear.
     var out = new Int32Array(SIZE * SIZE).fill(-1), cx = OX + dx, cy = OY + dy - 8, c = cos(-q.turn), n = sin(-q.turn);

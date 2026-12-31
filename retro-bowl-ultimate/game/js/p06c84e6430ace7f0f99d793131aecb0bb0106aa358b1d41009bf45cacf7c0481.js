@@ -221,10 +221,11 @@
     if (Math.random() < chance) {
       if (engaged) { p.gmltackling = -4; try { root.gml_Script_s_set_anim(p, hit, 2); } catch (_) {} }
       p.gmltacklecount = 0;
-      knockDown(hit, p, dir);
-      p.hspeed = Number(p.hspeed) * KEEP;
-      p.vspeed = Number(p.vspeed) * KEEP;
-      fieldText(p, 'TRUCKED!');
+      // RL 27: seven ways to go down (rl27-carry.js); the number is how much more speed the runner keeps.
+      var how = root.RL27Carry ? root.RL27Carry.trucked(hit, p, dir) : 0;
+      if (!how) { knockDown(hit, p, dir); fieldText(p, 'TRUCKED!'); }
+      p.hspeed = Number(p.hspeed) * KEEP * (how || 1);
+      p.vspeed = Number(p.vspeed) * KEEP * (how || 1);
       try { root.gml_Script_s_sound_tackle(p, p); root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {}
       stats.wins++;
     } else {

@@ -214,7 +214,16 @@
       if (who !== 'local') return native.apply(this, arguments);
       // RL 27: holding a key runs that way, so a juke or a dive is a quick double tap.
       var real = root.keyboard_check_pressed; root.keyboard_check_pressed = function (k) { return MOVE[k] ? twice(k, real) : real(k); };
-      try { return native.apply(this, arguments); } finally { root.keyboard_check_pressed = real; }
+      // The juke is one of RL27Carry's moves: a flick back the other way while he cuts is a double move.
+      var C = root.RL27Carry, fl = root.global, side = Number(p.gmlmy_sidestep), run = Number(p.hspeed), out;
+      if (C && C.busy(p)) {
+        root.keyboard_check_pressed = real;
+        var y = real(38) || real(87) ? -1 : real(40) || real(83) ? 1 : Math.abs(fl.gmlflickVelY) > Math.abs(fl.gmlflickVelX) * 0.85 ? Math.sign(fl.gmlflickVelY) : 0;
+        fl.gmlflickVelX = 0; fl.gmlflickVelY = 0; if (y) C.again(y); return;
+      }
+      try { out = native.apply(this, arguments); } finally { root.keyboard_check_pressed = real; }
+      if (C && Number(p.gmlmy_sidestep) < side * 0.95 && Math.abs(Number(p.vspeed)) > 0.5) C.juked(p, Math.sign(Number(p.vspeed)), run);
+      return out;
     };
   });
   var MOVE = {37: 1, 38: 1, 39: 1, 40: 1, 65: 1, 68: 1, 83: 1, 87: 1}, lastDown = {};

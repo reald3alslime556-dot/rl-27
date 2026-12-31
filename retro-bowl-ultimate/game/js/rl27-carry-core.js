@@ -1,0 +1,47 @@
+/*
+ * RL 27 ball carrier moves: the odds and the reactions. Plain numbers (tests/rl27-carry.test.cjs).
+ * me = the runner, him = the tackler: {speed, strength, skill} on the 1-10 bars.
+ */
+(function (root) {
+  'use strict';
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  // ms: how long it lasts. from: he can be tackled before this, the fake is not free. rest: until the next one.
+  var MOVES = {
+    juke: {ms: 270, from: 0, rest: 750, base: 0.5, a: ['skill', 'speed'], b: ['speed', 'skill'], bite: 62},
+    double: {ms: 470, from: 200, rest: 1150, base: 0.66, a: ['skill', 'skill'], b: ['skill', 'speed'], bite: 84},
+    spin: {ms: 430, from: 0, rest: 1100, base: 0.6, a: ['skill', 'speed'], b: ['strength', 'skill'], bite: 0},
+    hurdle: {ms: 540, from: 0, rest: 1300, base: 0.56, a: ['speed', 'skill'], b: ['skill', 'strength'], bite: 0},
+    stiff: {ms: 470, from: 0, rest: 1150, base: 0.55, a: ['strength', 'strength'], b: ['strength', 'skill'], bite: 0}
+  };
+  var LEVEL = [0, 0.12, 0.04, -0.04, -0.1]; // Easy to Heisman
+  function pair(p, k) { return ((Number(p[k[0]]) || 5) + (Number(p[k[1]]) || 5)) / 2; }
+  // used: tacklers he has already tried this carry. diving: the tackler is on his way to the grass.
+  function beat(kind, me, him, o) {
+    var m = MOVES[kind]; o = o || {}; return clamp(m.base + (pair(me, m.a) - pair(him, m.b)) * 0.045 + (LEVEL[o.level] || 0) - 0.13 * (o.used || 0) + (o.diving ? kind === 'hurdle' ? 0.32 : 0.12 : 0), 0.08, 0.92);
+  }
+  // Beaten that badly, he ends up on the seat of his pants.
+  function ankles(kind, chance, roll) { return (kind === 'juke' || kind === 'double') && roll < chance * (kind === 'double' ? 0.34 : 0.2); }
+  // Caught in the air: the ball can come out.
+  function clipped(me, him) { return clamp(0.12 + (pair(him, ['strength', 'skill']) - pair(me, ['strength', 'skill'])) * 0.02, 0.04, 0.26); }
+
+  // ---- Getting run over ----------------------------------------------------------------------------------
+  // w: how often. gap: runner strength less tackler strength that suits it (0 = any). up: he keeps his feet.
+  // v: how fast he is driven back, side: and how far across, keep: the runner's own speed after.
+  var HITS = {
+    pancake: {t: 'PANCAKED!', w: 3, gap: 0, ms: 620, v: 1.3, side: 0.2, keep: 1},
+    flip: {t: 'FLIPPED HIM!', w: 2, gap: 2, ms: 760, v: 2.1, side: 0.3, keep: 1.1},
+    spinout: {t: 'SPUN HIM AROUND!', w: 2.4, gap: 0, ms: 720, v: 1, side: 1.6, keep: 1},
+    slide: {t: 'BULLDOZED!', w: 2.2, gap: 1, ms: 820, v: 2.9, side: 0.15, keep: 1.05},
+    stagger: {t: 'KNOCKED HIM BACK!', w: 2.2, gap: -2, ms: 900, v: 1.9, side: 0.5, keep: 0.95, up: 1},
+    drag: {t: 'DRAGGED HIM!', w: 1.8, gap: -1, ms: 780, v: 0, side: 0, keep: 0.7},
+    helmet: {t: 'LID OFF!', w: 1, gap: 2, ms: 620, v: 1.7, side: 0.3, keep: 1.05}
+  };
+  function hit(gap, roll, last) { // the same one never comes twice in a row
+    var ks = Object.keys(HITS).filter(function (k) { return k !== last; }), ws = ks.map(function (k) { var h = HITS[k]; return h.w * clamp(1 + (h.gap > 0 ? gap - h.gap : h.gap < 0 ? -gap - 1 : 0) * 0.22, 0.25, 2.4); }), sum = ws.reduce(function (a, b) { return a + b; }, 0), at = roll * sum, i = 0;
+    while (i < ks.length - 1 && (at -= ws[i]) >= 0) i++; return ks[i];
+  }
+  // Which way to go when you just press the button: the way you are already cutting, else away from him,
+  // else to the wide side. Never out of bounds. y runs 118 (top) to 482.
+  function way(o) { var w = Math.abs(o.vy) > 0.8 ? Math.sign(o.vy) : o.foe != null && Math.abs(o.y - o.foe) > 0.5 ? Math.sign(o.y - o.foe) : o.y > 300 ? -1 : 1; if (o.y < 150) w = 1; if (o.y > 450) w = -1; return w; }
+  var api = {MOVES: MOVES, HITS: HITS, beat: beat, ankles: ankles, clipped: clipped, hit: hit, way: way, again: 340}; root.RL27CarryCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
