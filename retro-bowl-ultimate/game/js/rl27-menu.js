@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   var H = root.RBC27Journey, C = root.RBC27Career; if (!H || !H.ui || !C || root.RL27Menu) return; var ui = H.ui, T = ui.text, B = ui.box, gold = '#ffda76', dim = '#cbc4df', mint = '#77e0b1';
-  var TABS = [['week', 'GAME WEEK'], ['player', 'MY PLAYER'], ['life', 'ONLINE + LIFE'], ['modes', 'GAME MODES'], ['history', 'HISTORY']], HOME = {'FILM ROOM': 'week', 'GAME DAY': 'week', 'MY HAIR': 'player', 'SIGNATURE CLEATS': 'player', 'PODCASTS AND TV': 'life', FAMILY: 'life', 'MY ROLE': 'week', 'NIGHT GAMES': 'week', 'LIFE AFTER FOOTBALL': 'life'}, FRESH = ['RIVALS', 'MY RECORD', 'TWO-WAY', '1-ON-1', 'LEGEND GAME', 'MASCOT GAME', 'AWARD RACE', '1-ON-1 LADDER', 'BACKYARD FOOTBALL', 'NIGHT GAMES', 'MY ROLE'];
+  var TABS = [['week', 'GAME WEEK'], ['player', 'MY PLAYER'], ['life', 'ONLINE + LIFE'], ['modes', 'GAME MODES'], ['history', 'HISTORY']], HOME = {'FILM ROOM': 'week', PASSPORT: 'week', 'GAME DAY': 'week', 'MY HAIR': 'player', 'SIGNATURE CLEATS': 'player', 'PODCASTS AND TV': 'life', FAMILY: 'life', 'MY ROLE': 'week', 'NIGHT GAMES': 'week', 'LIFE AFTER FOOTBALL': 'life'}, FRESH = ['RIVALS', 'MY RECORD', 'TWO-WAY', '1-ON-1', 'LEGEND GAME', 'MASCOT GAME', 'AWARD RACE', '1-ON-1 LADDER', 'BACKYARD FOOTBALL', 'NIGHT GAMES', 'MY ROLE'];
   function call(fn, x, d) { try { return fn(x); } catch (_) { return d; } }
   function open(id) { return function () { H.open(id); }; }
   // [section, title, line, go, unread]

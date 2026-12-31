@@ -40,7 +40,7 @@
   var listeners = [];
   function listen(id, handlers) {
     if (typeof id !== 'string' || !id || !handlers) return false;
-    var entry = {id: id, route: handlers.route, before: handlers.before, after: handlers.after};
+    var entry = {id: id, route: handlers.route, before: handlers.before, after: handlers.after, pro: handlers.pro};
     for (var i = 0; i < listeners.length; i++) {
       if (listeners[i].id === id) { listeners[i] = entry; return true; }
     }
@@ -61,9 +61,11 @@
       var ctx = {inst: inst, other: other, outcome: outcome};
       // A separate offline save must settle instead of running college
       // season writes or any listeners that depend on those writes.
+      // RL 27: listeners marked `pro` touch no college data, so NFL games tell them too.
+      var pro = active.filter(function (e) { return e.pro; }), kept = pro.map(function (e) { return call(e, 'before', ctx); });
       for (var k = 0; k < active.length; k++)
-        if (active[k].route && !RBC27.online() && call(active[k], 'route', ctx) === true) return;
-      for (var i = active.length - 1; i >= 0; i--) states[i] = call(active[i], 'before', ctx);
+        if (active[k].route && !RBC27.online() && call(active[k], 'route', ctx) === true) { pro.forEach(function (e, n) { call(e, 'after', ctx, kept[n]); }); return; }
+      for (var i = active.length - 1; i >= 0; i--) states[i] = active[i].pro ? kept[pro.indexOf(active[i])] : call(active[i], 'before', ctx);
       var result = native.apply(this, arguments);
       for (var j = 0; j < active.length; j++) call(active[j], 'after', ctx, states[j]);
       return result;

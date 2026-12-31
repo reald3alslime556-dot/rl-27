@@ -142,13 +142,15 @@
       const n=(Math.imul(seed^Math.imul(g.away+1,197),22695477)^Math.imul(g.home+1,2654435761))>>>0;
       return (division(g.away)===division(g.home)?0.3:0)+n/4294967296;
     };
-    const games=[...(s.weeks[week-1]||[])].sort((a,b)=>priority(b)-priority(a)||a.home-b.home||a.away-b.away);
+    // RL 27: one game can be overseas (rl27-abroad.js). It is never a night window.
+    const trip=root.RL27Abroad?.trip(s,week)||null;
+    const games=(s.weeks[week-1]||[]).filter(g=>g!==trip?.game).sort((a,b)=>priority(b)-priority(a)||a.home-b.home||a.away-b.away);
     const previousMonday=week>1&&week<18?primetimeGames(s,week-1).find(w=>w.code==='MNF')?.game:null;
-    return windows.flatMap(window=>{
+    return (trip?[trip]:[]).concat(windows.flatMap(window=>{
       const i=games.findIndex(g=>window.code!=='TNF'||!previousMonday||
         (!has(previousMonday,g.home)&&!has(previousMonday,g.away)));
       return i<0?[]:[{...window,game:games.splice(i,1)[0]}];
-    });
+    }));
   }
   function primetime(s,game,week=s.week){
     if(!game)return null;

@@ -29,7 +29,7 @@
     return R.on(PRIMETIME)&&!R.online()?C.primetimeGames(s,week):[];
   }
   R.modifiers('lighting.nightRequired').add(owner,(required,{controller})=>
-    required||!!(session?.primetime&&unit(controller?.gmlteam?.[0])&&unit(controller?.gmlteam?.[1])));
+    required||!!(session?.primetime&&!session.primetime.abroad&&unit(controller?.gmlteam?.[0])&&unit(controller?.gmlteam?.[1])));
   R.knobs?.('Render',[{key:'nflScorebug',label:'NFL scorebug (offline)',
     select:true,names:['Automatic','NFL ESPN','NFL CBS','NFL FOX','NFL NBC','NFL Prime TNF','NFL Netflix'],min:0,max:broadcasts.length,step:1,base:0,online:0}]);
   function debugScorebug(){
@@ -90,8 +90,10 @@
     const home=teams[game.home],away=teams[game.away];
     const icon=['Wild_Card','Playoffs',home.conference+'_Championship','Super_Bowl'][s.week-19];
     // The bracket already reseeds the conference finalists with the top seed at home.
-    const neutral=s.week===22 || (s.week!==21 && game.neutral===true);
-    return {home,away,icon,midfield:s.week===22?'NFL':null,neutral};
+    // RL 27 games overseas (rl27-abroad.js): a neutral field with the league's shield.
+    const abroad=primetime(s,game)?.abroad||null;
+    const neutral=s.week===22 || !!abroad || (s.week!==21 && game.neutral===true);
+    return {home,away,icon,midfield:s.week===22||abroad?'NFL':null,neutral,abroad};
   }
   // Share franchise IDs, colors and venue metadata with pro exhibition.
   function exhibitionTeams(){

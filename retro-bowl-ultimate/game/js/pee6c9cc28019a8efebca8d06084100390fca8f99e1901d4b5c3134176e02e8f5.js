@@ -160,10 +160,13 @@
   function nightRequired(c) {
     return !!(c && !online() && root.RBC27.modifiers('lighting.nightRequired').apply(false, {controller: c}));
   }
+  // RL 27: a game that sets its own kickoff light (overseas).
+  function slotSet(c) { return c && !online() ? root.RBC27.modifiers('lighting.slot').apply(null, {controller: c}) : null; }
   function isNight(c) {
     if (!c) return false;
     if (online()) return slot(c) === 'night';
     if (nightRequired(c)) return true;
+    var set = slotSet(c); if (set) return set === 'night';
     var f = override();
     if (c.rbNight === undefined || (f !== null && c.rbNight !== f) || (f === null && c.rbNightForced)) {
       c.rbNightForced = f !== null;
@@ -631,6 +634,7 @@
       return c.rbOnlineSlot;
     }
     if (nightRequired(c)) return 'night';
+    var set = slotSet(c); if (set) return set;
     var key = String(override()) + todOn();
     if (c.rbSlot === undefined || c.rbSlotKey !== key) {
       c.rbSlotKey = key;
