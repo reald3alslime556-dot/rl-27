@@ -91,6 +91,7 @@
     if (w.ph === 'done' && w.pt > 40 && w.won === (k === 'wr' ? 0 : 1)) return body(p, 76, Math.floor(t / 10) % 2, face);
     if (w.ph === 'done' && w.pt < 70 && (w.res === 'BROKEN UP' || w.res === 'INCOMPLETE') && k === 'wr') return body(p, 62, w.pt < 12 ? 0 : 1, face);
     if (m.jump > 0) { z = Math.sin(Math.PI * (26 - m.jump) / 26) * 20; return body(p, 58, m.jump > 17 ? 0 : m.jump > 8 ? 1 : 2, face, z); }
+    if (k === 'wr' && m.stun > 0 && !s.jam && w.pt < 85 && root.RL27Jam && root.RL27Carry) root.RL27Jam.show(d.men.db, p, 420); s.jam = m.stun > 0; // hands on him at the line
     if (m.stun > 0) return body(p, 60, Math.floor(t / 4) % 4, face); if (v < 0.35) return body(p, has ? 38 : 37, Math.floor(t / 14) % 3, face); body(p, has ? 46 : 45, Math.floor(s.run) % 6, face);
   }
   function ball(b) {

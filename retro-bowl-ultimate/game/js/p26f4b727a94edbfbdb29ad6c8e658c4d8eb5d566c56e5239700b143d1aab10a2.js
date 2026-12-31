@@ -153,6 +153,16 @@
       ],
     },
     {
+      topic: "defense", title: "PRESS COVERAGE",
+      rows: (i) => [
+        ["PRESS", "Career corners and safeties: " + (i === "touch" ? "tap PRESS" : i === "pad" ? "press Y" : "press Q") + " before the snap to walk up on your man. It stays on until you back off."],
+        ["JAM", (i === "touch" ? "Tap JAM" : i === "pad" ? "Press Y" : "Press Q") + " as he comes off the line. Any defender you control, once a play, within five yards."],
+        ["TIMING", "Wait until he is an arm's length away. A perfect one can put him on the ground."],
+        ["CAREFUL", "Miss or lose it and he is running free behind you."],
+      ],
+      note: "Press every snap and he starts to expect it.",
+    },
+    {
       topic: "defense", title: "AFTER THE SNAP",
       rows: (i) => {
         if (i === "pad") return [

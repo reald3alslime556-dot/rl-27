@@ -62,7 +62,7 @@
   }
   function settle(c) { // the release is over, one of you won it
     var r = live.rel, q = move(r.kind), t = tally(c).t, m = t.rel[r.kind] || (t.rel[r.kind] = [0, 0]); r.told = true; m[r.win ? 0 : 1]++;
-    if (r.win) { live.freeze = q.freeze; live.fx = num(man.x); live.fy = num(man.y); live.burst = q.burst; word(me, r.kind === 'sig' ? q.n + '!' : r.kind === 'speed' ? 'BLEW BY HIM!' : q.n + ' RELEASE!', GOLD); } else if (r.look === 'press') { live.jam = 26; word(me, 'JAMMED', RED); } else { live.jam = 9; word(me, 'HE READ IT', WHITE); }
+    if (r.win) { live.freeze = q.freeze; live.fx = num(man.x); live.fy = num(man.y); live.burst = q.burst; word(me, r.kind === 'sig' ? q.n + '!' : r.kind === 'speed' ? 'BLEW BY HIM!' : q.n + ' RELEASE!', GOLD); } else if (r.look === 'press') { live.jam = 26; if (root.RL27Jam) root.RL27Jam.show(man, me, 460); word(me, 'JAMMED', RED); } else { live.jam = 9; word(me, 'HE READ IT', WHITE); }
   }
   function heading() { var v = Math.hypot(num(me.hspeed), num(me.vspeed)); return v > 0.55 ? Math.atan2(num(me.vspeed), num(me.hspeed)) : null; }
   function cut() { // the CUT button: at the ring it is your break, anywhere else it is a head fake
@@ -95,7 +95,7 @@
   // You are the corner: the man across from you has a release too.
   var their = null;
   function against(c, s) {
-    var m = root.RL27Matchup, q = m && m.kind === 'catcher' && m.man, p = m && m.me; if (!q || !p || q.gmldead || [0, 1, 18].indexOf(s) >= 0) { their = null; return; } if (!their || their.t !== c.gmlplaystart_time) their = {t: c.gmlplaystart_time, n: 0}; their.n++; if (their.n !== 9 || far(p, q) > 44) { if (their.slow > 0) { their.slow--; p.x -= num(p.hspeed) * 0.5; p.y -= num(p.vspeed) * 0.5; } return; }
+    var m = root.RL27Matchup, q = m && m.kind === 'catcher' && m.man, p = m && m.me; if (!q || !p || q.gmldead || [0, 1, 18].indexOf(s) >= 0) { their = null; return; } if (!their || their.t !== c.gmlplaystart_time) their = {t: c.gmlplaystart_time, n: 0}; their.n++; if (their.n !== 9 || far(p, q) > 44 || root.RL27Jam && root.RL27Jam.used(c)) { if (their.slow > 0) { their.slow--; p.x -= num(p.hspeed) * 0.5; p.y -= num(p.vspeed) * 0.5; } return; }
     if (Math.random() < 0.34) { var k = ['SWIM', 'JAB STEP', 'STUTTER'][Math.floor(Math.random() * 3)]; if (k === 'SWIM' && root.RL27Moves && root.RL27Moves.pose) root.RL27Moves.pose(q, 'swim'); their.slow = 16; word(q, k + ' RELEASE', WHITE); }
   }
   function step(c) {

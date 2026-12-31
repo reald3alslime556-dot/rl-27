@@ -85,7 +85,7 @@
     try { root.gml_Script_s_set_anim(q, p, 4); root.gml_Script_s_sound_tackle(q, p); root.gml_Script_s_sound_audience_catch(p, p); } catch (_) {} q.gmltackle_time = num(root.g_pBuiltIn.get_current_time());
     knock(q, {kind: kind, at: t, until: t + s.ms, vx: d * (kind === 'buried' ? 1.3 : 0.5), vy: side * 0.9, on: p, ox: d * 14, oy: side * 11, part: 0.2, slow: 0.985, d: d, skid: 0.75}); a.until = Math.max(a.until, t + 330); a.slam = -side * 1.7; pose(p, 'slam', 430); word(p, s.t); api.log.push('stiff-win-' + kind);
   }
-  function knock(q, e) { e.q = q; e.x = num(q.x); e.y = num(q.y); e.ms = e.until - e.at; e.play = (R.controller() || {}).gmlplaystart_time; q.rl27Beat = e; beaten = beaten.filter(function (b) { return b.q !== q; }); beaten.push(e); if (!e.dive) pose(q, e.kind, e.ms); } // already in the air: he just sails by
+  function knock(q, e) { e.q = q; e.x = num(q.x); e.y = num(q.y); e.ms = e.until - e.at; e.play = (R.controller() || {}).gmlplaystart_time; q.rl27Beat = e; beaten = beaten.filter(function (b) { return b.q !== q; }); beaten.push(e); if (!e.dive) pose(q, e.kind, e.ms, 0, e.f); } // already in the air: he just sails by
   function hold(e, t) { // he goes where the move sent him, slowing down all the way
     var k = Math.max(0, 1 - (t - e.at) / (e.ms * (e.skid || 0.8))); if (e.on) { var p = e.on; if (p.gmldead || num(p.gmlanim) === 4) e.on = null; else if (t - e.at < e.ms * (e.part || 0.55)) { var to = Math.min(1, (t - e.at) / 90); e.x = mix(e.x, num(p.x) + (e.ox || -e.d * 9), to); e.y = mix(e.y, num(p.y) + (e.oy || 3), to); p.hspeed = num(p.hspeed) * (e.slow || 0.93); } else e.on = null; } else { e.x += e.vx * k; e.y = Math.max(104, Math.min(496, e.y + e.vy * k)); }
     e.q.x = e.x; e.q.y = e.y; e.q.hspeed = e.q.vspeed = 0; e.q.gmljforce = 0; e.q.gmltackling = -4; if (e.feet && num(e.q.gmlanim) === 5) try { root.gml_Script_s_set_anim(e.q, e.q, 2); } catch (_) {} // no diving while he is beaten
@@ -105,7 +105,7 @@
   // Shoulder down: a man diving at it is met head on, trucking.js settles it when they touch.
   function lowered(q) { var p = carrier(); return !!(p && p.rbTruckUntil > num(root.g_pBuiltIn.get_current_time()) && (num(q.x) - num(p.x)) * num(p.rbTruckDir, 1) > 0 && Math.abs(num(q.y) - num(p.y)) < 14); }
   (function () { var key = 'gml_Script_s_check_tackling', prev = root[key], next = function (p) {
-    try { if (p) { var e = lost(p); if (e) { p.x = e.x; p.y = e.y; p.gmltackling = -4; return; } if (act && meet(p)) return; if (num(p.gmlanim) === 5 && !p.gmloffense && lowered(p)) return; } } catch (x) { console.warn('[RL27] carry', x); act = null; } return prev.apply(this, arguments);
+    try { if (p) { var e = lost(p); if (e) { p.x = e.x; p.y = e.y; p.gmltackling = -4; return; } if (p.rl27NoGrab && !p.gmloffense && p.rl27NoGrab > now() && num((D.ball() || {}).gmlstate) === 2) { p.gmltackling = -4; return; } if (act && meet(p)) return; if (num(p.gmlanim) === 5 && !p.gmloffense && lowered(p)) return; } } catch (x) { console.warn('[RL27] carry', x); act = null; } return prev.apply(this, arguments);
   }; root[key] = next; [root.JSON_game.Scripts].concat(root.JSON_game.GMObjects).forEach(function (o) { if (o) Object.keys(o).forEach(function (k) { if (o[k] === prev) o[k] = next; }); }); })();
 
   // ---- Trucked: seven ways to go down (trucking.js calls this when you win the collision) -----------------------------
@@ -188,8 +188,9 @@
     stagger: {ms: 900, frames: 28, pose: function (t) { var k = ease(t / 0.12) * (1 - ease((t - 0.1) / 0.9)), w = Math.sin(t * PI * 5), g = run(1 - t, 3); return fig(Object.assign({}, g, {turn: -0.42 * k + w * 0.16 * k, h: [mix(1, -1, k), -14], a: [mix(-3, -6, k), mix(-9, -11 - w * 2, k), mix(-3, -9, k), mix(-6, -12 - w * 4, k)], ab: [mix(3, 6, k), mix(-9, -11 + w * 2, k), mix(4, 9, k), mix(-6, -12 + w * 4, k)]})); }},
     drag: {stay: 1, ms: 780, frames: 24, pose: function (t) { var k = ease(t / 0.18); return fig(lie(k, false, {a: [mix(-3, -1, k), mix(-9, -14, k), mix(-3, 0, k), mix(-6, t < 0.56 ? -18 : -15, k)], ab: [mix(3, 3, k), mix(-9, -14, k), mix(4, 3, k), mix(-6, t < 0.56 ? -18 : -16, k)], l: [-1.6, -4, -2 + Math.sin(t * 30) * 0.8, -1], lb: [1.6, -4, 2 - Math.sin(t * 30) * 0.8, -1]})); }}
   };
-  var acting = []; api.POSES = POSES; api.pose = pose;
-  function pose(p, kind, ms, from) { acting = acting.filter(function (a) { return a.p !== p; }); acting.push({p: p, kind: kind, d: p.rl27Beat ? p.rl27Beat.d : 0, play: play(), at: now() - (from || 0), ms: ms || (POSES[kind] || {}).ms || 430}); }
+  var acting = []; api.POSES = POSES; api.pose = pose; api.knock = knock; api.kit = {fig: fig, mix: mix, ease: ease, hump: hump, run: run};
+  function pose(p, kind, ms, from, f) { // f: which way he faces, or his own way
+    acting = acting.filter(function (a) { return a.p !== p; }); acting.push({p: p, kind: kind, f: f || 0, d: p.rl27Beat ? p.rl27Beat.d : 0, play: play(), at: now() - (from || 0), ms: ms || (POSES[kind] || {}).ms || 430}); }
   function sprite(d) { if (d.id == null) d.id = root.sprite_add(F.strip(d).toDataURL('image/png'), d.frames, false, false, 22, 36); return d.id; }
   var object = root.JSON_game.GMObjects.find(function (o) { return o && o.pName === 'obj_player'; }), inner = object && object.DrawEvent; if (typeof inner !== 'function') return;
   function turf(p, k) { // grass and dirt coming up where he lands
@@ -198,9 +199,9 @@
   function turned(t) { var c = Math.cos(t); return Math.abs(c) < 0.28 ? (c < 0 ? -0.28 : 0.28) : c; } // never thinner than a sliver
   object.DrawEvent = root.gml_Object_obj_player_Draw_0 = function (p) {
     if (!acting.length) return inner.apply(this, arguments); var t = now(), a; acting = acting.filter(function (q) { return t - q.at < q.ms || (POSES[q.kind] || {}).stay && num(q.p.gmlanim) === 4 && q.play === play(); }); // once down he lies the way he landed
-    a = acting.filter(function (q) { return q.p === p; })[0]; if (!a) return inner.apply(this, arguments); var k = (t - a.at) / a.ms, sx = p.image_xscale, z = p.gmlz, was = p.sprite_index, at = p.image_index, d = POSES[a.kind];
+    a = acting.filter(function (q) { return q.p === p; })[0]; if (!a) return inner.apply(this, arguments); var k = (t - a.at) / a.ms, sx = p.image_xscale, z = p.gmlz, was = p.sprite_index, at = p.image_index, d = POSES[a.kind], wide = a.f ? Math.abs(sx) * a.f : sx;
     try {
-      if (a.kind === 'spin') p.image_xscale = sx * turned(ease(k) * PI * 2); else if (d && sprite(d) >= 0) { p.sprite_index = d.id; p.image_index = Math.min(d.frames - 1, Math.floor(k * d.frames)); if (d.turns) p.image_xscale = sx * turned(Math.min(1, k / d.turns) * PI * 4); }
+      if (a.kind === 'spin') p.image_xscale = sx * turned(ease(k) * PI * 2); else if (d && sprite(d) >= 0) { p.image_xscale = wide; p.sprite_index = d.id; p.image_index = Math.min(d.frames - 1, Math.floor(k * d.frames)); if (d.turns) p.image_xscale = wide * turned(Math.min(1, k / d.turns) * PI * 4); }
       if (d && d.away && a.d) p.image_xscale = Math.abs(sx) * a.d;
       if (a.kind === 'drag' && a.d) p.image_xscale = Math.abs(sx) * a.d; // hanging on behind him
       if (a.kind === 'hurdle') p.gmlz = num(z) + 23 * Math.sin(Math.min(1, k) * PI); var out = inner.apply(this, arguments); if (d && d.land && k > d.land) turf(p, (k - d.land) * a.ms / 380); return out;

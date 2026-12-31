@@ -57,6 +57,8 @@
     if (kind === 'corner') { var plan = c.rbDefenseAssignments, slot = plan && plan.bySlot && Object.keys(plan.bySlot).filter(function (k) { return plan.bySlot[k] === me; })[0], d = slot && list(0x6d).filter(function (q) { return String(num(q.gmlinum)) === slot && !q.gmldead; })[0]; return d || nearest(me, 0x6d, function (q) { return num(q.gmlposition) >= 7; }, 150); }
     if (kind === 'catcher') { var sh = game(c).shadow, p2 = c.rbDefenseAssignments; if (sh && sh.on) return find(sh.map); return p2 && p2.bySlot && p2.bySlot[num(me.gmlinum)] || nearest(me, 0x6c, function (q) { return [3, 4].indexOf(num(q.gmlposition)) >= 0; }, 160); } return null;
   }
+  // Press coverage (rl27-jam.js): does he hate contact, or is he too strong for it? won: you just found out.
+  api.press = function (q, won) { var c = R.controller(); if (!on(c) || kind !== 'catcher' || q !== man || !has(q.gmlpmap)) return 0; var t = sheet(q, kind); if (won === true && t.weak === 'press') t.w = 1; if (won === false && t.strong === 'press') t.s = 1; return t.weak === 'press' ? 0.2 : t.strong === 'press' ? -0.18 : 0; };
   function read(q, c) { // his route, from his own path
     try { var r = q.gmlmy_route; if (!r || !root.path_exists(r)) return ''; var n = root.path_get_number(r), dir = num(c.gmldrivedir) === -1 ? -1 : 1, x0 = root.path_get_point_x(r, 0), y0 = root.path_get_point_y(r, 0), mid = num(q.y) < 300 ? 1 : -1, pts = []; for (var i = 0; i < n; i++) pts.push([(root.path_get_point_x(r, i) - x0) * dir, (root.path_get_point_y(r, i) - y0) * mid]); return K.route(pts); } catch (_) { return ''; }
   }
@@ -77,7 +79,7 @@
       var v = Math.hypot(num(me.hspeed), num(me.vspeed)), a = v > 0.7 ? Math.atan2(num(me.vspeed), num(me.hspeed)) * 180 / Math.PI : null; if (a != null) { if (live.n > 24 && live.dir != null && K.cut(a, live.dir) && live.n - num(live.last) > 50 && far(me, man) < 90) { live.last = live.n; if (t.weak === 'cut') { live.sat = 30; live.sx = num(man.x); live.sy = num(man.y); word(me, 'BIT ON THE CUT!'); t.w = 1; } else if (t.strong === 'cut' && learn(t, 's')) word(me, 'HE NEVER BITES', 0xffffff); } if (live.n % 9 === 0) live.dir = a; }
       if (live.sat > 0) { live.sat--; stick(man); }
     } else { // you are the corner or safety
-      if (live.n < 60 && up < 110 && far(me, man) < 17 && !live.jam) { live.jam = t.weak === 'press' ? 46 : t.strong === 'press' ? -1 : 12; if (live.jam === 46) { word(man, 'JAMMED!'); t.w = 1; } else if (live.jam < 0 && learn(t, 's')) word(man, 'TOO STRONG', 0xffffff); }
+      if (live.n < 60 && up < 110 && far(me, man) < 17 && !live.jam && !(root.RL27Jam && root.RL27Jam.used(c))) { live.jam = t.weak === 'press' ? 46 : t.strong === 'press' ? -1 : 12; if (live.jam === 46) { word(man, 'JAMMED!'); t.w = 1; } else if (live.jam < 0 && learn(t, 's')) word(man, 'TOO STRONG', 0xffffff); }
       if (live.jam > 0) { live.jam--; slow(man, 0.6); } if (t.weak === 'legs' && up > 190) { slow(man, 0.09); if (up > 270 && far(me, man) < 40 && learn(t, 'w')) word(me, 'YOU CAN RUN WITH HIM'); }
     }
   }
